@@ -1,0 +1,3475 @@
+{
+  "version": 1,
+  "seed": 42,
+  "counts": {
+    "total": 152,
+    "train": 106,
+    "holdout": 46,
+    "hot_train": 70,
+    "hot_holdout": 30,
+    "topic_train": 36,
+    "topic_holdout": 16
+  },
+  "equivalence_clusters": {
+    "eq:subsets": [
+      "0078",
+      "topic:backtracking.subsets"
+    ],
+    "eq:permute": [
+      "0046",
+      "topic:backtracking.permute"
+    ],
+    "eq:inorder": [
+      "0094",
+      "topic:binary-tree.inorder-iter"
+    ],
+    "eq:buildTree": [
+      "0105",
+      "topic:binary-tree.build"
+    ],
+    "eq:kthLargest": [
+      "0215",
+      "topic:quick-sort.select"
+    ],
+    "eq:trie": [
+      "0208",
+      "topic:trie.basic"
+    ],
+    "eq:twoSum": [
+      "0001",
+      "topic:two-pointers.opposite"
+    ],
+    "eq:slidingWindowExtremum": [
+      "0239",
+      "topic:monotonic.queue"
+    ],
+    "eq:courseSchedule": [
+      "0207",
+      "topic:topo-sort.kahn"
+    ],
+    "eq:sortArray": [
+      "topic:heap-sort.sort",
+      "topic:merge-sort.sort",
+      "topic:quick-sort.sort"
+    ]
+  },
+  "train_ids": [
+    "0001",
+    "0002",
+    "0003",
+    "0005",
+    "0015",
+    "0017",
+    "0019",
+    "0021",
+    "0022",
+    "0023",
+    "0024",
+    "0025",
+    "0031",
+    "0032",
+    "0034",
+    "0035",
+    "0042",
+    "0045",
+    "0048",
+    "0051",
+    "0053",
+    "0054",
+    "0055",
+    "0056",
+    "0062",
+    "0064",
+    "0070",
+    "0074",
+    "0075",
+    "0079",
+    "0084",
+    "0094",
+    "0098",
+    "0102",
+    "0105",
+    "0108",
+    "0114",
+    "0118",
+    "0121",
+    "0124",
+    "0128",
+    "0131",
+    "0138",
+    "0139",
+    "0142",
+    "0152",
+    "0153",
+    "0155",
+    "0160",
+    "0169",
+    "0198",
+    "0200",
+    "0206",
+    "0207",
+    "0226",
+    "0230",
+    "0234",
+    "0236",
+    "0238",
+    "0239",
+    "0240",
+    "0279",
+    "0287",
+    "0347",
+    "0394",
+    "0438",
+    "0543",
+    "0739",
+    "0994",
+    "1143",
+    "topic:binary-search.bounds",
+    "topic:binary-search.find",
+    "topic:binary-tree.build",
+    "topic:binary-tree.inorder-iter",
+    "topic:binary-tree.orders",
+    "topic:bit-manipulation.bits-dp",
+    "topic:bit-manipulation.count",
+    "topic:bit-manipulation.xor",
+    "topic:dfs.graph",
+    "topic:dfs.grid",
+    "topic:dfs.tree",
+    "topic:dp-basics.knapsack",
+    "topic:dp-basics.one",
+    "topic:dp-basics.two",
+    "topic:graph.adj",
+    "topic:graph.grid",
+    "topic:hash-table.count",
+    "topic:hash-table.set",
+    "topic:heap-sort.sort",
+    "topic:heap.builtin",
+    "topic:heap.sift",
+    "topic:linked-list.dummy",
+    "topic:linked-list.fast-slow",
+    "topic:merge-sort.count",
+    "topic:merge-sort.sort",
+    "topic:monotonic.queue",
+    "topic:monotonic.stack",
+    "topic:prefix-sum.diff",
+    "topic:prefix-sum.range",
+    "topic:quick-sort.sort",
+    "topic:sliding-window.fixed",
+    "topic:stack-queue.stack",
+    "topic:topo-sort.color",
+    "topic:topo-sort.kahn",
+    "topic:two-pointers.opposite",
+    "topic:union-find.basic"
+  ],
+  "holdout_ids": [
+    "0004",
+    "0011",
+    "0020",
+    "0033",
+    "0039",
+    "0041",
+    "0046",
+    "0049",
+    "0072",
+    "0073",
+    "0076",
+    "0078",
+    "0101",
+    "0104",
+    "0136",
+    "0141",
+    "0146",
+    "0148",
+    "0189",
+    "0199",
+    "0208",
+    "0215",
+    "0283",
+    "0295",
+    "0300",
+    "0322",
+    "0416",
+    "0437",
+    "0560",
+    "0763",
+    "topic:backtracking.combine",
+    "topic:backtracking.permute",
+    "topic:backtracking.subsets",
+    "topic:bfs.multi",
+    "topic:bfs.shortest",
+    "topic:binary-search.answer",
+    "topic:binary-tree.level",
+    "topic:heap-sort.topk",
+    "topic:linked-list.build",
+    "topic:quick-sort.select",
+    "topic:sliding-window.variable",
+    "topic:stack-queue.queue",
+    "topic:trie.basic",
+    "topic:trie.replace",
+    "topic:two-pointers.same-dir",
+    "topic:union-find.redundant"
+  ],
+  "train_ids_sha256": "b5d6b2283853831ec1fbfab8d19d958ffd42e0de6e772180d87a96c2c59fd8f7",
+  "holdout_ids_sha256": "c0f8d6226148d0c63a92ff6f8a424b5a8b4fbc4493d6fb26d83176d8fed81fde",
+  "units": [
+    {
+      "unit_id": "0001",
+      "kind": "hot",
+      "name": "两数之和",
+      "level": "简单",
+      "topic": "哈希",
+      "split": "train",
+      "equivalence_group": "eq:twoSum",
+      "sig": {
+        "fn": "twoSum",
+        "params": [
+          "int[]",
+          "int"
+        ],
+        "ret": "int[]"
+      },
+      "cases_file": "tools/illustrations/cases/0001.json",
+      "cases_sha256": "4eaab2cd7676ec16bc6ecb7ab91a42a95d18553b859c642a0cda05489389f298",
+      "total_cases": 13,
+      "fixed_cases": 3
+    },
+    {
+      "unit_id": "0002",
+      "kind": "hot",
+      "name": "两数相加",
+      "level": "中等",
+      "topic": "链表",
+      "split": "train",
+      "equivalence_group": "solo:0002",
+      "sig": {
+        "fn": "addTwoNumbers",
+        "params": [
+          "ListNode",
+          "ListNode"
+        ],
+        "ret": "ListNode"
+      },
+      "cases_file": "tools/illustrations/cases/0002.json",
+      "cases_sha256": "5fe22e3cd848ece40a1d5077be33e1ee7794dd2472e780f0143fa8a734d66b71",
+      "total_cases": 15,
+      "fixed_cases": 5
+    },
+    {
+      "unit_id": "0003",
+      "kind": "hot",
+      "name": "无重复字符的最长子串",
+      "level": "中等",
+      "topic": "滑动窗口",
+      "split": "train",
+      "equivalence_group": "solo:0003",
+      "sig": {
+        "fn": "lengthOfLongestSubstring",
+        "params": [
+          "string"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/0003.json",
+      "cases_sha256": "6c8574cddff1662ef914e2f6a4e05ce618e0bc62b89832c60f69d8f4132b6894",
+      "total_cases": 18,
+      "fixed_cases": 8
+    },
+    {
+      "unit_id": "0004",
+      "kind": "hot",
+      "name": "寻找两个正序数组的中位数",
+      "level": "困难",
+      "topic": "二分查找",
+      "split": "holdout",
+      "equivalence_group": "solo:0004",
+      "sig": {
+        "fn": "findMedianSortedArrays",
+        "params": [
+          "int[]",
+          "int[]"
+        ],
+        "ret": "double"
+      },
+      "cases_file": "tools/illustrations/cases/0004.json",
+      "cases_sha256": "5bdd1b81deb67f339d515832eea657f195934388ad49ab88f8fce093586cf84e",
+      "total_cases": 18,
+      "fixed_cases": 8
+    },
+    {
+      "unit_id": "0005",
+      "kind": "hot",
+      "name": "最长回文子串",
+      "level": "中等",
+      "topic": "多维动态规划",
+      "split": "train",
+      "equivalence_group": "solo:0005",
+      "sig": {
+        "fn": "longestPalindrome",
+        "params": [
+          "string"
+        ],
+        "ret": "string",
+        "cmp": "length"
+      },
+      "cases_file": "tools/illustrations/cases/0005.json",
+      "cases_sha256": "f5f53121deda7da1597bcc6ac38a9b2df27bb85ed5cc946a4d6dcb057f544122",
+      "total_cases": 17,
+      "fixed_cases": 7
+    },
+    {
+      "unit_id": "0011",
+      "kind": "hot",
+      "name": "盛最多水的容器",
+      "level": "中等",
+      "topic": "双指针",
+      "split": "holdout",
+      "equivalence_group": "solo:0011",
+      "sig": {
+        "fn": "maxArea",
+        "params": [
+          "int[]"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/0011.json",
+      "cases_sha256": "658b541eaa017888929e55e839166189fd97c97cb1c7fd4509db80ada1df2ed2",
+      "total_cases": 15,
+      "fixed_cases": 5
+    },
+    {
+      "unit_id": "0015",
+      "kind": "hot",
+      "name": "三数之和",
+      "level": "中等",
+      "topic": "双指针",
+      "split": "train",
+      "equivalence_group": "solo:0015",
+      "sig": {
+        "fn": "threeSum",
+        "params": [
+          "int[]"
+        ],
+        "ret": "List<List<int>>",
+        "cmp": "unordered"
+      },
+      "cases_file": "tools/illustrations/cases/0015.json",
+      "cases_sha256": "1e71b90a6fead5de883695a1584dda7ff3dd664550f52de8eb54833d0e7918d4",
+      "total_cases": 16,
+      "fixed_cases": 6
+    },
+    {
+      "unit_id": "0017",
+      "kind": "hot",
+      "name": "电话号码的字母组合",
+      "level": "中等",
+      "topic": "回溯",
+      "split": "train",
+      "equivalence_group": "solo:0017",
+      "sig": {
+        "fn": "letterCombinations",
+        "params": [
+          "string"
+        ],
+        "ret": "List<string>",
+        "cmp": "unordered"
+      },
+      "cases_file": "tools/illustrations/cases/0017.json",
+      "cases_sha256": "5b2cc588aeb988a3330229fd60d332729da6af34528876a2267b5f5e99004ea0",
+      "total_cases": 15,
+      "fixed_cases": 5
+    },
+    {
+      "unit_id": "0019",
+      "kind": "hot",
+      "name": "删除链表的倒数第 N 个结点",
+      "level": "中等",
+      "topic": "链表",
+      "split": "train",
+      "equivalence_group": "solo:0019",
+      "sig": {
+        "fn": "removeNthFromEnd",
+        "params": [
+          "ListNode",
+          "int"
+        ],
+        "ret": "ListNode"
+      },
+      "cases_file": "tools/illustrations/cases/0019.json",
+      "cases_sha256": "ce4071744fdddd7708a3031ea3a1c74e7031208dbefb9fd1c7956f158f93d90e",
+      "total_cases": 15,
+      "fixed_cases": 5
+    },
+    {
+      "unit_id": "0020",
+      "kind": "hot",
+      "name": "有效的括号",
+      "level": "简单",
+      "topic": "栈",
+      "split": "holdout",
+      "equivalence_group": "solo:0020",
+      "sig": {
+        "fn": "isValid",
+        "params": [
+          "string"
+        ],
+        "ret": "bool"
+      },
+      "cases_file": "tools/illustrations/cases/0020.json",
+      "cases_sha256": "2474d52b001a85db2758443771a3a350309d123ce10676f172a0473ec1fcd36b",
+      "total_cases": 20,
+      "fixed_cases": 11
+    },
+    {
+      "unit_id": "0021",
+      "kind": "hot",
+      "name": "合并两个有序链表",
+      "level": "简单",
+      "topic": "链表",
+      "split": "train",
+      "equivalence_group": "solo:0021",
+      "sig": {
+        "fn": "mergeTwoLists",
+        "params": [
+          "ListNode",
+          "ListNode"
+        ],
+        "ret": "ListNode"
+      },
+      "cases_file": "tools/illustrations/cases/0021.json",
+      "cases_sha256": "bde2710cdaf128c4bb980e03c17f0686ddfaa1711a560dc3f5f9115d3bd7a9b8",
+      "total_cases": 16,
+      "fixed_cases": 6
+    },
+    {
+      "unit_id": "0022",
+      "kind": "hot",
+      "name": "括号生成",
+      "level": "中等",
+      "topic": "回溯",
+      "split": "train",
+      "equivalence_group": "solo:0022",
+      "sig": {
+        "fn": "generateParenthesis",
+        "params": [
+          "int"
+        ],
+        "ret": "List<string>",
+        "cmp": "unordered"
+      },
+      "cases_file": "tools/illustrations/cases/0022.json",
+      "cases_sha256": "4636317e383f7ce35e3e2aff69c3aad23be9c1f3467179b9a63d0e89a50c05d1",
+      "total_cases": 4,
+      "fixed_cases": 4
+    },
+    {
+      "unit_id": "0023",
+      "kind": "hot",
+      "name": "合并 K 个升序链表",
+      "level": "困难",
+      "topic": "链表",
+      "split": "train",
+      "equivalence_group": "solo:0023",
+      "sig": {
+        "fn": "mergeKLists",
+        "params": [
+          "ListNode[]"
+        ],
+        "ret": "ListNode"
+      },
+      "cases_file": "tools/illustrations/cases/0023.json",
+      "cases_sha256": "4ab9addc8de1648c712807bcdd79900bcda9af35b279b018f584a7f593ccd942",
+      "total_cases": 17,
+      "fixed_cases": 7
+    },
+    {
+      "unit_id": "0024",
+      "kind": "hot",
+      "name": "两两交换链表中的节点",
+      "level": "中等",
+      "topic": "链表",
+      "split": "train",
+      "equivalence_group": "solo:0024",
+      "sig": {
+        "fn": "swapPairs",
+        "params": [
+          "ListNode"
+        ],
+        "ret": "ListNode"
+      },
+      "cases_file": "tools/illustrations/cases/0024.json",
+      "cases_sha256": "78f064bc266418143704853dacad48cf3c655d08e9abfa1ddebe947159f2eb5a",
+      "total_cases": 16,
+      "fixed_cases": 6
+    },
+    {
+      "unit_id": "0025",
+      "kind": "hot",
+      "name": "K 个一组翻转链表",
+      "level": "困难",
+      "topic": "链表",
+      "split": "train",
+      "equivalence_group": "solo:0025",
+      "sig": {
+        "fn": "reverseKGroup",
+        "params": [
+          "ListNode",
+          "int"
+        ],
+        "ret": "ListNode"
+      },
+      "cases_file": "tools/illustrations/cases/0025.json",
+      "cases_sha256": "1713303918f14c9226c8e923e2ee00f3a1d1c46470f695af9f769eac6a4acaf4",
+      "total_cases": 18,
+      "fixed_cases": 8
+    },
+    {
+      "unit_id": "0031",
+      "kind": "hot",
+      "name": "下一个排列",
+      "level": "中等",
+      "topic": "技巧",
+      "split": "train",
+      "equivalence_group": "solo:0031",
+      "sig": {
+        "fn": "nextPermutation",
+        "params": [
+          "int[]"
+        ],
+        "ret": "void"
+      },
+      "cases_file": "tools/illustrations/cases/0031.json",
+      "cases_sha256": "a67f73b072aea0620695580b43b5a1d372928b8e1523e62c72473a6d64c7ee59",
+      "total_cases": 18,
+      "fixed_cases": 8
+    },
+    {
+      "unit_id": "0032",
+      "kind": "hot",
+      "name": "最长有效括号",
+      "level": "困难",
+      "topic": "动态规划",
+      "split": "train",
+      "equivalence_group": "solo:0032",
+      "sig": {
+        "fn": "longestValidParentheses",
+        "params": [
+          "string"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/0032.json",
+      "cases_sha256": "1f8506ff5279ff825ba6299196e53aa2ae24e30000f127e110cc3dbacc1717e8",
+      "total_cases": 20,
+      "fixed_cases": 10
+    },
+    {
+      "unit_id": "0033",
+      "kind": "hot",
+      "name": "搜索旋转排序数组",
+      "level": "中等",
+      "topic": "二分查找",
+      "split": "holdout",
+      "equivalence_group": "solo:0033",
+      "sig": {
+        "fn": "search",
+        "params": [
+          "int[]",
+          "int"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/0033.json",
+      "cases_sha256": "16fa5ef260dcf41ca1645a3f91bb38c317db19efc9b6f819f596abc31c6c3e7b",
+      "total_cases": 19,
+      "fixed_cases": 9
+    },
+    {
+      "unit_id": "0034",
+      "kind": "hot",
+      "name": "在排序数组中查找元素的第一个和最后一个位置",
+      "level": "中等",
+      "topic": "二分查找",
+      "split": "train",
+      "equivalence_group": "solo:0034",
+      "sig": {
+        "fn": "searchRange",
+        "params": [
+          "int[]",
+          "int"
+        ],
+        "ret": "int[]"
+      },
+      "cases_file": "tools/illustrations/cases/0034.json",
+      "cases_sha256": "36bfa61a4edba2c645fa91006739281f6dcfe2edde8c3fa379bff0b1a18dd51a",
+      "total_cases": 18,
+      "fixed_cases": 8
+    },
+    {
+      "unit_id": "0035",
+      "kind": "hot",
+      "name": "搜索插入位置",
+      "level": "简单",
+      "topic": "二分查找",
+      "split": "train",
+      "equivalence_group": "solo:0035",
+      "sig": {
+        "fn": "searchInsert",
+        "params": [
+          "int[]",
+          "int"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/0035.json",
+      "cases_sha256": "43b25de38d1ee2134051cc62eb0f4e0063fced244c3484c1b0d653fb9ea40ace",
+      "total_cases": 17,
+      "fixed_cases": 7
+    },
+    {
+      "unit_id": "0039",
+      "kind": "hot",
+      "name": "组合总和",
+      "level": "中等",
+      "topic": "回溯",
+      "split": "holdout",
+      "equivalence_group": "solo:0039",
+      "sig": {
+        "fn": "combinationSum",
+        "params": [
+          "int[]",
+          "int"
+        ],
+        "ret": "List<List<int>>",
+        "cmp": "unordered"
+      },
+      "cases_file": "tools/illustrations/cases/0039.json",
+      "cases_sha256": "c1dadc70a14e4dfc2231e1537418c8a2661b9537061e8924af166d8b2f9e986a",
+      "total_cases": 16,
+      "fixed_cases": 6
+    },
+    {
+      "unit_id": "0041",
+      "kind": "hot",
+      "name": "缺失的第一个正数",
+      "level": "困难",
+      "topic": "普通数组",
+      "split": "holdout",
+      "equivalence_group": "solo:0041",
+      "sig": {
+        "fn": "firstMissingPositive",
+        "params": [
+          "int[]"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/0041.json",
+      "cases_sha256": "f2567c9b3bc3943c03936a72a68923276c41838830152215de47c12dee9421c2",
+      "total_cases": 18,
+      "fixed_cases": 8
+    },
+    {
+      "unit_id": "0042",
+      "kind": "hot",
+      "name": "接雨水",
+      "level": "困难",
+      "topic": "双指针",
+      "split": "train",
+      "equivalence_group": "solo:0042",
+      "sig": {
+        "fn": "trap",
+        "params": [
+          "int[]"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/0042.json",
+      "cases_sha256": "1b4b22d43afe87f52178e84ca492f0f21e404ee947f25a58996f9cc212e24b13",
+      "total_cases": 16,
+      "fixed_cases": 6
+    },
+    {
+      "unit_id": "0045",
+      "kind": "hot",
+      "name": "跳跃游戏 II",
+      "level": "中等",
+      "topic": "贪心算法",
+      "split": "train",
+      "equivalence_group": "solo:0045",
+      "sig": {
+        "fn": "jump",
+        "params": [
+          "int[]"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/0045.json",
+      "cases_sha256": "05435a1f5d14421c69acfb85f35105e2b7185901d9ffa695c4d40463293ae2bb",
+      "total_cases": 17,
+      "fixed_cases": 7
+    },
+    {
+      "unit_id": "0046",
+      "kind": "hot",
+      "name": "全排列",
+      "level": "中等",
+      "topic": "回溯",
+      "split": "holdout",
+      "equivalence_group": "eq:permute",
+      "sig": {
+        "fn": "permute",
+        "params": [
+          "int[]"
+        ],
+        "ret": "List<List<int>>"
+      },
+      "cases_file": "tools/illustrations/cases/0046.json",
+      "cases_sha256": "56b2f428f074150969c363d03cdf85108e88236d840c38c63ae414ea45394860",
+      "total_cases": 14,
+      "fixed_cases": 4
+    },
+    {
+      "unit_id": "0048",
+      "kind": "hot",
+      "name": "旋转图像",
+      "level": "中等",
+      "topic": "矩阵",
+      "split": "train",
+      "equivalence_group": "solo:0048",
+      "sig": {
+        "fn": "rotate",
+        "params": [
+          "int[][]"
+        ],
+        "ret": "void"
+      },
+      "cases_file": "tools/illustrations/cases/0048.json",
+      "cases_sha256": "d8bdacf1774693c271cab2b7809ef68c4d83863247f0b63e35930e69f41c07bd",
+      "total_cases": 5,
+      "fixed_cases": 4
+    },
+    {
+      "unit_id": "0049",
+      "kind": "hot",
+      "name": "字母异位词分组",
+      "level": "中等",
+      "topic": "哈希",
+      "split": "holdout",
+      "equivalence_group": "solo:0049",
+      "sig": {
+        "fn": "groupAnagrams",
+        "params": [
+          "string[]"
+        ],
+        "ret": "List<List<string>>",
+        "cmp": "unordered"
+      },
+      "cases_file": "tools/illustrations/cases/0049.json",
+      "cases_sha256": "69f6ef76c8b3281c7ef8da91339eb5ae26ec4a117b63466323d9c689bd194a80",
+      "total_cases": 15,
+      "fixed_cases": 5
+    },
+    {
+      "unit_id": "0051",
+      "kind": "hot",
+      "name": "N 皇后",
+      "level": "困难",
+      "topic": "回溯",
+      "split": "train",
+      "equivalence_group": "solo:0051",
+      "sig": {
+        "fn": "solveNQueens",
+        "params": [
+          "int"
+        ],
+        "ret": "List<List<string>>",
+        "cmp": "unordered"
+      },
+      "cases_file": "tools/illustrations/cases/0051.json",
+      "cases_sha256": "9fea949e5fafee6aa11e959e4ea4bf43c628ea530ec13385f592e1b994133537",
+      "total_cases": 6,
+      "fixed_cases": 6
+    },
+    {
+      "unit_id": "0053",
+      "kind": "hot",
+      "name": "最大子数组和",
+      "level": "中等",
+      "topic": "普通数组",
+      "split": "train",
+      "equivalence_group": "solo:0053",
+      "sig": {
+        "fn": "maxSubArray",
+        "params": [
+          "int[]"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/0053.json",
+      "cases_sha256": "dc7d0d4e216b19027ee8f8f18ef541a302d56cab21ec06f2e7d29463df6c6e04",
+      "total_cases": 16,
+      "fixed_cases": 6
+    },
+    {
+      "unit_id": "0054",
+      "kind": "hot",
+      "name": "螺旋矩阵",
+      "level": "中等",
+      "topic": "矩阵",
+      "split": "train",
+      "equivalence_group": "solo:0054",
+      "sig": {
+        "fn": "spiralOrder",
+        "params": [
+          "int[][]"
+        ],
+        "ret": "List<int>"
+      },
+      "cases_file": "tools/illustrations/cases/0054.json",
+      "cases_sha256": "131e7ab7bdc3410a6a43ac01f5d34b616e0e7d2bec9836463a099c24fe3572b0",
+      "total_cases": 10,
+      "fixed_cases": 6
+    },
+    {
+      "unit_id": "0055",
+      "kind": "hot",
+      "name": "跳跃游戏",
+      "level": "中等",
+      "topic": "贪心算法",
+      "split": "train",
+      "equivalence_group": "solo:0055",
+      "sig": {
+        "fn": "canJump",
+        "params": [
+          "int[]"
+        ],
+        "ret": "bool"
+      },
+      "cases_file": "tools/illustrations/cases/0055.json",
+      "cases_sha256": "cf19f1a9bacd160807756744990a6f65114e82bdba9c620406e936e48e86bb87",
+      "total_cases": 17,
+      "fixed_cases": 7
+    },
+    {
+      "unit_id": "0056",
+      "kind": "hot",
+      "name": "合并区间",
+      "level": "中等",
+      "topic": "普通数组",
+      "split": "train",
+      "equivalence_group": "solo:0056",
+      "sig": {
+        "fn": "merge",
+        "params": [
+          "int[][]"
+        ],
+        "ret": "int[][]"
+      },
+      "cases_file": "tools/illustrations/cases/0056.json",
+      "cases_sha256": "0c0fa6ab6561396b6fbad14d2f1e5eed28ab3a5b8062c2e82cab6767a88c8cf0",
+      "total_cases": 16,
+      "fixed_cases": 6
+    },
+    {
+      "unit_id": "0062",
+      "kind": "hot",
+      "name": "不同路径",
+      "level": "中等",
+      "topic": "多维动态规划",
+      "split": "train",
+      "equivalence_group": "solo:0062",
+      "sig": {
+        "fn": "uniquePaths",
+        "params": [
+          "int",
+          "int"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/0062.json",
+      "cases_sha256": "2129e9cbef469ca84a749a176cfccccb84498a6dbc21dab35bdeb8957ad596e0",
+      "total_cases": 16,
+      "fixed_cases": 7
+    },
+    {
+      "unit_id": "0064",
+      "kind": "hot",
+      "name": "最小路径和",
+      "level": "中等",
+      "topic": "多维动态规划",
+      "split": "train",
+      "equivalence_group": "solo:0064",
+      "sig": {
+        "fn": "minPathSum",
+        "params": [
+          "int[][]"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/0064.json",
+      "cases_sha256": "6d0c2cdfdb3dc177a061236857b6375a277fed6a222a1abe85972c3b7e572ccf",
+      "total_cases": 15,
+      "fixed_cases": 5
+    },
+    {
+      "unit_id": "0070",
+      "kind": "hot",
+      "name": "爬楼梯",
+      "level": "简单",
+      "topic": "动态规划",
+      "split": "train",
+      "equivalence_group": "solo:0070",
+      "sig": {
+        "fn": "climbStairs",
+        "params": [
+          "int"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/0070.json",
+      "cases_sha256": "16ad612dda6fa8013a67bd746a8102e579b2aea0be62ed2bc58ff201aa63faae",
+      "total_cases": 9,
+      "fixed_cases": 5
+    },
+    {
+      "unit_id": "0072",
+      "kind": "hot",
+      "name": "编辑距离",
+      "level": "中等",
+      "topic": "多维动态规划",
+      "split": "holdout",
+      "equivalence_group": "solo:0072",
+      "sig": {
+        "fn": "minDistance",
+        "params": [
+          "string",
+          "string"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/0072.json",
+      "cases_sha256": "d9cfa03762e0762315199523bdb073334899214a8877a56330c6d6364ff6df95",
+      "total_cases": 16,
+      "fixed_cases": 6
+    },
+    {
+      "unit_id": "0073",
+      "kind": "hot",
+      "name": "矩阵置零",
+      "level": "中等",
+      "topic": "矩阵",
+      "split": "holdout",
+      "equivalence_group": "solo:0073",
+      "sig": {
+        "fn": "setZeroes",
+        "params": [
+          "int[][]"
+        ],
+        "ret": "void"
+      },
+      "cases_file": "tools/illustrations/cases/0073.json",
+      "cases_sha256": "53fbe8410e6d5fa6dcefbc07cd2c77868eea4209d83aeb0a8c03a3f83a05b077",
+      "total_cases": 18,
+      "fixed_cases": 8
+    },
+    {
+      "unit_id": "0074",
+      "kind": "hot",
+      "name": "搜索二维矩阵",
+      "level": "中等",
+      "topic": "二分查找",
+      "split": "train",
+      "equivalence_group": "solo:0074",
+      "sig": {
+        "fn": "searchMatrix",
+        "params": [
+          "int[][]",
+          "int"
+        ],
+        "ret": "bool"
+      },
+      "cases_file": "tools/illustrations/cases/0074.json",
+      "cases_sha256": "163e5dfbeae747575a69736ebb53ca320a7cb6f6bfb45171276dda01d07c0dac",
+      "total_cases": 17,
+      "fixed_cases": 7
+    },
+    {
+      "unit_id": "0075",
+      "kind": "hot",
+      "name": "颜色分类",
+      "level": "中等",
+      "topic": "技巧",
+      "split": "train",
+      "equivalence_group": "solo:0075",
+      "sig": {
+        "fn": "sortColors",
+        "params": [
+          "int[]"
+        ],
+        "ret": "void"
+      },
+      "cases_file": "tools/illustrations/cases/0075.json",
+      "cases_sha256": "d7f8a8ecc05bd6d8a9e61a7d0961929e9d2879d0be409accfc3fe64b9aab8242",
+      "total_cases": 16,
+      "fixed_cases": 6
+    },
+    {
+      "unit_id": "0076",
+      "kind": "hot",
+      "name": "最小覆盖子串",
+      "level": "困难",
+      "topic": "子串",
+      "split": "holdout",
+      "equivalence_group": "solo:0076",
+      "sig": {
+        "fn": "minWindow",
+        "params": [
+          "string",
+          "string"
+        ],
+        "ret": "string"
+      },
+      "cases_file": "tools/illustrations/cases/0076.json",
+      "cases_sha256": "24d640e1682f2e1691692139d09899821fea3a1fc95cc5ac6ac11c9bf52f755c",
+      "total_cases": 18,
+      "fixed_cases": 8
+    },
+    {
+      "unit_id": "0078",
+      "kind": "hot",
+      "name": "子集",
+      "level": "中等",
+      "topic": "回溯",
+      "split": "holdout",
+      "equivalence_group": "eq:subsets",
+      "sig": {
+        "fn": "subsets",
+        "params": [
+          "int[]"
+        ],
+        "ret": "List<List<int>>",
+        "cmp": "unordered"
+      },
+      "cases_file": "tools/illustrations/cases/0078.json",
+      "cases_sha256": "57bb110f97a5a3e4980d84ccf9c722e760860bc243f827418e5f03852548fa8a",
+      "total_cases": 13,
+      "fixed_cases": 3
+    },
+    {
+      "unit_id": "0079",
+      "kind": "hot",
+      "name": "单词搜索",
+      "level": "中等",
+      "topic": "回溯",
+      "split": "train",
+      "equivalence_group": "solo:0079",
+      "sig": {
+        "fn": "exist",
+        "params": [
+          "char[][]",
+          "string"
+        ],
+        "ret": "bool"
+      },
+      "cases_file": "tools/illustrations/cases/0079.json",
+      "cases_sha256": "5f1c5496db930902fcfc8484876ef0684e6019a6dc46332b10de2e6175e4647c",
+      "total_cases": 17,
+      "fixed_cases": 7
+    },
+    {
+      "unit_id": "0084",
+      "kind": "hot",
+      "name": "柱状图中最大的矩形",
+      "level": "困难",
+      "topic": "栈",
+      "split": "train",
+      "equivalence_group": "solo:0084",
+      "sig": {
+        "fn": "largestRectangleArea",
+        "params": [
+          "int[]"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/0084.json",
+      "cases_sha256": "38e2a9235d196dee0ac988905f3393897b6626d8d41a98956207f405e0717974",
+      "total_cases": 17,
+      "fixed_cases": 7
+    },
+    {
+      "unit_id": "0094",
+      "kind": "hot",
+      "name": "二叉树的中序遍历",
+      "level": "简单",
+      "topic": "二叉树",
+      "split": "train",
+      "equivalence_group": "eq:inorder",
+      "sig": {
+        "fn": "inorderTraversal",
+        "params": [
+          "TreeNode"
+        ],
+        "ret": "List<int>"
+      },
+      "cases_file": "tools/illustrations/cases/0094.json",
+      "cases_sha256": "b62b4e70af701d850a0c5f80d2bcb8ead21c892abd48a5a65739cec9b2d68ea8",
+      "total_cases": 15,
+      "fixed_cases": 5
+    },
+    {
+      "unit_id": "0098",
+      "kind": "hot",
+      "name": "验证二叉搜索树",
+      "level": "中等",
+      "topic": "二叉树",
+      "split": "train",
+      "equivalence_group": "solo:0098",
+      "sig": {
+        "fn": "isValidBST",
+        "params": [
+          "TreeNode"
+        ],
+        "ret": "bool"
+      },
+      "cases_file": "tools/illustrations/cases/0098.json",
+      "cases_sha256": "7d393628521c25edbb4ed776b6270dd754d3287c64fa5e88fe943a4cc5038eaa",
+      "total_cases": 19,
+      "fixed_cases": 9
+    },
+    {
+      "unit_id": "0101",
+      "kind": "hot",
+      "name": "对称二叉树",
+      "level": "简单",
+      "topic": "二叉树",
+      "split": "holdout",
+      "equivalence_group": "solo:0101",
+      "sig": {
+        "fn": "isSymmetric",
+        "params": [
+          "TreeNode"
+        ],
+        "ret": "bool"
+      },
+      "cases_file": "tools/illustrations/cases/0101.json",
+      "cases_sha256": "f02bb2d6a9837d965d5b78c24c7181f2ff164ffd2e3936b24a105082b6a61ff6",
+      "total_cases": 16,
+      "fixed_cases": 6
+    },
+    {
+      "unit_id": "0102",
+      "kind": "hot",
+      "name": "二叉树的层序遍历",
+      "level": "中等",
+      "topic": "二叉树",
+      "split": "train",
+      "equivalence_group": "solo:0102",
+      "sig": {
+        "fn": "levelOrder",
+        "params": [
+          "TreeNode"
+        ],
+        "ret": "List<List<int>>"
+      },
+      "cases_file": "tools/illustrations/cases/0102.json",
+      "cases_sha256": "708a6339b744afb82df8450a41e8df7afc7f803b8b9a30eeea5aebf111a1bd23",
+      "total_cases": 14,
+      "fixed_cases": 4
+    },
+    {
+      "unit_id": "0104",
+      "kind": "hot",
+      "name": "二叉树的最大深度",
+      "level": "简单",
+      "topic": "二叉树",
+      "split": "holdout",
+      "equivalence_group": "solo:0104",
+      "sig": {
+        "fn": "maxDepth",
+        "params": [
+          "TreeNode"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/0104.json",
+      "cases_sha256": "00479798eebc6df87f54cccb25267f0300bbf1da2c26f08551bf2edf5f9cf172",
+      "total_cases": 16,
+      "fixed_cases": 6
+    },
+    {
+      "unit_id": "0105",
+      "kind": "hot",
+      "name": "从前序与中序遍历序列构造二叉树",
+      "level": "中等",
+      "topic": "二叉树",
+      "split": "train",
+      "equivalence_group": "eq:buildTree",
+      "sig": {
+        "fn": "buildTree",
+        "params": [
+          "int[]",
+          "int[]"
+        ],
+        "ret": "TreeNode"
+      },
+      "cases_file": "tools/illustrations/cases/0105.json",
+      "cases_sha256": "3653a0a926e937667847720e97912928f3419f3c8759e6daf9b3acf73f50a359",
+      "total_cases": 16,
+      "fixed_cases": 6
+    },
+    {
+      "unit_id": "0108",
+      "kind": "hot",
+      "name": "将有序数组转换为二叉搜索树",
+      "level": "简单",
+      "topic": "二叉树",
+      "split": "train",
+      "equivalence_group": "solo:0108",
+      "sig": {
+        "fn": "sortedArrayToBST",
+        "params": [
+          "int[]"
+        ],
+        "ret": "TreeNode"
+      },
+      "cases_file": "tools/illustrations/cases/0108.json",
+      "cases_sha256": "2d493f25204b1f742cca75d4d92deb46b51a874f9ab919803ada0473a580da45",
+      "total_cases": 15,
+      "fixed_cases": 5
+    },
+    {
+      "unit_id": "0114",
+      "kind": "hot",
+      "name": "二叉树展开为链表",
+      "level": "中等",
+      "topic": "二叉树",
+      "split": "train",
+      "equivalence_group": "solo:0114",
+      "sig": {
+        "fn": "flatten",
+        "params": [
+          "TreeNode"
+        ],
+        "ret": "void"
+      },
+      "cases_file": "tools/illustrations/cases/0114.json",
+      "cases_sha256": "1a43b2286a8092cc14dd7a7d6d3c64a4d390a957f999f6b8d2ae19f14456c821",
+      "total_cases": 16,
+      "fixed_cases": 6
+    },
+    {
+      "unit_id": "0118",
+      "kind": "hot",
+      "name": "杨辉三角",
+      "level": "简单",
+      "topic": "动态规划",
+      "split": "train",
+      "equivalence_group": "solo:0118",
+      "sig": {
+        "fn": "generate",
+        "params": [
+          "int"
+        ],
+        "ret": "List<List<int>>"
+      },
+      "cases_file": "tools/illustrations/cases/0118.json",
+      "cases_sha256": "7c9ff578ca3d22dac30aa2477a7ef9a6d95f457394536dd13e25329862d37a31",
+      "total_cases": 7,
+      "fixed_cases": 5
+    },
+    {
+      "unit_id": "0121",
+      "kind": "hot",
+      "name": "买卖股票的最佳时机",
+      "level": "简单",
+      "topic": "贪心算法",
+      "split": "train",
+      "equivalence_group": "solo:0121",
+      "sig": {
+        "fn": "maxProfit",
+        "params": [
+          "int[]"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/0121.json",
+      "cases_sha256": "aaecc32db2a6fdba03f56bdea047b54936c987547a1eea00bd8c575b1843f9d6",
+      "total_cases": 17,
+      "fixed_cases": 7
+    },
+    {
+      "unit_id": "0124",
+      "kind": "hot",
+      "name": "二叉树中的最大路径和",
+      "level": "困难",
+      "topic": "二叉树",
+      "split": "train",
+      "equivalence_group": "solo:0124",
+      "sig": {
+        "fn": "maxPathSum",
+        "params": [
+          "TreeNode"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/0124.json",
+      "cases_sha256": "1e6ea83e6ab1d6ece5dca7d96971ee6a615ca9d12f37a8754bdb425b77a34270",
+      "total_cases": 17,
+      "fixed_cases": 7
+    },
+    {
+      "unit_id": "0128",
+      "kind": "hot",
+      "name": "最长连续序列",
+      "level": "中等",
+      "topic": "哈希",
+      "split": "train",
+      "equivalence_group": "solo:0128",
+      "sig": {
+        "fn": "longestConsecutive",
+        "params": [
+          "int[]"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/0128.json",
+      "cases_sha256": "221adde0318c4906472a61bd1d08bb6f1ae159a4829c786841278b045968504e",
+      "total_cases": 17,
+      "fixed_cases": 7
+    },
+    {
+      "unit_id": "0131",
+      "kind": "hot",
+      "name": "分割回文串",
+      "level": "中等",
+      "topic": "回溯",
+      "split": "train",
+      "equivalence_group": "solo:0131",
+      "sig": {
+        "fn": "partition",
+        "params": [
+          "string"
+        ],
+        "ret": "List<List<string>>",
+        "cmp": "unordered"
+      },
+      "cases_file": "tools/illustrations/cases/0131.json",
+      "cases_sha256": "7df981a8a97db298726dd665bfb92065c6ac9c4b22fa4b53c7f83b49f371b6f3",
+      "total_cases": 15,
+      "fixed_cases": 7
+    },
+    {
+      "unit_id": "0136",
+      "kind": "hot",
+      "name": "只出现一次的数字",
+      "level": "简单",
+      "topic": "技巧",
+      "split": "holdout",
+      "equivalence_group": "solo:0136",
+      "sig": {
+        "fn": "singleNumber",
+        "params": [
+          "int[]"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/0136.json",
+      "cases_sha256": "2dcce8eba70647ce6dd0e4f473bb2dec1e57f471990f6de3685f4bdee16b902f",
+      "total_cases": 15,
+      "fixed_cases": 5
+    },
+    {
+      "unit_id": "0138",
+      "kind": "hot",
+      "name": "随机链表的复制",
+      "level": "中等",
+      "topic": "链表",
+      "split": "train",
+      "equivalence_group": "solo:0138",
+      "sig": {
+        "fn": "copyRandomList",
+        "params": [
+          "RandomList"
+        ],
+        "ret": "RandomList"
+      },
+      "cases_file": "tools/illustrations/cases/0138.json",
+      "cases_sha256": "1273c929988136925c3529576f5e0c31b5749475f4495ab154d4992c9c11a4f7",
+      "total_cases": 16,
+      "fixed_cases": 6
+    },
+    {
+      "unit_id": "0139",
+      "kind": "hot",
+      "name": "单词拆分",
+      "level": "中等",
+      "topic": "动态规划",
+      "split": "train",
+      "equivalence_group": "solo:0139",
+      "sig": {
+        "fn": "wordBreak",
+        "params": [
+          "string",
+          "List<string>"
+        ],
+        "ret": "bool"
+      },
+      "cases_file": "tools/illustrations/cases/0139.json",
+      "cases_sha256": "c47161c58166f35714810ad40b38575b0c6262f5524957a305acfae6409245a2",
+      "total_cases": 16,
+      "fixed_cases": 6
+    },
+    {
+      "unit_id": "0141",
+      "kind": "hot",
+      "name": "环形链表",
+      "level": "简单",
+      "topic": "链表",
+      "split": "holdout",
+      "equivalence_group": "solo:0141",
+      "sig": {
+        "fn": "hasCycle",
+        "params": [
+          "CycleList"
+        ],
+        "ret": "bool"
+      },
+      "cases_file": "tools/illustrations/cases/0141.json",
+      "cases_sha256": "6d544cc38111fdbc71d4cf86e60859a73a1f430c85a5fb8d17e2c9ccfc654e8c",
+      "total_cases": 18,
+      "fixed_cases": 8
+    },
+    {
+      "unit_id": "0142",
+      "kind": "hot",
+      "name": "环形链表 II",
+      "level": "中等",
+      "topic": "链表",
+      "split": "train",
+      "equivalence_group": "solo:0142",
+      "sig": {
+        "fn": "detectCycle",
+        "params": [
+          "CycleList"
+        ],
+        "ret": "NodeIndex"
+      },
+      "cases_file": "tools/illustrations/cases/0142.json",
+      "cases_sha256": "ab0f0fc6903f12ac682c115361050ca164c77d4ead650cbfd038186434f06702",
+      "total_cases": 17,
+      "fixed_cases": 7
+    },
+    {
+      "unit_id": "0146",
+      "kind": "hot",
+      "name": "LRU 缓存",
+      "level": "中等",
+      "topic": "链表",
+      "split": "holdout",
+      "equivalence_group": "solo:0146",
+      "sig": {
+        "cls": "LRUCache",
+        "ctor": [
+          "int"
+        ],
+        "methods": {
+          "get": [
+            [
+              "int"
+            ],
+            "int"
+          ],
+          "put": [
+            [
+              "int",
+              "int"
+            ],
+            "void"
+          ]
+        }
+      },
+      "cases_file": "tools/illustrations/cases/0146.json",
+      "cases_sha256": "77bcc31e20dc86aecf900faf4c8427d6fb84980b7269574ef068ed1834966ce8",
+      "total_cases": 12,
+      "fixed_cases": 2
+    },
+    {
+      "unit_id": "0148",
+      "kind": "hot",
+      "name": "排序链表",
+      "level": "中等",
+      "topic": "链表",
+      "split": "holdout",
+      "equivalence_group": "solo:0148",
+      "sig": {
+        "fn": "sortList",
+        "params": [
+          "ListNode"
+        ],
+        "ret": "ListNode"
+      },
+      "cases_file": "tools/illustrations/cases/0148.json",
+      "cases_sha256": "29733cef00ab926a886ea609baa400f951bc4a45a22dcc95db6fe782dde7eed9",
+      "total_cases": 16,
+      "fixed_cases": 6
+    },
+    {
+      "unit_id": "0152",
+      "kind": "hot",
+      "name": "乘积最大子数组",
+      "level": "中等",
+      "topic": "动态规划",
+      "split": "train",
+      "equivalence_group": "solo:0152",
+      "sig": {
+        "fn": "maxProduct",
+        "params": [
+          "int[]"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/0152.json",
+      "cases_sha256": "401c562920eb0b2aa0cf1bac93b1593aaf5ab0f6078bd90946199b69e93ecaf6",
+      "total_cases": 17,
+      "fixed_cases": 7
+    },
+    {
+      "unit_id": "0153",
+      "kind": "hot",
+      "name": "寻找旋转排序数组中的最小值",
+      "level": "中等",
+      "topic": "二分查找",
+      "split": "train",
+      "equivalence_group": "solo:0153",
+      "sig": {
+        "fn": "findMin",
+        "params": [
+          "int[]"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/0153.json",
+      "cases_sha256": "cea541997d5ee8d6b08e51be8b7dcac01d26bec3caef14340ce0684702aa9e40",
+      "total_cases": 17,
+      "fixed_cases": 7
+    },
+    {
+      "unit_id": "0155",
+      "kind": "hot",
+      "name": "最小栈",
+      "level": "中等",
+      "topic": "栈",
+      "split": "train",
+      "equivalence_group": "solo:0155",
+      "sig": {
+        "cls": "MinStack",
+        "ctor": [],
+        "methods": {
+          "push": [
+            [
+              "int"
+            ],
+            "void"
+          ],
+          "pop": [
+            [],
+            "void"
+          ],
+          "top": [
+            [],
+            "int"
+          ],
+          "getMin": [
+            [],
+            "int"
+          ]
+        }
+      },
+      "cases_file": "tools/illustrations/cases/0155.json",
+      "cases_sha256": "cca487a0718a946cb38908fe285ea44a2028029e5a411757964d4e7554b808a5",
+      "total_cases": 14,
+      "fixed_cases": 4
+    },
+    {
+      "unit_id": "0160",
+      "kind": "hot",
+      "name": "相交链表",
+      "level": "简单",
+      "topic": "链表",
+      "split": "train",
+      "equivalence_group": "solo:0160",
+      "sig": {
+        "fn": "getIntersectionNode",
+        "params": [
+          "ListNode",
+          "JoinList"
+        ],
+        "ret": "NodeIndex"
+      },
+      "cases_file": "tools/illustrations/cases/0160.json",
+      "cases_sha256": "4e7e9ceae07dc12cff9b6ea2ca5afb01abf4a8a52f75b95a95fdb7889256e161",
+      "total_cases": 17,
+      "fixed_cases": 7
+    },
+    {
+      "unit_id": "0169",
+      "kind": "hot",
+      "name": "多数元素",
+      "level": "简单",
+      "topic": "技巧",
+      "split": "train",
+      "equivalence_group": "solo:0169",
+      "sig": {
+        "fn": "majorityElement",
+        "params": [
+          "int[]"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/0169.json",
+      "cases_sha256": "1d7bc0015282db655b3f6c40dcf67c54d6bba3871646e0f045d0e5214de399b0",
+      "total_cases": 15,
+      "fixed_cases": 5
+    },
+    {
+      "unit_id": "0189",
+      "kind": "hot",
+      "name": "轮转数组",
+      "level": "中等",
+      "topic": "普通数组",
+      "split": "holdout",
+      "equivalence_group": "solo:0189",
+      "sig": {
+        "fn": "rotate",
+        "params": [
+          "int[]",
+          "int"
+        ],
+        "ret": "void",
+        "out": 0
+      },
+      "cases_file": "tools/illustrations/cases/0189.json",
+      "cases_sha256": "a1bb95ffb9d35ee6bb06e27743613fd8c3f6f01578c7d7058f4f8e3a637b957f",
+      "total_cases": 16,
+      "fixed_cases": 7
+    },
+    {
+      "unit_id": "0198",
+      "kind": "hot",
+      "name": "打家劫舍",
+      "level": "中等",
+      "topic": "动态规划",
+      "split": "train",
+      "equivalence_group": "solo:0198",
+      "sig": {
+        "fn": "rob",
+        "params": [
+          "int[]"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/0198.json",
+      "cases_sha256": "a06930ef3c1405743808acb3ed00bd32744bbc83bd80450eb5a938a56cdab4f9",
+      "total_cases": 16,
+      "fixed_cases": 6
+    },
+    {
+      "unit_id": "0199",
+      "kind": "hot",
+      "name": "二叉树的右视图",
+      "level": "中等",
+      "topic": "二叉树",
+      "split": "holdout",
+      "equivalence_group": "solo:0199",
+      "sig": {
+        "fn": "rightSideView",
+        "params": [
+          "TreeNode"
+        ],
+        "ret": "List<int>"
+      },
+      "cases_file": "tools/illustrations/cases/0199.json",
+      "cases_sha256": "5fb29bb0398abf6121a7642417976377cba7178927694aa3509c3bea0b8ea522",
+      "total_cases": 16,
+      "fixed_cases": 6
+    },
+    {
+      "unit_id": "0200",
+      "kind": "hot",
+      "name": "岛屿数量",
+      "level": "中等",
+      "topic": "图论",
+      "split": "train",
+      "equivalence_group": "solo:0200",
+      "sig": {
+        "fn": "numIslands",
+        "params": [
+          "char[][]"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/0200.json",
+      "cases_sha256": "95e662a1bc1421a45ca04aa5eecdb88c87e4c9b9a2e9f77683ce392f644112b4",
+      "total_cases": 15,
+      "fixed_cases": 5
+    },
+    {
+      "unit_id": "0206",
+      "kind": "hot",
+      "name": "反转链表",
+      "level": "简单",
+      "topic": "链表",
+      "split": "train",
+      "equivalence_group": "solo:0206",
+      "sig": {
+        "fn": "reverseList",
+        "params": [
+          "ListNode"
+        ],
+        "ret": "ListNode"
+      },
+      "cases_file": "tools/illustrations/cases/0206.json",
+      "cases_sha256": "74250dfc16154c49c500ebd1c99e175f3ea5d39247d1a115384e92dfd0f86ff0",
+      "total_cases": 14,
+      "fixed_cases": 4
+    },
+    {
+      "unit_id": "0207",
+      "kind": "hot",
+      "name": "课程表",
+      "level": "中等",
+      "topic": "图论",
+      "split": "train",
+      "equivalence_group": "eq:courseSchedule",
+      "sig": {
+        "fn": "canFinish",
+        "params": [
+          "int",
+          "int[][]"
+        ],
+        "ret": "bool"
+      },
+      "cases_file": "tools/illustrations/cases/0207.json",
+      "cases_sha256": "5b3c65287c20cc53822acc5b5c59bc731ce0c608b8dbd29e8a34f70ee76cc24d",
+      "total_cases": 18,
+      "fixed_cases": 8
+    },
+    {
+      "unit_id": "0208",
+      "kind": "hot",
+      "name": "实现 Trie (前缀树)",
+      "level": "中等",
+      "topic": "图论",
+      "split": "holdout",
+      "equivalence_group": "eq:trie",
+      "sig": {
+        "cls": "Trie",
+        "ctor": [],
+        "methods": {
+          "insert": [
+            [
+              "string"
+            ],
+            "void"
+          ],
+          "search": [
+            [
+              "string"
+            ],
+            "bool"
+          ],
+          "startsWith": [
+            [
+              "string"
+            ],
+            "bool"
+          ]
+        }
+      },
+      "cases_file": "tools/illustrations/cases/0208.json",
+      "cases_sha256": "6d49bd479c7fe86ccc46f3df18768af929ba96e87118cb04aeecfffc4e6c072c",
+      "total_cases": 14,
+      "fixed_cases": 4
+    },
+    {
+      "unit_id": "0215",
+      "kind": "hot",
+      "name": "数组中的第K个最大元素",
+      "level": "中等",
+      "topic": "堆",
+      "split": "holdout",
+      "equivalence_group": "eq:kthLargest",
+      "sig": {
+        "fn": "findKthLargest",
+        "params": [
+          "int[]",
+          "int"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/0215.json",
+      "cases_sha256": "97f3181f47879530fef98487d3b40431ba78c0c77b3e353a24e0f9dc9b0d62a2",
+      "total_cases": 17,
+      "fixed_cases": 7
+    },
+    {
+      "unit_id": "0226",
+      "kind": "hot",
+      "name": "翻转二叉树",
+      "level": "简单",
+      "topic": "二叉树",
+      "split": "train",
+      "equivalence_group": "solo:0226",
+      "sig": {
+        "fn": "invertTree",
+        "params": [
+          "TreeNode"
+        ],
+        "ret": "TreeNode"
+      },
+      "cases_file": "tools/illustrations/cases/0226.json",
+      "cases_sha256": "cb09531574f386646edc4a2b0079ef887e7713572d2cc8873b9aec9b3fe0b6b3",
+      "total_cases": 16,
+      "fixed_cases": 6
+    },
+    {
+      "unit_id": "0230",
+      "kind": "hot",
+      "name": "二叉搜索树中第 K 小的元素",
+      "level": "中等",
+      "topic": "二叉树",
+      "split": "train",
+      "equivalence_group": "solo:0230",
+      "sig": {
+        "fn": "kthSmallest",
+        "params": [
+          "TreeNode",
+          "int"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/0230.json",
+      "cases_sha256": "47eed8aad9ff707477e0a7123e4d284a3f5e0f62cbd6ca6ddef3adf66f39eb98",
+      "total_cases": 16,
+      "fixed_cases": 6
+    },
+    {
+      "unit_id": "0234",
+      "kind": "hot",
+      "name": "回文链表",
+      "level": "简单",
+      "topic": "链表",
+      "split": "train",
+      "equivalence_group": "solo:0234",
+      "sig": {
+        "fn": "isPalindrome",
+        "params": [
+          "ListNode"
+        ],
+        "ret": "bool"
+      },
+      "cases_file": "tools/illustrations/cases/0234.json",
+      "cases_sha256": "3ec130728ac54fc96368a0a7f733b36a9dd666736da632b915916b62fa455718",
+      "total_cases": 18,
+      "fixed_cases": 8
+    },
+    {
+      "unit_id": "0236",
+      "kind": "hot",
+      "name": "二叉树的最近公共祖先",
+      "level": "中等",
+      "topic": "二叉树",
+      "split": "train",
+      "equivalence_group": "solo:0236",
+      "sig": {
+        "fn": "lowestCommonAncestor",
+        "params": [
+          "TreeNode",
+          "TreeRef",
+          "TreeRef"
+        ],
+        "ret": "TreeVal"
+      },
+      "cases_file": "tools/illustrations/cases/0236.json",
+      "cases_sha256": "cc1fad5e76e98fdf5cd3e540a043492ba1d7c240d833d1986b68b5af38378c2d",
+      "total_cases": 18,
+      "fixed_cases": 8
+    },
+    {
+      "unit_id": "0238",
+      "kind": "hot",
+      "name": "除了自身以外数组的乘积",
+      "level": "中等",
+      "topic": "普通数组",
+      "split": "train",
+      "equivalence_group": "solo:0238",
+      "sig": {
+        "fn": "productExceptSelf",
+        "params": [
+          "int[]"
+        ],
+        "ret": "int[]"
+      },
+      "cases_file": "tools/illustrations/cases/0238.json",
+      "cases_sha256": "10bfc19ff42250d08f54b819e9535a267785c4e41804944b2a05050f12cdb62c",
+      "total_cases": 15,
+      "fixed_cases": 5
+    },
+    {
+      "unit_id": "0239",
+      "kind": "hot",
+      "name": "滑动窗口最大值",
+      "level": "困难",
+      "topic": "子串",
+      "split": "train",
+      "equivalence_group": "eq:slidingWindowExtremum",
+      "sig": {
+        "fn": "maxSlidingWindow",
+        "params": [
+          "int[]",
+          "int"
+        ],
+        "ret": "int[]"
+      },
+      "cases_file": "tools/illustrations/cases/0239.json",
+      "cases_sha256": "43413930999b06199dcd2f90ddd12fee4520b4e0592a0d4d4aaab9c896a9e0dd",
+      "total_cases": 17,
+      "fixed_cases": 7
+    },
+    {
+      "unit_id": "0240",
+      "kind": "hot",
+      "name": "搜索二维矩阵 II",
+      "level": "中等",
+      "topic": "矩阵",
+      "split": "train",
+      "equivalence_group": "solo:0240",
+      "sig": {
+        "fn": "searchMatrix",
+        "params": [
+          "int[][]",
+          "int"
+        ],
+        "ret": "bool"
+      },
+      "cases_file": "tools/illustrations/cases/0240.json",
+      "cases_sha256": "03e8bdd4651a956d969011c4826505e06d6b3e0909991df2c2da1b820bc185d5",
+      "total_cases": 19,
+      "fixed_cases": 10
+    },
+    {
+      "unit_id": "0279",
+      "kind": "hot",
+      "name": "完全平方数",
+      "level": "中等",
+      "topic": "动态规划",
+      "split": "train",
+      "equivalence_group": "solo:0279",
+      "sig": {
+        "fn": "numSquares",
+        "params": [
+          "int"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/0279.json",
+      "cases_sha256": "120645a31e934c56c6c5e3d9ea34e781c47d08d46f7b458bf4cf24f9bdbac083",
+      "total_cases": 13,
+      "fixed_cases": 7
+    },
+    {
+      "unit_id": "0283",
+      "kind": "hot",
+      "name": "移动零",
+      "level": "简单",
+      "topic": "双指针",
+      "split": "holdout",
+      "equivalence_group": "solo:0283",
+      "sig": {
+        "fn": "moveZeroes",
+        "params": [
+          "int[]"
+        ],
+        "ret": "void"
+      },
+      "cases_file": "tools/illustrations/cases/0283.json",
+      "cases_sha256": "bafbbcba25ee264cf0083186f7fbbab5b94c4a3c7dfb0266ea865055f0d2ea51",
+      "total_cases": 15,
+      "fixed_cases": 5
+    },
+    {
+      "unit_id": "0287",
+      "kind": "hot",
+      "name": "寻找重复数",
+      "level": "中等",
+      "topic": "技巧",
+      "split": "train",
+      "equivalence_group": "solo:0287",
+      "sig": {
+        "fn": "findDuplicate",
+        "params": [
+          "int[]"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/0287.json",
+      "cases_sha256": "e08fc68f83d6fcc31d7914b74a5fc91c5b6e59f7a596b99f77a8aec645081c42",
+      "total_cases": 16,
+      "fixed_cases": 6
+    },
+    {
+      "unit_id": "0295",
+      "kind": "hot",
+      "name": "数据流的中位数",
+      "level": "困难",
+      "topic": "堆",
+      "split": "holdout",
+      "equivalence_group": "solo:0295",
+      "sig": {
+        "cls": "MedianFinder",
+        "ctor": [],
+        "methods": {
+          "addNum": [
+            [
+              "int"
+            ],
+            "void"
+          ],
+          "findMedian": [
+            [],
+            "double"
+          ]
+        }
+      },
+      "cases_file": "tools/illustrations/cases/0295.json",
+      "cases_sha256": "f469e3c4fcc3072047741682019924af5406c35b5bef46a41718ee995aae75c8",
+      "total_cases": 14,
+      "fixed_cases": 4
+    },
+    {
+      "unit_id": "0300",
+      "kind": "hot",
+      "name": "最长递增子序列",
+      "level": "中等",
+      "topic": "动态规划",
+      "split": "holdout",
+      "equivalence_group": "solo:0300",
+      "sig": {
+        "fn": "lengthOfLIS",
+        "params": [
+          "int[]"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/0300.json",
+      "cases_sha256": "9287281cbd50f63827b1acdade4f6149d1bd6d67a1ed22a57efd85e3a079c61f",
+      "total_cases": 16,
+      "fixed_cases": 6
+    },
+    {
+      "unit_id": "0322",
+      "kind": "hot",
+      "name": "零钱兑换",
+      "level": "中等",
+      "topic": "动态规划",
+      "split": "holdout",
+      "equivalence_group": "solo:0322",
+      "sig": {
+        "fn": "coinChange",
+        "params": [
+          "int[]",
+          "int"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/0322.json",
+      "cases_sha256": "12e65d7d30f3616a5c9574e2908998b1b5824508d5c54adc0c79bc6d1fe3e86d",
+      "total_cases": 17,
+      "fixed_cases": 7
+    },
+    {
+      "unit_id": "0347",
+      "kind": "hot",
+      "name": "前 K 个高频元素",
+      "level": "中等",
+      "topic": "堆",
+      "split": "train",
+      "equivalence_group": "solo:0347",
+      "sig": {
+        "fn": "topKFrequent",
+        "params": [
+          "int[]",
+          "int"
+        ],
+        "ret": "int[]",
+        "cmp": "unordered"
+      },
+      "cases_file": "tools/illustrations/cases/0347.json",
+      "cases_sha256": "1a4c7dd67b5036bbfa46289f684a8a56a43db1449d8f1eb02a3a1cc12b9b85cb",
+      "total_cases": 16,
+      "fixed_cases": 6
+    },
+    {
+      "unit_id": "0394",
+      "kind": "hot",
+      "name": "字符串解码",
+      "level": "中等",
+      "topic": "栈",
+      "split": "train",
+      "equivalence_group": "solo:0394",
+      "sig": {
+        "fn": "decodeString",
+        "params": [
+          "string"
+        ],
+        "ret": "string"
+      },
+      "cases_file": "tools/illustrations/cases/0394.json",
+      "cases_sha256": "cc432c5810e3891242506c8888b1e70f3760ca2df30897f1aa04fd71e3323358",
+      "total_cases": 17,
+      "fixed_cases": 7
+    },
+    {
+      "unit_id": "0416",
+      "kind": "hot",
+      "name": "分割等和子集",
+      "level": "中等",
+      "topic": "动态规划",
+      "split": "holdout",
+      "equivalence_group": "solo:0416",
+      "sig": {
+        "fn": "canPartition",
+        "params": [
+          "int[]"
+        ],
+        "ret": "bool"
+      },
+      "cases_file": "tools/illustrations/cases/0416.json",
+      "cases_sha256": "9df7ad19f80e8d0c1da27efc679a94b345446ab590816a726510c18ad1b42d80",
+      "total_cases": 18,
+      "fixed_cases": 8
+    },
+    {
+      "unit_id": "0437",
+      "kind": "hot",
+      "name": "路径总和 III",
+      "level": "中等",
+      "topic": "二叉树",
+      "split": "holdout",
+      "equivalence_group": "solo:0437",
+      "sig": {
+        "fn": "pathSum",
+        "params": [
+          "TreeNode",
+          "int"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/0437.json",
+      "cases_sha256": "89eaf0f4c5f6ea783c4a88f56266767ce1cca8176aab28c55c65ae5ae0d69f78",
+      "total_cases": 17,
+      "fixed_cases": 7
+    },
+    {
+      "unit_id": "0438",
+      "kind": "hot",
+      "name": "找到字符串中所有字母异位词",
+      "level": "中等",
+      "topic": "滑动窗口",
+      "split": "train",
+      "equivalence_group": "solo:0438",
+      "sig": {
+        "fn": "findAnagrams",
+        "params": [
+          "string",
+          "string"
+        ],
+        "ret": "List<int>"
+      },
+      "cases_file": "tools/illustrations/cases/0438.json",
+      "cases_sha256": "8d02aafa9909e9aa20ec6926721161506e404ee85f20dc0b44f7c5f4f1c2870c",
+      "total_cases": 16,
+      "fixed_cases": 6
+    },
+    {
+      "unit_id": "0543",
+      "kind": "hot",
+      "name": "二叉树的直径",
+      "level": "简单",
+      "topic": "二叉树",
+      "split": "train",
+      "equivalence_group": "solo:0543",
+      "sig": {
+        "fn": "diameterOfBinaryTree",
+        "params": [
+          "TreeNode"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/0543.json",
+      "cases_sha256": "59e2c1cb9552c5b33ef32fcc499953f9eddc66f523eba26cc41e2f34c1d96a5e",
+      "total_cases": 14,
+      "fixed_cases": 4
+    },
+    {
+      "unit_id": "0560",
+      "kind": "hot",
+      "name": "和为 K 的子数组",
+      "level": "中等",
+      "topic": "子串",
+      "split": "holdout",
+      "equivalence_group": "solo:0560",
+      "sig": {
+        "fn": "subarraySum",
+        "params": [
+          "int[]",
+          "int"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/0560.json",
+      "cases_sha256": "aa2c06c8de5447654dd76f1fc31d6feed66af51f434262ce623e0d0a1c4878bc",
+      "total_cases": 16,
+      "fixed_cases": 6
+    },
+    {
+      "unit_id": "0739",
+      "kind": "hot",
+      "name": "每日温度",
+      "level": "中等",
+      "topic": "栈",
+      "split": "train",
+      "equivalence_group": "solo:0739",
+      "sig": {
+        "fn": "dailyTemperatures",
+        "params": [
+          "int[]"
+        ],
+        "ret": "int[]"
+      },
+      "cases_file": "tools/illustrations/cases/0739.json",
+      "cases_sha256": "b13f1a6b22ecfc952fe9c26f4af15b7a48711578824cbbcccd5e61811096b025",
+      "total_cases": 16,
+      "fixed_cases": 6
+    },
+    {
+      "unit_id": "0763",
+      "kind": "hot",
+      "name": "划分字母区间",
+      "level": "中等",
+      "topic": "贪心算法",
+      "split": "holdout",
+      "equivalence_group": "solo:0763",
+      "sig": {
+        "fn": "partitionLabels",
+        "params": [
+          "string"
+        ],
+        "ret": "List<int>"
+      },
+      "cases_file": "tools/illustrations/cases/0763.json",
+      "cases_sha256": "29c2b1d0643bb294a4dac5bc11ef22f51ec16bf5608e87c8df9343ce8b234d3b",
+      "total_cases": 16,
+      "fixed_cases": 6
+    },
+    {
+      "unit_id": "0994",
+      "kind": "hot",
+      "name": "腐烂的橘子",
+      "level": "中等",
+      "topic": "图论",
+      "split": "train",
+      "equivalence_group": "solo:0994",
+      "sig": {
+        "fn": "orangesRotting",
+        "params": [
+          "int[][]"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/0994.json",
+      "cases_sha256": "f4d3ca261c1d58aeb01469a07678450257d451912306a833b18c8de0e0439c4c",
+      "total_cases": 16,
+      "fixed_cases": 7
+    },
+    {
+      "unit_id": "1143",
+      "kind": "hot",
+      "name": "最长公共子序列",
+      "level": "中等",
+      "topic": "多维动态规划",
+      "split": "train",
+      "equivalence_group": "solo:1143",
+      "sig": {
+        "fn": "longestCommonSubsequence",
+        "params": [
+          "string",
+          "string"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/1143.json",
+      "cases_sha256": "e1080472b71e67dc9c86bd7a33eca89b26483d3332d9c68295fdbbda7fbb744d",
+      "total_cases": 16,
+      "fixed_cases": 6
+    },
+    {
+      "unit_id": "topic:backtracking.combine",
+      "kind": "topic_algo",
+      "name": "回溯·组合（带剪枝）",
+      "level": "基础",
+      "topic": "回溯",
+      "split": "holdout",
+      "equivalence_group": "solo:topic:backtracking.combine",
+      "sig": {
+        "fn": "combine",
+        "params": [
+          "int",
+          "int"
+        ],
+        "ret": "List<List<int>>",
+        "cmp": "unordered"
+      },
+      "cases_file": "tools/illustrations/cases/topics/backtracking.combine.json",
+      "cases_sha256": "afd0ac1a6231a4cfddc8b284f910fb06a0f99b55c05394da08ea6864543ee199",
+      "total_cases": 13,
+      "fixed_cases": 5
+    },
+    {
+      "unit_id": "topic:backtracking.permute",
+      "kind": "topic_algo",
+      "name": "回溯·排列",
+      "level": "基础",
+      "topic": "回溯",
+      "split": "holdout",
+      "equivalence_group": "eq:permute",
+      "sig": {
+        "fn": "permute",
+        "params": [
+          "int[]"
+        ],
+        "ret": "List<List<int>>",
+        "cmp": "unordered"
+      },
+      "cases_file": "tools/illustrations/cases/topics/backtracking.permute.json",
+      "cases_sha256": "caec9c18e1463a66c73229115ab705ec4c174ed070d51cdda796e305d1a703b8",
+      "total_cases": 14,
+      "fixed_cases": 4
+    },
+    {
+      "unit_id": "topic:backtracking.subsets",
+      "kind": "topic_algo",
+      "name": "回溯·子集",
+      "level": "基础",
+      "topic": "回溯",
+      "split": "holdout",
+      "equivalence_group": "eq:subsets",
+      "sig": {
+        "fn": "subsets",
+        "params": [
+          "int[]"
+        ],
+        "ret": "List<List<int>>",
+        "cmp": "unordered"
+      },
+      "cases_file": "tools/illustrations/cases/topics/backtracking.subsets.json",
+      "cases_sha256": "1d4a3617160b578a660bd7fb534eee3e0ecbc862fd23be8f578337ac601d3ee3",
+      "total_cases": 13,
+      "fixed_cases": 3
+    },
+    {
+      "unit_id": "topic:bfs.multi",
+      "kind": "topic_algo",
+      "name": "广度优先搜索 BFS·多源 BFS",
+      "level": "基础",
+      "topic": "广度优先搜索 BFS",
+      "split": "holdout",
+      "equivalence_group": "solo:topic:bfs.multi",
+      "sig": {
+        "fn": "updateMatrix",
+        "params": [
+          "int[][]"
+        ],
+        "ret": "int[][]"
+      },
+      "cases_file": "tools/illustrations/cases/topics/bfs.multi.json",
+      "cases_sha256": "c1f7d47dea4e72c7672be811a0ee720605328e2e184d56f043e005ba7e033399",
+      "total_cases": 15,
+      "fixed_cases": 5
+    },
+    {
+      "unit_id": "topic:bfs.shortest",
+      "kind": "topic_algo",
+      "name": "广度优先搜索 BFS·最短步数",
+      "level": "基础",
+      "topic": "广度优先搜索 BFS",
+      "split": "holdout",
+      "equivalence_group": "solo:topic:bfs.shortest",
+      "sig": {
+        "fn": "nearestExit",
+        "params": [
+          "char[][]",
+          "int[]"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/topics/bfs.shortest.json",
+      "cases_sha256": "17e8f6c8585553e2214d394016cca4a5f751dbc26be96441829f48b8e33b547f",
+      "total_cases": 15,
+      "fixed_cases": 5
+    },
+    {
+      "unit_id": "topic:binary-search.answer",
+      "kind": "topic_algo",
+      "name": "二分查找·二分答案",
+      "level": "基础",
+      "topic": "二分查找",
+      "split": "holdout",
+      "equivalence_group": "solo:topic:binary-search.answer",
+      "sig": {
+        "fn": "minEatingSpeed",
+        "params": [
+          "int[]",
+          "int"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/topics/binary-search.answer.json",
+      "cases_sha256": "9554a78ea8966b25928873bc22da72736124c3e0508c065f612c19009994230c",
+      "total_cases": 16,
+      "fixed_cases": 6
+    },
+    {
+      "unit_id": "topic:binary-search.bounds",
+      "kind": "topic_algo",
+      "name": "二分查找·左右边界",
+      "level": "基础",
+      "topic": "二分查找",
+      "split": "train",
+      "equivalence_group": "solo:topic:binary-search.bounds",
+      "sig": {
+        "fn": "countTarget",
+        "params": [
+          "int[]",
+          "int"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/topics/binary-search.bounds.json",
+      "cases_sha256": "1de3c1bd8a598afc9a2c3a490043f959737356e486b66d9533400e7e73d8abe1",
+      "total_cases": 15,
+      "fixed_cases": 5
+    },
+    {
+      "unit_id": "topic:binary-search.find",
+      "kind": "topic_algo",
+      "name": "二分查找·找一个数",
+      "level": "基础",
+      "topic": "二分查找",
+      "split": "train",
+      "equivalence_group": "solo:topic:binary-search.find",
+      "sig": {
+        "fn": "search",
+        "params": [
+          "int[]",
+          "int"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/topics/binary-search.find.json",
+      "cases_sha256": "43943c2638ad6579ff06dc336864bd835c03e3fb6dc50bb3a0a1091b7874f589",
+      "total_cases": 15,
+      "fixed_cases": 5
+    },
+    {
+      "unit_id": "topic:binary-tree.build",
+      "kind": "topic_ds",
+      "name": "二叉树·定义和构造：从层序数组建树",
+      "level": "基础",
+      "topic": "二叉树",
+      "split": "train",
+      "equivalence_group": "eq:buildTree",
+      "sig": {
+        "fn": "buildTree",
+        "params": [
+          "string"
+        ],
+        "ret": "TreeNode"
+      },
+      "cases_file": "tools/illustrations/cases/topics/binary-tree.build.json",
+      "cases_sha256": "89fa50261e8cc2d44602a74179d90bc27a2e0c34f92f80eaf1cf3bdfd9250cad",
+      "total_cases": 15,
+      "fixed_cases": 5
+    },
+    {
+      "unit_id": "topic:binary-tree.inorder-iter",
+      "kind": "topic_ds",
+      "name": "二叉树·中序遍历（迭代）",
+      "level": "基础",
+      "topic": "二叉树",
+      "split": "train",
+      "equivalence_group": "eq:inorder",
+      "sig": {
+        "fn": "inorderTraversal",
+        "params": [
+          "TreeNode"
+        ],
+        "ret": "List<int>"
+      },
+      "cases_file": "tools/illustrations/cases/topics/binary-tree.inorder-iter.json",
+      "cases_sha256": "9ed90df49e2c24f3a861dd4f86cd6cb3980be87209dbb0a469827fba86677d22",
+      "total_cases": 13,
+      "fixed_cases": 4
+    },
+    {
+      "unit_id": "topic:binary-tree.level",
+      "kind": "topic_ds",
+      "name": "二叉树·层序遍历（BFS）",
+      "level": "基础",
+      "topic": "二叉树",
+      "split": "holdout",
+      "equivalence_group": "solo:topic:binary-tree.level",
+      "sig": {
+        "fn": "largestValues",
+        "params": [
+          "TreeNode"
+        ],
+        "ret": "List<int>"
+      },
+      "cases_file": "tools/illustrations/cases/topics/binary-tree.level.json",
+      "cases_sha256": "72be4542435a3954c435d26e43092872be9ad67106e6ac62382f91c2f5304947",
+      "total_cases": 14,
+      "fixed_cases": 4
+    },
+    {
+      "unit_id": "topic:binary-tree.orders",
+      "kind": "topic_ds",
+      "name": "二叉树·前序、中序、后序（递归）",
+      "level": "基础",
+      "topic": "二叉树",
+      "split": "train",
+      "equivalence_group": "solo:topic:binary-tree.orders",
+      "sig": {
+        "fn": "traversals",
+        "params": [
+          "TreeNode"
+        ],
+        "ret": "List<List<int>>"
+      },
+      "cases_file": "tools/illustrations/cases/topics/binary-tree.orders.json",
+      "cases_sha256": "bf54446f25e4962f062c04a3c360400394160a4a0279a3244a0930bf6fa77e2e",
+      "total_cases": 14,
+      "fixed_cases": 4
+    },
+    {
+      "unit_id": "topic:bit-manipulation.bits-dp",
+      "kind": "topic_algo",
+      "name": "位运算·移位：比特位计数",
+      "level": "基础",
+      "topic": "位运算",
+      "split": "train",
+      "equivalence_group": "solo:topic:bit-manipulation.bits-dp",
+      "sig": {
+        "fn": "countBits",
+        "params": [
+          "int"
+        ],
+        "ret": "int[]"
+      },
+      "cases_file": "tools/illustrations/cases/topics/bit-manipulation.bits-dp.json",
+      "cases_sha256": "6ab7fd3fbe7020fbb727618a956266c7ea236a1f9c3e289ebee518106f0eb3e1",
+      "total_cases": 11,
+      "fixed_cases": 5
+    },
+    {
+      "unit_id": "topic:bit-manipulation.count",
+      "kind": "topic_algo",
+      "name": "位运算·数 1 的个数：n & (n − 1)",
+      "level": "基础",
+      "topic": "位运算",
+      "split": "train",
+      "equivalence_group": "solo:topic:bit-manipulation.count",
+      "sig": {
+        "fn": "hammingWeight",
+        "params": [
+          "int"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/topics/bit-manipulation.count.json",
+      "cases_sha256": "872854bcc659a90f5ccd720eec1f2d9bd3d43a5f5b7528bcf6d627ce4f9c1ea3",
+      "total_cases": 14,
+      "fixed_cases": 5
+    },
+    {
+      "unit_id": "topic:bit-manipulation.xor",
+      "kind": "topic_algo",
+      "name": "位运算·异或抵消：丢失的数字",
+      "level": "基础",
+      "topic": "位运算",
+      "split": "train",
+      "equivalence_group": "solo:topic:bit-manipulation.xor",
+      "sig": {
+        "fn": "missingNumber",
+        "params": [
+          "int[]"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/topics/bit-manipulation.xor.json",
+      "cases_sha256": "164f92fef9293d39aa294e39c2c23dfeaa8b567da4e45d5f055a7b6536d79f71",
+      "total_cases": 15,
+      "fixed_cases": 5
+    },
+    {
+      "unit_id": "topic:dfs.graph",
+      "kind": "topic_algo",
+      "name": "深度优先搜索 DFS·图上的 DFS",
+      "level": "基础",
+      "topic": "深度优先搜索 DFS",
+      "split": "train",
+      "equivalence_group": "solo:topic:dfs.graph",
+      "sig": {
+        "fn": "canVisitAllRooms",
+        "params": [
+          "List<List<int>>"
+        ],
+        "ret": "bool"
+      },
+      "cases_file": "tools/illustrations/cases/topics/dfs.graph.json",
+      "cases_sha256": "258da51cd3a63ff87754fc522abc79e415e17b768b47dc230116c280e4055490",
+      "total_cases": 14,
+      "fixed_cases": 4
+    },
+    {
+      "unit_id": "topic:dfs.grid",
+      "kind": "topic_algo",
+      "name": "深度优先搜索 DFS·网格上的 DFS",
+      "level": "基础",
+      "topic": "深度优先搜索 DFS",
+      "split": "train",
+      "equivalence_group": "solo:topic:dfs.grid",
+      "sig": {
+        "fn": "maxAreaOfIsland",
+        "params": [
+          "int[][]"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/topics/dfs.grid.json",
+      "cases_sha256": "184483666fe5abacb40e49de5bdc0961a7cc36bc1b8927517feb087b5bffbf52",
+      "total_cases": 14,
+      "fixed_cases": 4
+    },
+    {
+      "unit_id": "topic:dfs.tree",
+      "kind": "topic_algo",
+      "name": "深度优先搜索 DFS·树上的 DFS",
+      "level": "基础",
+      "topic": "深度优先搜索 DFS",
+      "split": "train",
+      "equivalence_group": "solo:topic:dfs.tree",
+      "sig": {
+        "fn": "hasPathSum",
+        "params": [
+          "TreeNode",
+          "int"
+        ],
+        "ret": "bool"
+      },
+      "cases_file": "tools/illustrations/cases/topics/dfs.tree.json",
+      "cases_sha256": "726170970317175c50f9d25bf5ba05af1b004af4d97fd93527de5400064b27f8",
+      "total_cases": 15,
+      "fixed_cases": 5
+    },
+    {
+      "unit_id": "topic:dp-basics.knapsack",
+      "kind": "topic_algo",
+      "name": "动态规划入门·0-1 背包",
+      "level": "基础",
+      "topic": "动态规划入门",
+      "split": "train",
+      "equivalence_group": "solo:topic:dp-basics.knapsack",
+      "sig": {
+        "fn": "knapsack",
+        "params": [
+          "int[]",
+          "int[]",
+          "int"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/topics/dp-basics.knapsack.json",
+      "cases_sha256": "0679cf6abd66649567d3655084f9cfa0344edfdd9da02854909351384e9c52b1",
+      "total_cases": 14,
+      "fixed_cases": 4
+    },
+    {
+      "unit_id": "topic:dp-basics.one",
+      "kind": "topic_algo",
+      "name": "动态规划入门·一维：使用最小花费爬楼梯",
+      "level": "基础",
+      "topic": "动态规划入门",
+      "split": "train",
+      "equivalence_group": "solo:topic:dp-basics.one",
+      "sig": {
+        "fn": "minCostClimbingStairs",
+        "params": [
+          "int[]"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/topics/dp-basics.one.json",
+      "cases_sha256": "70b3a265600cda9b9584e979fa105eddfb895ff5aaa381d7b9a99c53654b47f5",
+      "total_cases": 14,
+      "fixed_cases": 4
+    },
+    {
+      "unit_id": "topic:dp-basics.two",
+      "kind": "topic_algo",
+      "name": "动态规划入门·二维：有障碍的不同路径",
+      "level": "基础",
+      "topic": "动态规划入门",
+      "split": "train",
+      "equivalence_group": "solo:topic:dp-basics.two",
+      "sig": {
+        "fn": "uniquePathsWithObstacles",
+        "params": [
+          "int[][]"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/topics/dp-basics.two.json",
+      "cases_sha256": "7fc8a759b944b0378164d4fbcaf72fc1636903e509be41e0cd3c3a43dc5f8088",
+      "total_cases": 16,
+      "fixed_cases": 6
+    },
+    {
+      "unit_id": "topic:graph.adj",
+      "kind": "topic_ds",
+      "name": "图的表示·邻接表",
+      "level": "基础",
+      "topic": "图的表示",
+      "split": "train",
+      "equivalence_group": "solo:topic:graph.adj",
+      "sig": {
+        "fn": "validPath",
+        "params": [
+          "int",
+          "int[][]",
+          "int",
+          "int"
+        ],
+        "ret": "bool"
+      },
+      "cases_file": "tools/illustrations/cases/topics/graph.adj.json",
+      "cases_sha256": "b44dd99394ed8a98339e17b8f8ebcb1b194d52f7a4e705949a01d6f8a6f77782",
+      "total_cases": 14,
+      "fixed_cases": 4
+    },
+    {
+      "unit_id": "topic:graph.grid",
+      "kind": "topic_ds",
+      "name": "图的表示·网格：方向数组",
+      "level": "基础",
+      "topic": "图的表示",
+      "split": "train",
+      "equivalence_group": "solo:topic:graph.grid",
+      "sig": {
+        "fn": "islandPerimeter",
+        "params": [
+          "int[][]"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/topics/graph.grid.json",
+      "cases_sha256": "1e820f3454cac093b84a5e79f848828ffcec1711796324be1bc02d5fdb46becf",
+      "total_cases": 13,
+      "fixed_cases": 3
+    },
+    {
+      "unit_id": "topic:hash-table.count",
+      "kind": "topic_ds",
+      "name": "哈希表与集合·哈希表：计数",
+      "level": "基础",
+      "topic": "哈希表与集合",
+      "split": "train",
+      "equivalence_group": "solo:topic:hash-table.count",
+      "sig": {
+        "fn": "firstUniqChar",
+        "params": [
+          "string"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/topics/hash-table.count.json",
+      "cases_sha256": "067e927b582fc80908ca437e997a43b960289103fdeb7dcc89cacc0f49fb3a51",
+      "total_cases": 14,
+      "fixed_cases": 4
+    },
+    {
+      "unit_id": "topic:hash-table.set",
+      "kind": "topic_ds",
+      "name": "哈希表与集合·集合：查在不在",
+      "level": "基础",
+      "topic": "哈希表与集合",
+      "split": "train",
+      "equivalence_group": "solo:topic:hash-table.set",
+      "sig": {
+        "fn": "intersection",
+        "params": [
+          "int[]",
+          "int[]"
+        ],
+        "ret": "int[]",
+        "cmp": "unordered"
+      },
+      "cases_file": "tools/illustrations/cases/topics/hash-table.set.json",
+      "cases_sha256": "7686b79cd97e707596c763c4a609658e418378ce941d4a11453229d773131de3",
+      "total_cases": 13,
+      "fixed_cases": 3
+    },
+    {
+      "unit_id": "topic:heap-sort.sort",
+      "kind": "topic_algo",
+      "name": "堆排序与 Top K·堆排序",
+      "level": "基础",
+      "topic": "堆排序与 Top K",
+      "split": "train",
+      "equivalence_group": "eq:sortArray",
+      "sig": {
+        "fn": "sortArray",
+        "params": [
+          "int[]"
+        ],
+        "ret": "int[]"
+      },
+      "cases_file": "tools/illustrations/cases/topics/heap-sort.sort.json",
+      "cases_sha256": "29f3aac5347076a129ba9e6ec1db8bed0314c71628294608c8fc5ef023b4f025",
+      "total_cases": 15,
+      "fixed_cases": 5
+    },
+    {
+      "unit_id": "topic:heap-sort.topk",
+      "kind": "topic_algo",
+      "name": "堆排序与 Top K·Top K：大小为 k 的最小堆",
+      "level": "基础",
+      "topic": "堆排序与 Top K",
+      "split": "holdout",
+      "equivalence_group": "solo:topic:heap-sort.topk",
+      "sig": {
+        "cls": "KthLargest",
+        "ctor": [
+          "int",
+          "int[]"
+        ],
+        "methods": {
+          "add": [
+            [
+              "int"
+            ],
+            "int"
+          ]
+        }
+      },
+      "cases_file": "tools/illustrations/cases/topics/heap-sort.topk.json",
+      "cases_sha256": "d01773af9fddd7fdf8c292a8ee7683487cc96d877f685339e7908328c6ac12bc",
+      "total_cases": 13,
+      "fixed_cases": 3
+    },
+    {
+      "unit_id": "topic:heap.builtin",
+      "kind": "topic_ds",
+      "name": "堆·各语言内置的堆",
+      "level": "基础",
+      "topic": "堆",
+      "split": "train",
+      "equivalence_group": "solo:topic:heap.builtin",
+      "sig": {
+        "fn": "lastStoneWeight",
+        "params": [
+          "int[]"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/topics/heap.builtin.json",
+      "cases_sha256": "0c15ab7752595a56f1529e6239dd7743d78967d3c2a58c1c95acea604af55caa",
+      "total_cases": 14,
+      "fixed_cases": 4
+    },
+    {
+      "unit_id": "topic:heap.sift",
+      "kind": "topic_ds",
+      "name": "堆·手写最小堆：上浮和下沉",
+      "level": "基础",
+      "topic": "堆",
+      "split": "train",
+      "equivalence_group": "solo:topic:heap.sift",
+      "sig": {
+        "cls": "MinHeap",
+        "ctor": [],
+        "methods": {
+          "push": [
+            [
+              "int"
+            ],
+            "void"
+          ],
+          "pop": [
+            [],
+            "int"
+          ],
+          "peek": [
+            [],
+            "int"
+          ],
+          "size": [
+            [],
+            "int"
+          ]
+        }
+      },
+      "cases_file": "tools/illustrations/cases/topics/heap.sift.json",
+      "cases_sha256": "04c77843bf7c563b86e4d0a39b8b908b1452732e9afc824471f736a36e2f3c31",
+      "total_cases": 13,
+      "fixed_cases": 3
+    },
+    {
+      "unit_id": "topic:linked-list.build",
+      "kind": "topic_ds",
+      "name": "链表·定义和构造",
+      "level": "基础",
+      "topic": "链表",
+      "split": "holdout",
+      "equivalence_group": "solo:topic:linked-list.build",
+      "sig": {
+        "fn": "buildList",
+        "params": [
+          "int[]"
+        ],
+        "ret": "ListNode"
+      },
+      "cases_file": "tools/illustrations/cases/topics/linked-list.build.json",
+      "cases_sha256": "bfd5dfd33c0bd4e988b5e0c4e5e46e54dfcbbbe6b68fe24dd757742c2344c63a",
+      "total_cases": 14,
+      "fixed_cases": 4
+    },
+    {
+      "unit_id": "topic:linked-list.dummy",
+      "kind": "topic_ds",
+      "name": "链表·哑节点：删除节点",
+      "level": "基础",
+      "topic": "链表",
+      "split": "train",
+      "equivalence_group": "solo:topic:linked-list.dummy",
+      "sig": {
+        "fn": "removeElements",
+        "params": [
+          "ListNode",
+          "int"
+        ],
+        "ret": "ListNode"
+      },
+      "cases_file": "tools/illustrations/cases/topics/linked-list.dummy.json",
+      "cases_sha256": "6eebf279d62fc19b25554546ea3824fdca05c582bcb6bd01c7a6c7f919d78c8a",
+      "total_cases": 14,
+      "fixed_cases": 4
+    },
+    {
+      "unit_id": "topic:linked-list.fast-slow",
+      "kind": "topic_ds",
+      "name": "链表·快慢指针：找中点",
+      "level": "基础",
+      "topic": "链表",
+      "split": "train",
+      "equivalence_group": "solo:topic:linked-list.fast-slow",
+      "sig": {
+        "fn": "middleNode",
+        "params": [
+          "ListNode"
+        ],
+        "ret": "ListNode"
+      },
+      "cases_file": "tools/illustrations/cases/topics/linked-list.fast-slow.json",
+      "cases_sha256": "6b5d6900ffdd7895070b1e104f4eb1b9aea6550790b74037fd1301ffec6eed3b",
+      "total_cases": 14,
+      "fixed_cases": 4
+    },
+    {
+      "unit_id": "topic:merge-sort.count",
+      "kind": "topic_algo",
+      "name": "归并排序·应用：数逆序对",
+      "level": "基础",
+      "topic": "归并排序",
+      "split": "train",
+      "equivalence_group": "solo:topic:merge-sort.count",
+      "sig": {
+        "fn": "reversePairs",
+        "params": [
+          "int[]"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/topics/merge-sort.count.json",
+      "cases_sha256": "e4094c924e716cd8a1f47a6dd9b7aa8c85e07ac3d4191f1f828fb013276414eb",
+      "total_cases": 15,
+      "fixed_cases": 5
+    },
+    {
+      "unit_id": "topic:merge-sort.sort",
+      "kind": "topic_algo",
+      "name": "归并排序·归并排序",
+      "level": "基础",
+      "topic": "归并排序",
+      "split": "train",
+      "equivalence_group": "eq:sortArray",
+      "sig": {
+        "fn": "sortArray",
+        "params": [
+          "int[]"
+        ],
+        "ret": "int[]"
+      },
+      "cases_file": "tools/illustrations/cases/topics/merge-sort.sort.json",
+      "cases_sha256": "77ace2d31832e76aeb186af45c2cc7720ae92ad90adb278a4129ec645b96ecc0",
+      "total_cases": 15,
+      "fixed_cases": 5
+    },
+    {
+      "unit_id": "topic:monotonic.queue",
+      "kind": "topic_algo",
+      "name": "单调栈与单调队列·单调队列：滑动窗口的最小值",
+      "level": "基础",
+      "topic": "单调栈与单调队列",
+      "split": "train",
+      "equivalence_group": "eq:slidingWindowExtremum",
+      "sig": {
+        "fn": "minSlidingWindow",
+        "params": [
+          "int[]",
+          "int"
+        ],
+        "ret": "int[]"
+      },
+      "cases_file": "tools/illustrations/cases/topics/monotonic.queue.json",
+      "cases_sha256": "6c5bb23bca835ec0af54e541ad281bfe0d3b40d8d963b067d37e951fd365b7d6",
+      "total_cases": 14,
+      "fixed_cases": 4
+    },
+    {
+      "unit_id": "topic:monotonic.stack",
+      "kind": "topic_algo",
+      "name": "单调栈与单调队列·单调栈：下一个更小的元素",
+      "level": "基础",
+      "topic": "单调栈与单调队列",
+      "split": "train",
+      "equivalence_group": "solo:topic:monotonic.stack",
+      "sig": {
+        "fn": "finalPrices",
+        "params": [
+          "int[]"
+        ],
+        "ret": "int[]"
+      },
+      "cases_file": "tools/illustrations/cases/topics/monotonic.stack.json",
+      "cases_sha256": "187dad5c5d8d63ce13c0ffecf89ea39e5dc2df552c2b474e53b7911d25ded6dc",
+      "total_cases": 14,
+      "fixed_cases": 4
+    },
+    {
+      "unit_id": "topic:prefix-sum.diff",
+      "kind": "topic_ds",
+      "name": "数组与前缀和·差分：区间加",
+      "level": "基础",
+      "topic": "数组与前缀和",
+      "split": "train",
+      "equivalence_group": "solo:topic:prefix-sum.diff",
+      "sig": {
+        "fn": "corpFlightBookings",
+        "params": [
+          "int[][]",
+          "int"
+        ],
+        "ret": "int[]"
+      },
+      "cases_file": "tools/illustrations/cases/topics/prefix-sum.diff.json",
+      "cases_sha256": "8ac275effc6a7226acd72aa66acc86dd60173c9d6f555c86d59ee6fe676f7d69",
+      "total_cases": 13,
+      "fixed_cases": 3
+    },
+    {
+      "unit_id": "topic:prefix-sum.range",
+      "kind": "topic_ds",
+      "name": "数组与前缀和·前缀和：区间求和",
+      "level": "基础",
+      "topic": "数组与前缀和",
+      "split": "train",
+      "equivalence_group": "solo:topic:prefix-sum.range",
+      "sig": {
+        "cls": "NumArray",
+        "ctor": [
+          "int[]"
+        ],
+        "methods": {
+          "sumRange": [
+            [
+              "int",
+              "int"
+            ],
+            "int"
+          ]
+        }
+      },
+      "cases_file": "tools/illustrations/cases/topics/prefix-sum.range.json",
+      "cases_sha256": "26a3cbf80e48fe10c01444905c391b798acb74ab6b5e81d3681c8d287634c53d",
+      "total_cases": 12,
+      "fixed_cases": 2
+    },
+    {
+      "unit_id": "topic:quick-sort.select",
+      "kind": "topic_algo",
+      "name": "快速排序与快速选择·快速选择：第 k 大的数",
+      "level": "基础",
+      "topic": "快速排序与快速选择",
+      "split": "holdout",
+      "equivalence_group": "eq:kthLargest",
+      "sig": {
+        "fn": "findKthLargest",
+        "params": [
+          "int[]",
+          "int"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/topics/quick-sort.select.json",
+      "cases_sha256": "374c320cf73310f01468138cd8193d239b09127ab6d5b8b444b2c22b85c84e42",
+      "total_cases": 14,
+      "fixed_cases": 4
+    },
+    {
+      "unit_id": "topic:quick-sort.sort",
+      "kind": "topic_algo",
+      "name": "快速排序与快速选择·快速排序",
+      "level": "基础",
+      "topic": "快速排序与快速选择",
+      "split": "train",
+      "equivalence_group": "eq:sortArray",
+      "sig": {
+        "fn": "sortArray",
+        "params": [
+          "int[]"
+        ],
+        "ret": "int[]"
+      },
+      "cases_file": "tools/illustrations/cases/topics/quick-sort.sort.json",
+      "cases_sha256": "5a0a1c612a35678fa0ce3a703b9c1e2a43370e5e458b944106c2fe5fd5dd0094",
+      "total_cases": 16,
+      "fixed_cases": 6
+    },
+    {
+      "unit_id": "topic:sliding-window.fixed",
+      "kind": "topic_algo",
+      "name": "滑动窗口·定长窗口：长度为 k 的子串里最多的元音",
+      "level": "基础",
+      "topic": "滑动窗口",
+      "split": "train",
+      "equivalence_group": "solo:topic:sliding-window.fixed",
+      "sig": {
+        "fn": "maxVowels",
+        "params": [
+          "string",
+          "int"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/topics/sliding-window.fixed.json",
+      "cases_sha256": "eec6596fcb0fed616c3f683c74c52827c7339e205de3cf2a3896b7894fcea8c1",
+      "total_cases": 15,
+      "fixed_cases": 5
+    },
+    {
+      "unit_id": "topic:sliding-window.variable",
+      "kind": "topic_algo",
+      "name": "滑动窗口·不定长窗口：和至少为 target 的最短子数组",
+      "level": "基础",
+      "topic": "滑动窗口",
+      "split": "holdout",
+      "equivalence_group": "solo:topic:sliding-window.variable",
+      "sig": {
+        "fn": "minSubArrayLen",
+        "params": [
+          "int",
+          "int[]"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/topics/sliding-window.variable.json",
+      "cases_sha256": "ea2da91ee71fc360b0fa3d6d9ffba3df83f277943274d322bc61826975ef6956",
+      "total_cases": 14,
+      "fixed_cases": 4
+    },
+    {
+      "unit_id": "topic:stack-queue.queue",
+      "kind": "topic_ds",
+      "name": "栈与队列·队列：用两个栈实现",
+      "level": "基础",
+      "topic": "栈与队列",
+      "split": "holdout",
+      "equivalence_group": "solo:topic:stack-queue.queue",
+      "sig": {
+        "cls": "MyQueue",
+        "ctor": [],
+        "methods": {
+          "push": [
+            [
+              "int"
+            ],
+            "void"
+          ],
+          "pop": [
+            [],
+            "int"
+          ],
+          "peek": [
+            [],
+            "int"
+          ],
+          "empty": [
+            [],
+            "bool"
+          ]
+        }
+      },
+      "cases_file": "tools/illustrations/cases/topics/stack-queue.queue.json",
+      "cases_sha256": "0c085ab3407c2020ee649ea322094e260d69750e198c21d45fe031dcfb063fc7",
+      "total_cases": 13,
+      "fixed_cases": 3
+    },
+    {
+      "unit_id": "topic:stack-queue.stack",
+      "kind": "topic_ds",
+      "name": "栈与队列·栈：逆波兰表达式",
+      "level": "基础",
+      "topic": "栈与队列",
+      "split": "train",
+      "equivalence_group": "solo:topic:stack-queue.stack",
+      "sig": {
+        "fn": "evalRPN",
+        "params": [
+          "string[]"
+        ],
+        "ret": "int"
+      },
+      "cases_file": "tools/illustrations/cases/topics/stack-queue.stack.json",
+      "cases_sha256": "8ca5656391098b9e32bc7946b12a22b7e4d8d9b63ce98b09c6d0c1b2da726ac8",
+      "total_cases": 15,
+      "fixed_cases": 5
+    },
+    {
+      "unit_id": "topic:topo-sort.color",
+      "kind": "topic_algo",
+      "name": "拓扑排序·DFS：三色标记找环",
+      "level": "基础",
+      "topic": "拓扑排序",
+      "split": "train",
+      "equivalence_group": "solo:topic:topo-sort.color",
+      "sig": {
+        "fn": "eventualSafeNodes",
+        "params": [
+          "List<List<int>>"
+        ],
+        "ret": "List<int>"
+      },
+      "cases_file": "tools/illustrations/cases/topics/topo-sort.color.json",
+      "cases_sha256": "7d90bbbf0d730866c5b3ffdac1bacfd1ed27d716fc1890c0d513cb3e001bb4ea",
+      "total_cases": 14,
+      "fixed_cases": 4
+    },
+    {
+      "unit_id": "topic:topo-sort.kahn",
+      "kind": "topic_algo",
+      "name": "拓扑排序·BFS：不断取出入度为 0 的点（Kahn 算法）",
+      "level": "基础",
+      "topic": "拓扑排序",
+      "split": "train",
+      "equivalence_group": "eq:courseSchedule",
+      "sig": {
+        "fn": "findOrder",
+        "params": [
+          "int",
+          "int[][]"
+        ],
+        "ret": "int[]"
+      },
+      "cases_file": "tools/illustrations/cases/topics/topo-sort.kahn.json",
+      "cases_sha256": "2ff6940cc2cc2e15eedf9da8a10bf70d9c5fb85de763f8075eed937e35596cde",
+      "total_cases": 16,
+      "fixed_cases": 6
+    },
+    {
+      "unit_id": "topic:trie.basic",
+      "kind": "topic_ds",
+      "name": "字典树 Trie·插入、查找、数前缀",
+      "level": "基础",
+      "topic": "字典树 Trie",
+      "split": "holdout",
+      "equivalence_group": "eq:trie",
+      "sig": {
+        "cls": "Trie",
+        "ctor": [],
+        "methods": {
+          "insert": [
+            [
+              "string"
+            ],
+            "void"
+          ],
+          "search": [
+            [
+              "string"
+            ],
+            "bool"
+          ],
+          "countPrefix": [
+            [
+              "string"
+            ],
+            "int"
+          ]
+        }
+      },
+      "cases_file": "tools/illustrations/cases/topics/trie.basic.json",
+      "cases_sha256": "9d8fcd3bdce5132e833930f8fe2119634b7fa5014f662b65550ccb4a63fed3dd",
+      "total_cases": 14,
+      "fixed_cases": 4
+    },
+    {
+      "unit_id": "topic:trie.replace",
+      "kind": "topic_ds",
+      "name": "字典树 Trie·应用：替换成最短的词根",
+      "level": "基础",
+      "topic": "字典树 Trie",
+      "split": "holdout",
+      "equivalence_group": "solo:topic:trie.replace",
+      "sig": {
+        "fn": "replaceWords",
+        "params": [
+          "List<string>",
+          "string"
+        ],
+        "ret": "string"
+      },
+      "cases_file": "tools/illustrations/cases/topics/trie.replace.json",
+      "cases_sha256": "1e94c85ce31f9162b42847a7d9a3fbdf129ef5fb5cc30c22bf016f64be39e19d",
+      "total_cases": 14,
+      "fixed_cases": 4
+    },
+    {
+      "unit_id": "topic:two-pointers.opposite",
+      "kind": "topic_algo",
+      "name": "双指针·相向双指针：有序数组的两数之和",
+      "level": "基础",
+      "topic": "双指针",
+      "split": "train",
+      "equivalence_group": "eq:twoSum",
+      "sig": {
+        "fn": "twoSum",
+        "params": [
+          "int[]",
+          "int"
+        ],
+        "ret": "int[]"
+      },
+      "cases_file": "tools/illustrations/cases/topics/two-pointers.opposite.json",
+      "cases_sha256": "1334b37c5994c0abc350c85745f6687b04d9e5be361e5411d7226183958cbbcc",
+      "total_cases": 15,
+      "fixed_cases": 5
+    },
+    {
+      "unit_id": "topic:two-pointers.same-dir",
+      "kind": "topic_algo",
+      "name": "双指针·同向双指针：原地去重",
+      "level": "基础",
+      "topic": "双指针",
+      "split": "holdout",
+      "equivalence_group": "solo:topic:two-pointers.same-dir",
+      "sig": {
+        "fn": "removeDuplicates",
+        "params": [
+          "int[]"
+        ],
+        "ret": "void",
+        "out": 0
+      },
+      "cases_file": "tools/illustrations/cases/topics/two-pointers.same-dir.json",
+      "cases_sha256": "f6fc98f31d9ca93d7575f8af7ebdb2fbcbd3d7fd1fba839925c6e2854eb348cf",
+      "total_cases": 14,
+      "fixed_cases": 4
+    },
+    {
+      "unit_id": "topic:union-find.basic",
+      "kind": "topic_ds",
+      "name": "并查集·查找和合并",
+      "level": "基础",
+      "topic": "并查集",
+      "split": "train",
+      "equivalence_group": "solo:topic:union-find.basic",
+      "sig": {
+        "cls": "UnionFind",
+        "ctor": [
+          "int"
+        ],
+        "methods": {
+          "find": [
+            [
+              "int"
+            ],
+            "int"
+          ],
+          "unite": [
+            [
+              "int",
+              "int"
+            ],
+            "bool"
+          ],
+          "connected": [
+            [
+              "int",
+              "int"
+            ],
+            "bool"
+          ],
+          "count": [
+            [],
+            "int"
+          ]
+        }
+      },
+      "cases_file": "tools/illustrations/cases/topics/union-find.basic.json",
+      "cases_sha256": "896fa41210ebc7e6804e0bea51271038ad081e1c07b3b79befde03d212d845c6",
+      "total_cases": 13,
+      "fixed_cases": 3
+    },
+    {
+      "unit_id": "topic:union-find.redundant",
+      "kind": "topic_ds",
+      "name": "并查集·应用：找多余的边",
+      "level": "基础",
+      "topic": "并查集",
+      "split": "holdout",
+      "equivalence_group": "solo:topic:union-find.redundant",
+      "sig": {
+        "fn": "findRedundantConnection",
+        "params": [
+          "int[][]"
+        ],
+        "ret": "int[]"
+      },
+      "cases_file": "tools/illustrations/cases/topics/union-find.redundant.json",
+      "cases_sha256": "21261bd73a74be41c5f2556db3cc0f4c5e2a884d99c16d6690193a8bb65737f0",
+      "total_cases": 13,
+      "fixed_cases": 3
+    }
+  ],
+  "manifest_sha256": "5b310fe50f29319ad6ae7ba74aee8c304afc47806ba90ef7afe792454d211ebe"
+}

@@ -1,0 +1,45 @@
+{
+  "manifest_sha256": "5b310fe50f29319ad6ae7ba74aee8c304afc47806ba90ef7afe792454d211ebe",
+  "split_counts": {
+    "total": 152,
+    "train": 106,
+    "holdout": 46,
+    "hot_train": 70,
+    "hot_holdout": 30,
+    "topic_train": 36,
+    "topic_holdout": 16
+  },
+  "train_total": 1650,
+  "train_by_source": {
+    "coding_dance_hot": 295,
+    "coding_dance_topic_algo": 95,
+    "coding_dance_topic_ds": 60,
+    "kodcode_Algorithm": 110,
+    "kodcode_Apps": 72,
+    "kodcode_Code_Contests": 19,
+    "kodcode_Codeforces": 18,
+    "kodcode_Data_Structure": 105,
+    "kodcode_Docs": 1,
+    "kodcode_Evol": 43,
+    "kodcode_Filter": 204,
+    "kodcode_Package": 26,
+    "kodcode_Prefill": 177,
+    "kodcode_Taco": 122,
+    "mbpp_train": 303
+  },
+  "train_by_task_type": {
+    "A_from_scratch": 1412,
+    "B_bug_fix": 238
+  },
+  "val_holdout_total": 74,
+  "val_holdout_by_task_type": {
+    "A_from_scratch": 46,
+    "B_bug_fix": 28
+  },
+  "lcb_holdout_total": 40,
+  "paths": {
+    "train_parquet": "/home/hanwen/ml-lab/runs/track2-coding-dance/datasets/train.parquet",
+    "val_holdout_parquet": "/home/hanwen/ml-lab/runs/track2-coding-dance/datasets/val_holdout.parquet",
+    "lcb_holdout_parquet": "/home/hanwen/ml-lab/runs/track2-coding-dance/datasets/lcb_holdout.parquet"
+  }
+}
