@@ -144,8 +144,8 @@ function LoadingGrid() {
   );
 }
 
-export function ProblemList() {
-  const { data, error, loading } = useApi<IndexData>("/api/problems");
+export function ProblemList({ initialData }: { initialData?: IndexData } = {}) {
+  const { data, error, loading } = useApi<IndexData>("/api/problems", initialData);
   const [groupBy, setGroupBy] = usePersisted<GroupBy>("lc.groupBy", "tier");
   const [filter, setFilter] = usePersisted<StatusFilter>("lc.status", "all");
   const [query, setQuery] = useState("");

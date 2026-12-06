@@ -29,9 +29,9 @@ export function fetchApi<T>(url: string): Promise<T> {
 }
 
 /** 读 /api 下的 JSON。同一个页面会话里读过的直接复用，切回列表页不用重新等。 */
-export function useApi<T>(url: string): State<T> {
+export function useApi<T>(url: string, initialData?: T): State<T> {
   const [state, setState] = useState<State<T>>(() => {
-    const hit = mem.get(url) as T | undefined;
+    const hit = (mem.get(url) as T | undefined) ?? initialData;
     return { data: hit ?? null, error: null, loading: !hit };
   });
 

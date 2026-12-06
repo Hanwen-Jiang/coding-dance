@@ -12,7 +12,7 @@ import { LevelPixels, PixelBullet, PixelLoader, PixelTitle, Skel, StatusPixel } 
 import { SolutionCode } from "@/components/solution-code";
 import { TierChip } from "@/components/tags";
 import { useProgress } from "@/lib/progress";
-import type { ProblemSummary, TopicDetail, TopicSection } from "@/lib/types";
+import type { ProblemSummary, TopicDetail, TopicSection, TopicSummary } from "@/lib/types";
 import { TOPIC_KIND } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
@@ -123,7 +123,34 @@ function Related({ problems }: { problems: ProblemSummary[] }) {
   );
 }
 
-function Loading() {
+function Loading({ fallback }: { fallback?: TopicSummary }) {
+  if (fallback) {
+    const kind = TOPIC_KIND[fallback.kind];
+    return (
+      <div className="flex flex-col gap-8 pt-8" aria-busy>
+        <div className="flex flex-col gap-4">
+          <nav aria-label="面包屑" className="flex items-center gap-2 text-xs text-muted">
+            <NextLink className="no-underline hover:text-foreground" href="/learn/">基础专题</NextLink>
+            <span>/</span>
+            <NextLink className="no-underline hover:text-foreground" href={`/learn/#${fallback.kind}`}>{kind.label}</NextLink>
+          </nav>
+          <span className={clsx("font-pixel text-[11px] tracking-[0.2em]", fallback.kind === "ds" ? "text-accent" : "text-warning")}>
+            {kind.en} · {String(fallback.order).padStart(2, "0")}
+          </span>
+          <PixelTitle as="h1" cell={3.5} px={16} text={fallback.name} weight={700} />
+          <p className="max-w-3xl text-[15px] leading-7 text-muted">{fallback.lede}</p>
+          <div className="flex flex-wrap gap-2">
+            {fallback.sections.map((s, i) => (
+              <span key={s.key} className="rounded-md bg-foreground/[0.05] px-2 py-0.5 text-xs text-muted">
+                {i + 1}. {s.t}
+              </span>
+            ))}
+          </div>
+        </div>
+        <PixelLoader label="LOADING" />
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-8 pt-8" aria-busy>
       <div className="flex flex-col gap-4">
@@ -137,15 +164,15 @@ function Loading() {
   );
 }
 
-export function TopicView({ slug }: { slug: string }) {
+export function TopicView({ slug, seoFallback }: { slug: string; seoFallback?: TopicSummary }) {
   const { data: d, error, loading } = useApi<TopicDetail>(`/api/topic/${slug}`);
   const { ready, statusOf } = useProgress();
 
   useEffect(() => {
-    if (d) document.title = `${d.topic.name} · 数据结构与算法基础 · 热题 100 题解手册`;
+    if (d) document.title = `${d.topic.name} - 数据结构与算法基础 · CodingDance`;
   }, [d]);
 
-  if (loading && !d) return <Loading />;
+  if (loading && !d) return <Loading fallback={seoFallback} />;
   if (!d) {
     return (
       <EmptyState className="mt-16 rounded-3xl border border-dashed border-border">

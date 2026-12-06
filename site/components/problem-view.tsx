@@ -27,7 +27,18 @@ import { PRACTICE_SAVED_EVENT } from "@/lib/practice/save-queue";
 import { usePrefs } from "@/lib/prefs";
 import { useProgress } from "@/lib/progress";
 import { setupHref } from "@/lib/setup";
-import type { Attempt, AttemptResult, HistoryFile, ProblemDetail, Spec } from "@/lib/types";
+import type { Attempt, AttemptResult, HistoryFile, Level, ProblemDetail, Spec, Tier, TopicLink } from "@/lib/types";
+
+export interface SeoProblemFallback {
+  id: number;
+  name: string;
+  level: Level;
+  topic: string;
+  tier: Tier;
+  excerpt: string;
+  slug: string | null;
+  relatedTopics: TopicLink[];
+}
 import { TIER_INFO, TOPIC_KIND } from "@/lib/types";
 import { fetchApi, useApi } from "@/lib/use-api";
 
@@ -547,23 +558,50 @@ function AttemptList({ attempts, slug, topic }: { attempts: Attempt[]; slug: str
  * 拿到数据之前不知道是哪种布局，所以写代码布局（桌面上练习区展开）才有的东西——入口那一排、右边的练习区——
  * 都放进来，按 <html data-practice> 和屏幕宽度用 CSS 决定显示哪些（practice.css 的 problem-skel-*），和真实页面的规则一样。
  */
-function Loading() {
+function Loading({ fallback }: { fallback?: SeoProblemFallback }) {
   return (
     <div className="problem-page-layout" aria-busy>
       <div className="problem-skeleton flex flex-col gap-8 pt-8">
         <div className="flex flex-col gap-4">
           <div className="flex min-h-7 items-center justify-between gap-3">
-            <Skel className="h-4 w-36" />
+            {fallback ? (
+              <nav aria-label="面包屑" className="flex items-center gap-2 text-xs text-muted">
+                <NextLink className="no-underline hover:text-foreground" href="/">题目列表</NextLink>
+                <span>/</span>
+                <span>{TIER_INFO[fallback.tier].label}</span>
+              </nav>
+            ) : (
+              <Skel className="h-4 w-36" />
+            )}
             <Skel className="h-4 w-16 sm:w-40" />
           </div>
           <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-            <div className="flex items-center gap-5">
-              <Skel className="hidden h-[82px] w-[110px] shrink-0 rounded-2xl sm:block" />
-              <div className="flex flex-col gap-3">
-                <Skel className="h-8 w-48 rounded-xl sm:h-10 sm:w-64" />
-                <Skel className="h-6 w-56" />
+            {fallback ? (
+              <div className="flex items-center gap-5">
+                <div className="hidden shrink-0 rounded-2xl border border-border bg-surface p-2 shadow-surface sm:block">
+                  <PixelText className="block h-16 w-auto" label={`第 ${fallback.id} 题`} pad={1} text={String(fallback.id)} tone={fallback.level === "简单" ? "success" : fallback.level === "中等" ? "warning" : "danger"} />
+                </div>
+                <div className="flex flex-col gap-3">
+                  <h1 className="text-balance text-2xl font-extrabold tracking-tight sm:text-4xl">
+                    <span className="me-2 font-mono text-muted">{fallback.id}.</span>
+                    {fallback.name}
+                  </h1>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                    <LevelPixels level={fallback.level} />
+                    <TopicChip topic={fallback.topic} />
+                    <TierChip tier={fallback.tier} />
+                  </div>
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className="flex items-center gap-5">
+                <Skel className="hidden h-[82px] w-[110px] shrink-0 rounded-2xl sm:block" />
+                <div className="flex flex-col gap-3">
+                  <Skel className="h-8 w-48 rounded-xl sm:h-10 sm:w-64" />
+                  <Skel className="h-6 w-56" />
+                </div>
+              </div>
+            )}
             <div className="flex gap-2">
               <Skel className="h-8 w-[86px] rounded-full" />
               <Skel className="h-8 w-[100px] rounded-full" />
@@ -587,8 +625,26 @@ function Loading() {
               <Skel className="h-3 w-20" />
             </div>
             <Card className="gap-3 p-5 sm:p-7">
-              {["w-[92%]", "w-[84%]", "w-[88%]", "w-[60%]", "", "w-[30%]", "w-[72%]", "w-[80%]", "", "w-[30%]", "w-[66%]", "w-[50%]"].map((w, i) =>
-                w ? <Skel key={i} className={`h-4 ${w}`} /> : <span key={i} className="h-2" />,
+              {fallback ? (
+                <div className="flex flex-col gap-3">
+                  {fallback.excerpt && <p className="text-[15px] leading-7 text-foreground/90">{fallback.excerpt}</p>}
+                  <p className="text-xs leading-6 text-muted">
+                    包含分层提示、逐步代码高亮动画与 Python / Java / C++ / Go / JavaScript / TypeScript 六语言标准题解，支持浏览器及云端 15 语言在线运行调试。
+                  </p>
+                  <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-muted">
+                    <NextLink className="no-underline hover:text-accent" href="/">返回热题 100 列表</NextLink>
+                    <NextLink className="no-underline hover:text-accent" href="/learn/">数据结构与算法基础</NextLink>
+                    {fallback.relatedTopics.map((t) => (
+                      <NextLink key={t.slug} className="no-underline hover:text-accent" href={`/learn/${t.slug}/`}>
+                        {t.name}
+                      </NextLink>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                ["w-[92%]", "w-[84%]", "w-[88%]", "w-[60%]", "", "w-[30%]", "w-[72%]", "w-[80%]", "", "w-[30%]", "w-[66%]", "w-[50%]"].map((w, i) =>
+                  w ? <Skel key={i} className={`h-4 ${w}`} /> : <span key={i} className="h-2" />,
+                )
               )}
             </Card>
             <PixelLoader label="LOADING" />
@@ -922,14 +978,14 @@ function CloseIcon() {
  * 题目页。题号以地址为准：「上一题 / 下一题」用 history.pushState 原地换题（见 useProblemNav），
  * 这时 Next 给的 id 还是最早打开的那道，usePathname 才是现在的。按题号整个重新挂一份，和换页一样干净。
  */
-export function ProblemView({ id }: { id: number }) {
+export function ProblemView({ id, seoFallback }: { id: number; seoFallback?: SeoProblemFallback }) {
   const pathname = usePathname();
   const m = pathname?.match(/^\/p\/(\d+)\/?$/);
   const current = m && IDS.includes(Number(m[1])) ? Number(m[1]) : id;
-  return <ProblemPage id={current} key={current} />;
+  return <ProblemPage id={current} key={current} seoFallback={current === id ? seoFallback : undefined} />;
 }
 
-function ProblemPage({ id }: { id: number }) {
+function ProblemPage({ id, seoFallback }: { id: number; seoFallback?: SeoProblemFallback }) {
   const { data: d, error, loading } = useApi<ProblemDetail>(`/api/problem/${id}`);
   const mine = useMine(id);
   // 题解默认盖着；演示旁边「这一步的代码」跟它共用这个开关，换一道题重新盖上
@@ -954,10 +1010,10 @@ function ProblemPage({ id }: { id: number }) {
   }, []);
 
   useEffect(() => {
-    if (d) document.title = `${d.summary.id}. ${d.summary.name} · 热题 100 题解手册`;
+    if (d) document.title = `${d.summary.id}. ${d.summary.name}（${d.summary.level}）- 动画图解与六语言题解 · CodingDance`;
   }, [d]);
 
-  if (loading && !d) return <Loading />;
+  if (loading && !d) return <Loading fallback={seoFallback} />;
   if (!d) {
     return (
       <EmptyState className="mt-16 rounded-3xl border border-dashed border-border">

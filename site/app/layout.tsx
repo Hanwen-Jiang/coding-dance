@@ -6,11 +6,47 @@ import { inter, jetbrainsMono, silkscreen } from "./fonts";
 import { Providers } from "./providers";
 import { OverlayScrollbar } from "@/components/overlay-scrollbar";
 import { SiteHeader } from "@/components/site-header";
+import { OG_IMAGE_URL, SITE_DEFAULT_TITLE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo-data";
 
 export const metadata: Metadata = {
-  title: { default: "热题 100 · 题解手册", template: "%s · 热题 100 题解手册" },
-  description: "力扣热题 100：原题、分层提示、简洁的 Python 题解、标准题解和我的历史题解。",
-  icons: { icon: "/favicon.svg" },
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
+  title: { default: SITE_DEFAULT_TITLE, template: `%s · ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  keywords: [
+    "CodingDance",
+    "力扣热题100",
+    "LeetCode Hot 100",
+    "算法动画演示",
+    "数据结构与算法",
+    "在线刷题",
+    "Python题解",
+    "Java题解",
+    "C++题解",
+    "Go题解",
+  ],
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  openGraph: {
+    type: "website",
+    locale: "zh_CN",
+    siteName: SITE_NAME,
+    title: SITE_DEFAULT_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [{ url: OG_IMAGE_URL, width: 1200, height: 630, alt: SITE_DEFAULT_TITLE }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_DEFAULT_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [OG_IMAGE_URL],
+  },
 };
 
 export const viewport: Viewport = {

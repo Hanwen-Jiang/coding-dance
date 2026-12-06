@@ -71,8 +71,8 @@ function LoadingGrid() {
   );
 }
 
-export function TopicList() {
-  const { data, error, loading } = useApi<{ topics: TopicSummary[] }>("/api/topics");
+export function TopicList({ initialData }: { initialData?: { topics: TopicSummary[] } } = {}) {
+  const { data, error, loading } = useApi<{ topics: TopicSummary[] }>("/api/topics", initialData);
   const { ready, statusOf } = useProgress();
   const topics = data?.topics ?? [];
 
