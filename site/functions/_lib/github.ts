@@ -92,6 +92,7 @@ export function json(data: unknown, status = 200): Response {
     headers: {
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": status === 200 ? "public, max-age=30" : "no-store",
+      "X-Robots-Tag": "noindex",
     },
   });
 }

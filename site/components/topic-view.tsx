@@ -123,30 +123,36 @@ function Related({ problems }: { problems: ProblemSummary[] }) {
   );
 }
 
+function TopicFallbackHeader({ fallback }: { fallback: TopicSummary }) {
+  const kind = TOPIC_KIND[fallback.kind];
+  return (
+    <div className="flex flex-col gap-4">
+      <nav aria-label="面包屑" className="flex items-center gap-2 text-xs text-muted">
+        <NextLink className="no-underline hover:text-foreground" href="/learn/">基础专题</NextLink>
+        <span>/</span>
+        <NextLink className="no-underline hover:text-foreground" href={`/learn/#${fallback.kind}`}>{kind.label}</NextLink>
+      </nav>
+      <span className={clsx("font-pixel text-[11px] tracking-[0.2em]", fallback.kind === "ds" ? "text-accent" : "text-warning")}>
+        {kind.en} · {String(fallback.order).padStart(2, "0")}
+      </span>
+      <PixelTitle as="h1" cell={3.5} px={16} text={fallback.name} weight={700} />
+      <p className="max-w-3xl text-[15px] leading-7 text-muted">{fallback.lede}</p>
+      <div className="flex flex-wrap gap-2">
+        {fallback.sections.map((s, i) => (
+          <span key={s.key} className="rounded-md bg-foreground/[0.05] px-2 py-0.5 text-xs text-muted">
+            {i + 1}. {s.t}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Loading({ fallback }: { fallback?: TopicSummary }) {
   if (fallback) {
-    const kind = TOPIC_KIND[fallback.kind];
     return (
       <div className="flex flex-col gap-8 pt-8" aria-busy>
-        <div className="flex flex-col gap-4">
-          <nav aria-label="面包屑" className="flex items-center gap-2 text-xs text-muted">
-            <NextLink className="no-underline hover:text-foreground" href="/learn/">基础专题</NextLink>
-            <span>/</span>
-            <NextLink className="no-underline hover:text-foreground" href={`/learn/#${fallback.kind}`}>{kind.label}</NextLink>
-          </nav>
-          <span className={clsx("font-pixel text-[11px] tracking-[0.2em]", fallback.kind === "ds" ? "text-accent" : "text-warning")}>
-            {kind.en} · {String(fallback.order).padStart(2, "0")}
-          </span>
-          <PixelTitle as="h1" cell={3.5} px={16} text={fallback.name} weight={700} />
-          <p className="max-w-3xl text-[15px] leading-7 text-muted">{fallback.lede}</p>
-          <div className="flex flex-wrap gap-2">
-            {fallback.sections.map((s, i) => (
-              <span key={s.key} className="rounded-md bg-foreground/[0.05] px-2 py-0.5 text-xs text-muted">
-                {i + 1}. {s.t}
-              </span>
-            ))}
-          </div>
-        </div>
+        <TopicFallbackHeader fallback={fallback} />
         <PixelLoader label="LOADING" />
       </div>
     );
@@ -174,6 +180,24 @@ export function TopicView({ slug, seoFallback }: { slug: string; seoFallback?: T
 
   if (loading && !d) return <Loading fallback={seoFallback} />;
   if (!d) {
+    if (seoFallback) {
+      return (
+        <div className="flex flex-col gap-8 pt-8">
+          <TopicFallbackHeader fallback={seoFallback} />
+          <EmptyState className="rounded-3xl border border-dashed border-border">
+            <EmptyState.Header>
+              <EmptyState.Title>专题交互演示与代码加载未完成</EmptyState.Title>
+              <EmptyState.Description>{error}</EmptyState.Description>
+            </EmptyState.Header>
+            <EmptyState.Content>
+              <NextLink className="text-sm text-accent" href="/learn/">
+                回到专题列表
+              </NextLink>
+            </EmptyState.Content>
+          </EmptyState>
+        </div>
+      );
+    }
     return (
       <EmptyState className="mt-16 rounded-3xl border border-dashed border-border">
         <EmptyState.Header>

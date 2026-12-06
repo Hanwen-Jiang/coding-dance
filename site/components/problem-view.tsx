@@ -553,6 +553,49 @@ function AttemptList({ attempts, slug, topic }: { attempts: Attempt[]; slug: str
   );
 }
 
+function ProblemFallbackHeader({ fallback }: { fallback: SeoProblemFallback }) {
+  return (
+    <div className="flex items-center gap-5">
+      <div className="hidden shrink-0 rounded-2xl border border-border bg-surface p-2 shadow-surface sm:block">
+        <PixelText className="block h-16 w-auto" label={`第 ${fallback.id} 题`} pad={1} text={String(fallback.id)} tone={fallback.level === "简单" ? "success" : fallback.level === "中等" ? "warning" : "danger"} />
+      </div>
+      <div className="flex flex-col gap-3">
+        <h1 className="text-balance text-2xl font-extrabold tracking-tight sm:text-4xl">
+          <span className="me-2 font-mono text-muted">{fallback.id}.</span>
+          {fallback.name}
+        </h1>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <LevelPixels level={fallback.level} />
+          <TopicChip topic={fallback.topic} />
+          <TierChip tier={fallback.tier} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ProblemFallbackCard({ fallback }: { fallback: SeoProblemFallback }) {
+  return (
+    <Card className="gap-3 p-5 sm:p-7">
+      <div className="flex flex-col gap-3">
+        {fallback.excerpt && <p className="text-[15px] leading-7 text-foreground/90">{fallback.excerpt}</p>}
+        <p className="text-xs leading-6 text-muted">
+          包含分层提示、逐步代码高亮动画与 Python / Java / C++ / Go / JavaScript / TypeScript 六语言标准题解，支持浏览器及云端 15 语言在线运行调试。
+        </p>
+        <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-muted">
+          <NextLink className="no-underline hover:text-accent" href="/">返回热题 100 列表</NextLink>
+          <NextLink className="no-underline hover:text-accent" href="/learn/">数据结构与算法基础</NextLink>
+          {fallback.relatedTopics.map((t) => (
+            <NextLink key={t.slug} className="no-underline hover:text-accent" href={`/learn/${t.slug}/`}>
+              {t.name}
+            </NextLink>
+          ))}
+        </div>
+      </div>
+    </Card>
+  );
+}
+
 /**
  * 和真实页面一块一块对齐的骨架，数据到了原地淡入。外面也套 problem-page-layout：换题时页面和顶栏的宽度不会先缩回去再撑开。
  * 拿到数据之前不知道是哪种布局，所以写代码布局（桌面上练习区展开）才有的东西——入口那一排、右边的练习区——
@@ -577,22 +620,7 @@ function Loading({ fallback }: { fallback?: SeoProblemFallback }) {
           </div>
           <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
             {fallback ? (
-              <div className="flex items-center gap-5">
-                <div className="hidden shrink-0 rounded-2xl border border-border bg-surface p-2 shadow-surface sm:block">
-                  <PixelText className="block h-16 w-auto" label={`第 ${fallback.id} 题`} pad={1} text={String(fallback.id)} tone={fallback.level === "简单" ? "success" : fallback.level === "中等" ? "warning" : "danger"} />
-                </div>
-                <div className="flex flex-col gap-3">
-                  <h1 className="text-balance text-2xl font-extrabold tracking-tight sm:text-4xl">
-                    <span className="me-2 font-mono text-muted">{fallback.id}.</span>
-                    {fallback.name}
-                  </h1>
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                    <LevelPixels level={fallback.level} />
-                    <TopicChip topic={fallback.topic} />
-                    <TierChip tier={fallback.tier} />
-                  </div>
-                </div>
-              </div>
+              <ProblemFallbackHeader fallback={fallback} />
             ) : (
               <div className="flex items-center gap-5">
                 <Skel className="hidden h-[82px] w-[110px] shrink-0 rounded-2xl sm:block" />
@@ -624,29 +652,15 @@ function Loading({ fallback }: { fallback?: SeoProblemFallback }) {
               <Skel className="h-5 w-24" />
               <Skel className="h-3 w-20" />
             </div>
-            <Card className="gap-3 p-5 sm:p-7">
-              {fallback ? (
-                <div className="flex flex-col gap-3">
-                  {fallback.excerpt && <p className="text-[15px] leading-7 text-foreground/90">{fallback.excerpt}</p>}
-                  <p className="text-xs leading-6 text-muted">
-                    包含分层提示、逐步代码高亮动画与 Python / Java / C++ / Go / JavaScript / TypeScript 六语言标准题解，支持浏览器及云端 15 语言在线运行调试。
-                  </p>
-                  <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-muted">
-                    <NextLink className="no-underline hover:text-accent" href="/">返回热题 100 列表</NextLink>
-                    <NextLink className="no-underline hover:text-accent" href="/learn/">数据结构与算法基础</NextLink>
-                    {fallback.relatedTopics.map((t) => (
-                      <NextLink key={t.slug} className="no-underline hover:text-accent" href={`/learn/${t.slug}/`}>
-                        {t.name}
-                      </NextLink>
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                ["w-[92%]", "w-[84%]", "w-[88%]", "w-[60%]", "", "w-[30%]", "w-[72%]", "w-[80%]", "", "w-[30%]", "w-[66%]", "w-[50%]"].map((w, i) =>
+            {fallback ? (
+              <ProblemFallbackCard fallback={fallback} />
+            ) : (
+              <Card className="gap-3 p-5 sm:p-7">
+                {["w-[92%]", "w-[84%]", "w-[88%]", "w-[60%]", "", "w-[30%]", "w-[72%]", "w-[80%]", "", "w-[30%]", "w-[66%]", "w-[50%]"].map((w, i) =>
                   w ? <Skel key={i} className={`h-4 ${w}`} /> : <span key={i} className="h-2" />,
-                )
-              )}
-            </Card>
+                )}
+              </Card>
+            )}
             <PixelLoader label="LOADING" />
           </div>
           {/* 正文够宽时右边的「本页」目录（规则和真实页面一样：problem-toc） */}
@@ -1015,6 +1029,32 @@ function ProblemPage({ id, seoFallback }: { id: number; seoFallback?: SeoProblem
 
   if (loading && !d) return <Loading fallback={seoFallback} />;
   if (!d) {
+    if (seoFallback) {
+      return (
+        <div className="flex flex-col gap-8 pt-8">
+          <div className="flex flex-col gap-4">
+            <nav aria-label="面包屑" className="flex items-center gap-2 text-xs text-muted">
+              <NextLink className="no-underline hover:text-foreground" href="/">题目列表</NextLink>
+              <span>/</span>
+              <span>{TIER_INFO[seoFallback.tier].label}</span>
+            </nav>
+            <ProblemFallbackHeader fallback={seoFallback} />
+          </div>
+          <ProblemFallbackCard fallback={seoFallback} />
+          <EmptyState className="rounded-3xl border border-dashed border-border">
+            <EmptyState.Header>
+              <EmptyState.Title>完整题解与在线练习数据加载未完成</EmptyState.Title>
+              <EmptyState.Description>{error}</EmptyState.Description>
+            </EmptyState.Header>
+            <EmptyState.Content>
+              <NextLink className="text-sm text-accent" href="/">
+                回到题目列表
+              </NextLink>
+            </EmptyState.Content>
+          </EmptyState>
+        </div>
+      );
+    }
     return (
       <EmptyState className="mt-16 rounded-3xl border border-dashed border-border">
         <EmptyState.Header>
