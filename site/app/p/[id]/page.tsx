@@ -12,8 +12,8 @@ export function generateStaticParams() {
 }
 
 function buildDescription(id: number, name: string, level: string, topic: string, excerpt: string): string {
-  const prefix = `力扣第 ${id} 题「${name}」（${level} · ${topic}）：`;
-  const suffix = "支持逐步代码高亮动画、Python/Java/C++/Go/JS/TS 六语言题解与在线运行调试。";
+  const prefix = `算法题「${id}. ${name}」（${level} · ${topic}）：`;
+  const suffix = "提供逐步代码高亮动画、分层思路提示、6 语言标准题解与 15 语言在线运行调试。";
   const body = excerpt ? `${excerpt} ` : "";
   const full = `${prefix}${body}${suffix}`;
   return full.length <= 165 ? full : `${full.slice(0, 164)}…`;

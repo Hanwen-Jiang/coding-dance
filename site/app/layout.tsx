@@ -15,15 +15,17 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   keywords: [
     "CodingDance",
-    "力扣热题100",
-    "LeetCode Hot 100",
     "算法动画演示",
     "数据结构与算法",
     "在线刷题",
+    "交互式算法学习",
+    "多语言题解",
+    "在线代码调试",
     "Python题解",
     "Java题解",
     "C++题解",
     "Go题解",
+    "热题100",
   ],
   icons: {
     icon: [

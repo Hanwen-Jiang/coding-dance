@@ -13,7 +13,7 @@ export function generateStaticParams() {
 }
 
 function buildTopicDescription(name: string, lede: string, sectionsCount: number, relatedCount: number): string {
-  const extra = `共 ${sectionsCount} 个小节，含逐步高亮动画与六语言标准代码，并关联 ${relatedCount} 道热题 100。`;
+  const extra = `共 ${sectionsCount} 个小节，含逐步高亮动画与六语言标准代码，并关联 ${relatedCount} 道经典算法练习题。`;
   const full = `${name}：${lede} ${extra}`;
   return full.length <= 165 ? full : `${full.slice(0, 164)}…`;
 }

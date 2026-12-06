@@ -21,7 +21,7 @@ export default function Home() {
       "@context": "https://schema.org",
       "@type": "WebSite",
       name: SITE_NAME,
-      alternateName: "热题 100 题解手册",
+      alternateName: "CodingDance 交互式算法学习平台",
       url: `${SITE_URL}/`,
       description: SITE_DESCRIPTION,
       inLanguage: "zh-CN",
