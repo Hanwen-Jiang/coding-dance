@@ -1,1 +1,28 @@
-﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><style>.p{fill:#111}.a{fill:#0A84FF}@media (prefers-color-scheme:dark){.p{fill:#fff}.a{fill:#3B9EFF}}</style><rect x="33" y="24" width="8" height="8" rx="1.8" class="p"/><rect x="69" y="24" width="8" height="8" rx="1.8" class="a"/><rect x="87" y="24" width="8" height="8" rx="1.8" class="p"/><rect x="33" y="33" width="8" height="8" rx="1.8" class="p"/><rect x="69" y="33" width="8" height="8" rx="1.8" class="a"/><rect x="87" y="33" width="8" height="8" rx="1.8" class="p"/><rect x="24" y="42" width="8" height="8" rx="1.8" class="p"/><rect x="69" y="42" width="8" height="8" rx="1.8" class="a"/><rect x="96" y="42" width="8" height="8" rx="1.8" class="p"/><rect x="24" y="51" width="8" height="8" rx="1.8" class="p"/><rect x="60" y="51" width="8" height="8" rx="1.8" class="a"/><rect x="96" y="51" width="8" height="8" rx="1.8" class="p"/><rect x="15" y="60" width="8" height="8" rx="1.8" class="p"/><rect x="60" y="60" width="8" height="8" rx="1.8" class="a"/><rect x="105" y="60" width="8" height="8" rx="1.8" class="p"/><rect x="24" y="69" width="8" height="8" rx="1.8" class="p"/><rect x="60" y="69" width="8" height="8" rx="1.8" class="a"/><rect x="96" y="69" width="8" height="8" rx="1.8" class="p"/><rect x="24" y="78" width="8" height="8" rx="1.8" class="p"/><rect x="51" y="78" width="8" height="8" rx="1.8" class="a"/><rect x="96" y="78" width="8" height="8" rx="1.8" class="p"/><rect x="33" y="87" width="8" height="8" rx="1.8" class="p"/><rect x="51" y="87" width="8" height="8" rx="1.8" class="a"/><rect x="87" y="87" width="8" height="8" rx="1.8" class="p"/><rect x="33" y="96" width="8" height="8" rx="1.8" class="p"/><rect x="51" y="96" width="8" height="8" rx="1.8" class="a"/><rect x="87" y="96" width="8" height="8" rx="1.8" class="p"/></svg>
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <rect width="1024" height="1024" rx="220" fill="#0B0E14"/>
+  <g transform="translate(102.4 102.4) scale(0.8)">
+    <g fill="#FFFFFF">
+      <rect x="250" y="262" width="92" height="92" rx="20"/>
+      <rect x="148" y="364" width="92" height="92" rx="20"/>
+      <rect x="46"  y="466" width="92" height="92" rx="20"/>
+      <rect x="148" y="568" width="92" height="92" rx="20"/>
+      <rect x="250" y="670" width="92" height="92" rx="20"/>
+    </g>
+    <g fill="#0A84FF">
+      <rect x="568" y="160" width="92" height="92" rx="20"/>
+      <rect x="568" y="262" width="92" height="92" rx="20"/>
+      <rect x="466" y="364" width="92" height="92" rx="20"/>
+      <rect x="466" y="466" width="92" height="92" rx="20"/>
+      <rect x="466" y="568" width="92" height="92" rx="20"/>
+      <rect x="364" y="670" width="92" height="92" rx="20"/>
+      <rect x="364" y="772" width="92" height="92" rx="20"/>
+    </g>
+    <g fill="#FFFFFF">
+      <rect x="682" y="262" width="92" height="92" rx="20"/>
+      <rect x="784" y="364" width="92" height="92" rx="20"/>
+      <rect x="886" y="466" width="92" height="92" rx="20"/>
+      <rect x="784" y="568" width="92" height="92" rx="20"/>
+      <rect x="682" y="670" width="92" height="92" rx="20"/>
+    </g>
+  </g>
+</svg>

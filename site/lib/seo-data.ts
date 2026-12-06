@@ -8,9 +8,9 @@ import type { IndexData, Level, ProblemSummary, Tier, TopicLink, TopicSummary } 
 
 export const SITE_URL = "https://codingdance.cn";
 export const SITE_NAME = "CodingDance";
-export const SITE_DEFAULT_TITLE = "CodingDance · 力扣热题 100 动画图解与在线刷题平台";
+export const SITE_DEFAULT_TITLE = "CodingDance · 算法动画图解与力扣热题 100 在线刷题";
 export const SITE_DESCRIPTION =
-  "CodingDance 力扣热题 100 交互式题解与在线练习：每题配备分层提示、逐步代码高亮动画、Python/Java/C++/Go/JS/TS 六语言题解、15 语言在线运行调试与 GitHub 进度同步。";
+  "交互式算法学习与力扣热题 100 在线刷题平台：每题配代码同步动画演示、分层思路提示与 6 语言题解，支持 15 种语言在线运行调试与 GitHub 进度同步。";
 export const OG_IMAGE_URL = "/og-cover.png";
 
 export interface SeoProblemInfo extends ProblemSummary {
