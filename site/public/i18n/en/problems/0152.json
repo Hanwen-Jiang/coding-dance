@@ -1,0 +1,92 @@
+{
+ "id": 152,
+ "name": "Maximum Product Subarray",
+ "topic": "Dynamic Programming",
+ "excerpt": "Given an integer array nums, find a contiguous non-empty subarray that has the largest product, and return the product.",
+ "statementHtml": "<p>Given an integer array <code>nums</code>&nbsp;, find a non-empty contiguous <span data-keyword=\"subarray-nonempty\">subarray</span> (containing at least one number) that has the largest product, and return the product corresponding to that subarray.</p>\n\n<p>The test cases are generated so that the answer will fit in a&nbsp;<strong>32-bit</strong> integer.</p>\n\n<p><strong>Note</strong> that the product of an array with a single element is the value of that element.</p>\n\n<p>&nbsp;</p>\n\n<p><strong class=\"example\">Example 1:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [2,3,-2,4]\n<strong>Output:</strong> <code>6</code>\n<strong>Explanation:</strong>&nbsp;Subarray [2,3] has the largest product 6.\n</pre>\n\n<p><strong class=\"example\">Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [-2,0,-1]\n<strong>Output:</strong> 0\n<strong>Explanation:</strong>&nbsp;The result cannot be 2, because [-2,-1] is not a subarray.</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>1 &lt;= nums.length &lt;= 2 * 10<sup>4</sup></code></li>\n\t<li><code>-10 &lt;= nums[i] &lt;= 10</code></li>\n\t<li>The product of any subarray of <code>nums</code> is <strong>guaranteed</strong>&nbsp;to fit in a <strong>32-bit</strong> integer.</li>\n</ul>",
+ "h1": "Maximum Product Subarray: Track the Minimum Too",
+ "lede": "Unlike maximum subarray sum, multiplying by a negative flips the largest product into the smallest and vice versa. At each position, track both the maximum and minimum product ending there, swapping them whenever you hit a negative number.",
+ "hints": [
+  {
+   "body": [
+    "In <code>[-2, 3, -4]</code>, the max product ending at 3 is 3, while the min product is -2×3 = -6. Multiply that -6 by -4 and you get 24—the actual answer."
+   ],
+   "t": "Why tracking only the maximum isn't enough"
+  },
+  {
+   "body": [
+    "Let <code>hi</code> and <code>lo</code> be the max and min product of a subarray ending at the current position.",
+    "The new <code>hi</code> is the max of <code>x</code>, <code>hi·x</code>, and <code>lo·x</code>; the new <code>lo</code> is the min of the three."
+   ],
+   "t": "Maintain both max and min"
+  },
+  {
+   "body": [
+    "Starting fresh from <code>x</code> alone is always an option—especially right after a 0."
+   ],
+   "t": "Why compare against x itself"
+  }
+ ],
+ "points": [
+  {
+   "body": "In the standard approach, swap hi and lo first when x is negative, then update. Or compute all three candidates at once as in the concise approach.",
+   "t": "Swap before computing"
+  },
+  {
+   "body": "An array might contain only one negative number, which must be the answer—don't initialize it to 0.",
+   "t": "Initialize answer to nums[0]"
+  },
+  {
+   "body": "Single pass: Time O(n), Space O(1).",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Track both max and min products",
+   "note": null
+  },
+  {
+   "t": "Concise: Take min/max of three candidates",
+   "note": "Skip the sign check and take the max and min directly from the three candidates."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "a",
+    "Current number"
+   ],
+   [
+    "c",
+    "Subarray for max product"
+   ],
+   [
+    "b",
+    "Subarray for min product"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "nums = [2,3,-2,4]"
+   },
+   {
+    "label": "Two negatives make positive",
+    "note": "nums = [-2,3,-4]"
+   },
+   {
+    "label": "Contains 0",
+    "note": "nums = [-2,0,-1]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard solution",
+    "note": null
+   }
+  ]
+ }
+}

@@ -1,0 +1,185 @@
+{
+ "slug": "dfs",
+ "name": "Depth-First Search (DFS)",
+ "lede": "DFS follows one path as deep as it can go, backtracking to try another branch only when it hits a dead end. Recursion expresses it most naturally: process the current node, then recurse on each unvisited neighbor. DFS on trees, grids, and graphs shares the same template—only \"who the neighbors are\" and \"whether to track visited nodes\" differ.",
+ "sections": [
+  {
+   "key": "tree",
+   "t": "DFS on Trees",
+   "body": [
+    "Trees have no cycles, so you don't need to track visited nodes. First define what the recursive function means: <code>hasPathSum(node, target)</code> asks whether \"there is a path from node down to some leaf whose values sum to target\".",
+    "At node, the remaining sum needed is <code>target - node.val</code>, which we delegate to the left and right subtrees; at a leaf, we check whether the remaining sum is 0. An empty node immediately returns false."
+   ],
+   "points": [
+    {
+     "body": "A node is a leaf only when both left and right children are null. A node with one child cannot be an endpoint—otherwise <code>[1, 2]</code> with target = 1 would wrongly return true.",
+     "t": "Checking for a leaf"
+    },
+    {
+     "body": "<code>left or right</code>: once the left side succeeds, the right side isn't explored.",
+     "t": "Short-circuiting"
+    }
+   ],
+   "codes": [
+    {
+     "key": "tree",
+     "t": "Recursion",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "DFS on Trees",
+    "legend": [
+     [
+      "a",
+      "Current node"
+     ],
+     [
+      "e",
+      "Nodes along current path"
+     ],
+     [
+      "c",
+      "Matching path found"
+     ],
+     [
+      "d",
+      "Tried, didn't match"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example 1",
+      "note": "root = [5,4,8,11,null,13,4,7,2,null,null,null,1], targetSum = 22"
+     },
+     {
+      "label": "No match",
+      "note": "root = [1,2,3], targetSum = 5"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "grid",
+   "t": "DFS on Grids",
+   "body": [
+    "On a grid, each cell's neighbors are up, down, left, and right. Starting DFS from a land cell reaches every land cell in the same island. You must <b>mark visited cells</b> (here by changing 1 to 2); otherwise you'll bounce back and forth between adjacent cells.",
+    "The recursive function returns \"how many new land cells can be flooded starting from here\": if out of bounds, water, or already visited, return 0; otherwise mark it and return 1 plus the results from all four directions. Outside, scan every cell and take the maximum."
+   ],
+   "points": [
+    {
+     "body": "Put the out-of-bounds and \"not unvisited land\" checks together at the start of the function so callers can simply recurse in all four directions without guarding.",
+     "t": "Check before accessing"
+    },
+    {
+     "body": "LeetCode lets you modify grid in place. Use a separate visited array if mutation isn't allowed.",
+     "t": "Mutating the input is allowed"
+    }
+   ],
+   "codes": [
+    {
+     "key": "grid",
+     "t": "Recursive flood fill",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "DFS on Grids",
+    "legend": [
+     [
+      "a",
+      "Just flooded cell"
+     ],
+     [
+      "e",
+      "Already flooded in this island"
+     ],
+     [
+      "k",
+      "Other islands (already counted)"
+     ],
+     [
+      "w",
+      "Unvisited land"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example",
+      "note": "grid = [[1,1,0,0,1],[1,0,0,1,1],[0,0,1,1,0],[0,0,0,0,0],[1,1,0,1,0]]"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "graph",
+   "t": "DFS on Graphs",
+   "body": [
+    "Graphs can have cycles, so you must maintain <code>seen</code>: mark a node right when you enter it, and skip it if encountered again later. Each node is entered at most once, taking O(n + m) time.",
+    "In this problem, room 0 is unlocked and each room contains some keys—can you enter every room? Rooms are vertices, and \"room u holds a key to v\" is a directed edge u → v. Run DFS starting from 0 and check whether every vertex gets visited."
+   ],
+   "points": [
+    {
+     "body": "<code>rooms[u]</code> already serves as the neighbor list of u, so there's no need to construct a separate graph.",
+     "t": "Adjacency list is built in"
+    },
+    {
+     "body": "A long chain of many vertices can cause deep recursion. Switch to an iterative stack or use BFS instead.",
+     "t": "When recursion goes too deep"
+    }
+   ],
+   "codes": [
+    {
+     "key": "graph",
+     "t": "Recursion + seen",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "DFS on Graphs",
+    "legend": [
+     [
+      "a",
+      "Current room"
+     ],
+     [
+      "e",
+      "On the recursion stack"
+     ],
+     [
+      "c",
+      "Already visited"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example 1",
+      "note": "rooms = [[1],[2],[3],[]]"
+     },
+     {
+      "label": "Example 2",
+      "note": "rooms = [[1,3],[3,0,1],[2],[0]]"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  }
+ ]
+}

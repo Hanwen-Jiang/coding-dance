@@ -1,0 +1,101 @@
+{
+ "id": 234,
+ "name": "Palindrome Linked List",
+ "topic": "Linked Lists",
+ "excerpt": "Given the head of a singly linked list, return true if it is a palindrome or false otherwise.",
+ "statementHtml": "<p>Given the <code>head</code> of a singly linked list, determine whether it is a <span data-keyword=\"palindrome-sequence\">palindrome</span>. If so, return <code>true</code>; otherwise, return <code>false</code>.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n<img alt=\"\" src=\"/api/raw/problems/images/0234/pal1linked-list.jpg\" style=\"width: 422px; height: 62px;\" />\n<pre>\n<strong>Input:</strong> head = [1,2,2,1]\n<strong>Output:</strong> true\n</pre>\n\n<p><strong>Example 2:</strong></p>\n<img alt=\"\" src=\"/api/raw/problems/images/0234/pal2linked-list.jpg\" style=\"width: 182px; height: 62px;\" />\n<pre>\n<strong>Input:</strong> head = [1,2]\n<strong>Output:</strong> false\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li>The number of nodes in the list is in the range <code>[1, 10<sup>5</sup>]</code>.</li>\n\t<li><code>0 &lt;= Node.val &lt;= 9</code></li>\n</ul>\n\n<p>&nbsp;</p>\n\n<p><strong>Follow up:</strong> Could you solve this problem in <code>O(n)</code> time and <code>O(1)</code> space?</p>",
+ "h1": "Palindrome Linked List: Reverse the Second Half and Compare",
+ "lede": "A linked list can't be traversed backward. Find the midpoint with fast and slow pointers, reverse the second half in place, then walk inward from both ends comparing values node by node—using only constant extra space.",
+ "hints": [
+  {
+   "body": [
+    "Copy all values into an array and compare from both ends inward with two indices. Time <code>O(n)</code>, space <code>O(n)</code>.",
+    "The follow-up asks for <code>O(1)</code> space, which rules out using an array."
+   ],
+   "t": "Most straightforward approach"
+  },
+  {
+   "body": [
+    "<code>slow</code> moves one step at a time while <code>fast</code> moves two. When <code>fast</code> reaches the end, <code>slow</code> is at the middle."
+   ],
+   "t": "Find the midpoint"
+  },
+  {
+   "body": [
+    "Starting from <code>slow</code>, reverse the second half of the list (just like problem 206).",
+    "Then start one pointer from the head and one from the original tail, comparing step by step until the reversed second half finishes."
+   ],
+   "t": "Reverse the second half"
+  }
+ ],
+ "points": [
+  {
+   "body": "The middle node gets included in the second half; once the pointers finish comparing up to it, the loop ends without affecting the result.",
+   "t": "Odd number of nodes"
+  },
+  {
+   "body": "The second half is never longer than the first half, so stop when <code>right</code> reaches null.",
+   "t": "Loop condition checks right"
+  },
+  {
+   "body": "This approach mutates the input list. In an interview, mention that you can reverse the second half back after comparing if needed.",
+   "t": "The list is modified"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Fast/Slow Pointers + Reverse Second Half",
+   "note": null
+  },
+  {
+   "t": "Concise: Convert to List (O(n) Space)",
+   "note": "Extracts the values and compares the list against its reverse. Does not meet the O(1) space follow-up."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "a",
+    "slow / left"
+   ],
+   [
+    "b",
+    "fast / right"
+   ],
+   [
+    "e",
+    "Reversed second half"
+   ],
+   [
+    "k",
+    "Compared, equal"
+   ],
+   [
+    "w",
+    "Not equal"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "head = [1,2,2,1]"
+   },
+   {
+    "label": "Odd length",
+    "note": "head = [1,2,3,2,1]"
+   },
+   {
+    "label": "Not a palindrome",
+    "note": "head = [1,2,3,3,1]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard",
+    "note": null
+   }
+  ]
+ }
+}

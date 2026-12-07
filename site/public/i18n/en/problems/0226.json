@@ -1,0 +1,84 @@
+{
+ "id": 226,
+ "name": "Invert Binary Tree",
+ "topic": "Binary Trees",
+ "excerpt": "Given the root of a binary tree, invert the tree, and return its root.",
+ "statementHtml": "<p>Given the <code>root</code> of a binary tree, invert the tree, and return its root.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<p><img alt=\"\" src=\"/api/raw/problems/images/0226/invert1-tree.jpg\" style=\"height: 165px; width: 500px;\" /></p>\n\n<pre>\n<strong>Input:</strong> root = [4,2,7,1,3,6,9]\n<strong>Output:</strong> [4,7,2,9,6,3,1]\n</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<p><img alt=\"\" src=\"/api/raw/problems/images/0226/invert2-tree.jpg\" style=\"width: 500px; height: 120px;\" /></p>\n\n<pre>\n<strong>Input:</strong> root = [2,1,3]\n<strong>Output:</strong> [2,3,1]\n</pre>\n\n<p><strong>Example 3:</strong></p>\n\n<pre>\n<strong>Input:</strong> root = []\n<strong>Output:</strong> []\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li>The number of nodes in the tree is in the range <code>[0, 100]</code>.</li>\n\t<li><code>-100 &lt;= Node.val &lt;= 100</code></li>\n</ul>",
+ "h1": "Invert Binary Tree: Swap Left and Right Children at Every Node",
+ "lede": "Mirroring an entire tree left-to-right sounds like a global operation, but it's just doing the same small thing at every node: swap its left and right children. Once every node swaps, the whole tree is inverted.",
+ "hints": [
+  {
+   "body": [
+    "For a single node, inverting means swapping its <code>left</code> and <code>right</code> pointers.",
+    "Because we swap pointers, the entire subtrees move along with them."
+   ],
+   "t": "Look at just one node"
+  },
+  {
+   "body": [
+    "After swapping at the current node, recursively invert both of its children. Swapping before or after recursing both work."
+   ],
+   "t": "Do it at every node"
+  },
+  {
+   "body": [
+    "Return immediately when the node is null."
+   ],
+   "t": "Base case of recursion"
+  }
+ ],
+ "points": [
+  {
+   "body": "Swapping only the two children's values would leave their grandchild subtrees on the wrong sides.",
+   "t": "Swap pointers, not values"
+  },
+  {
+   "body": "Both children of a leaf are null, so swapping changes nothing and recursion returns right away.",
+   "t": "Leaf nodes"
+  },
+  {
+   "body": "Each node is visited once, so time complexity is O(n).",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Recursion",
+   "note": null
+  },
+  {
+   "t": "Concise: Simultaneous Assignment",
+   "note": null
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "a",
+    "Node currently swapping children"
+   ],
+   [
+    "c",
+    "Already inverted"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "root = [4,2,7,1,3,6,9]"
+   },
+   {
+    "label": "Asymmetric tree",
+    "note": "root = [1,2,3,4,null,null,5]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard",
+    "note": null
+   }
+  ]
+ }
+}

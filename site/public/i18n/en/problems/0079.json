@@ -1,0 +1,97 @@
+{
+ "id": 79,
+ "name": "Word Search",
+ "topic": "Backtracking",
+ "excerpt": "Given an m x n grid of characters board and a string word, return true if word can be formed from adjacent cells without reusing any cell.",
+ "statementHtml": "<p>Given an <code>m x n</code> grid of characters <code>board</code> and a string <code>word</code>, return <code>true</code> if <code>word</code> exists in the grid.</p>\n\n<p>The word can be constructed from letters of sequentially adjacent cells, where adjacent cells are horizontally or vertically neighboring. The same letter cell may not be used more than once.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n<img alt=\"\" src=\"/api/raw/problems/images/0079/word2.jpg\" style=\"width: 322px; height: 242px;\" />\n<pre>\n<strong>Input:</strong> board = [['A','B','C','E'],['S','F','C','S'],['A','D','E','E']], word = \"ABCCED\"\n<strong>Output:</strong> true\n</pre>\n\n<p><strong>Example 2:</strong></p>\n<img alt=\"\" src=\"/api/raw/problems/images/0079/word-1.jpg\" style=\"width: 322px; height: 242px;\" />\n<pre>\n<strong>Input:</strong> board = [['A','B','C','E'],['S','F','C','S'],['A','D','E','E']], word = \"SEE\"\n<strong>Output:</strong> true\n</pre>\n\n<p><strong>Example 3:</strong></p>\n<img alt=\"\" src=\"/api/raw/problems/images/0079/word3.jpg\" style=\"width: 322px; height: 242px;\" />\n<pre>\n<strong>Input:</strong> board = [['A','B','C','E'],['S','F','C','S'],['A','D','E','E']], word = \"ABCB\"\n<strong>Output:</strong> false\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>m == board.length</code></li>\n\t<li><code>n = board[i].length</code></li>\n\t<li><code>1 &lt;= m, n &lt;= 6</code></li>\n\t<li><code>1 &lt;= word.length &lt;= 15</code></li>\n\t<li><code>board</code> and <code>word</code> consists of only lowercase and uppercase English letters.</li>\n</ul>\n\n<p>&nbsp;</p>\n\n<p><strong>Follow up:</strong> Could you use search pruning to make your solution faster with a larger <code>board</code>?</p>",
+ "h1": "Word Search: mark visited cells along the path",
+ "lede": "Start from every cell and step into adjacent cells letter by letter. Temporarily mark visited cells so they aren't reused on the same path; if a branch fails, restore the cell when backtracking.",
+ "hints": [
+  {
+   "body": [
+    "The first letter of the word could appear in any cell, so try every cell as a starting point."
+   ],
+   "t": "Where to start"
+  },
+  {
+   "body": [
+    "Check whether cell <code>(i, j)</code> matches <code>word[k]</code>. If not, return False; if it matches and <code>k</code> is the last letter, return True.",
+    "Otherwise, search in all four directions (up, down, left, right) for <code>word[k + 1]</code>."
+   ],
+   "t": "What dfs(i, j, k) does"
+  },
+  {
+   "body": [
+    "When entering a cell, overwrite it with <code>'#'</code>, then restore the original letter after trying all four directions.",
+    "That is backtracking: changes apply only along the current path and are reverted on return."
+   ],
+   "t": "A cell cannot be used twice"
+  }
+ ],
+ "points": [
+  {
+   "body": "Even when returning early after finding a match, restore the cell first so the input grid isn't left mutated.",
+   "t": "Restore on every exit"
+  },
+  {
+   "body": "Return immediately on mismatch—don't overwrite the cell with '#' before checking it.",
+   "t": "Check the letter before marking"
+  },
+  {
+   "body": "From each starting cell, the search branches in at most 3 directions (no going back), giving O(m·n·3ᴸ) time, where L is the word length.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Backtracking + in-place marking",
+   "note": null
+  },
+  {
+   "t": "Concise: Combine four directions with any",
+   "note": "Put bounds checking at the start of dfs so all four directions can be passed directly to any. any stops at the first True without searching further."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Walkthrough",
+  "legend": [
+   [
+    "a",
+    "Current cell"
+   ],
+   [
+    "e",
+    "Current path (marked #)"
+   ],
+   [
+    "w",
+    "Dead end / already visited"
+   ],
+   [
+    "d",
+    "Tried starting cells"
+   ],
+   [
+    "c",
+    "Found path"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "word = \"ABCCED\""
+   },
+   {
+    "label": "Example 3",
+    "note": "word = \"ABCB\""
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard",
+    "note": null
+   }
+  ]
+ }
+}

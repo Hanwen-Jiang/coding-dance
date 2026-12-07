@@ -6,6 +6,7 @@ import clsx from "clsx";
 import NextLink from "next/link";
 import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 
+import { levelLabel, localePath, statusLabel, useLocale } from "@/lib/i18n";
 import type { Level, Problem, Status } from "@/lib/types";
 
 // 5×7 点阵字体
@@ -141,6 +142,25 @@ export const TYPING_WORDS: { w: string; note: string }[] = [
   { w: "YIELD", note: "yield from dfs(node.left)" },
   { w: "LAMBDA", note: "nums.sort(key=lambda x: x == 0)" },
   { w: "AC!", note: "# Accepted · 下一题" },
+];
+
+export const TYPING_WORDS_EN: { w: string; note: string }[] = [
+  { w: "CODING", note: "~/algorithms $ solve --interactive" },
+  { w: "TOP100", note: "# 100 Classic Problems · 17 Patterns" },
+  { w: "VISUAL", note: "# Step-by-step code-synced animations" },
+  { w: "DFS", note: "# 200 Islands · 79 Word Search · 46 Permutations" },
+  { w: "BFS", note: "# 102 Level Order · 994 Rotting Oranges" },
+  { w: "DP[I]", note: "dp[i] = dp[i - 1] + dp[i - 2]" },
+  { w: "O(N)", note: "# Single pass: Hash Map, Two Pointers, Monotonic Stack" },
+  { w: "O(LOGN)", note: "# Halve search space · 33 · 34 · 35 · 153" },
+  { w: "HASHMAP", note: "if target - x in seen: return [seen[target - x], i]" },
+  { w: "STACK", note: "# 20 Valid Parentheses · 739 Daily Temps · 84 Histogram" },
+  { w: "HEAP", note: "heapq.heappush(heap, (count, x))" },
+  { w: "TRIE", note: "node = node.setdefault(c, {})" },
+  { w: "GREEDY", note: "far = max(far, i + nums[i])" },
+  { w: "YIELD", note: "yield from dfs(node.left)" },
+  { w: "LAMBDA", note: "nums.sort(key=lambda x: x == 0)" },
+  { w: "AC!", note: "# Accepted · Next Challenge" },
 ];
 
 /**
@@ -423,15 +443,17 @@ const LEVEL_TONE: Record<Level, string> = { 简单: "bg-success", 中等: "bg-wa
 
 /** 难度：三个像素格，亮几个表示几级 */
 export function LevelPixels({ level, withLabel = true }: { level: Level; withLabel?: boolean }) {
+  const locale = useLocale();
+  const label = levelLabel(level, locale);
   const n = LEVEL_N[level];
   return (
-    <span className="level-pixels inline-flex items-center gap-1.5 text-xs text-muted" title={level}>
+    <span className="level-pixels inline-flex items-center gap-1.5 text-xs text-muted" title={label}>
       <span className="inline-flex gap-[3px]">
         {[0, 1, 2].map((i) => (
           <span key={i} className={clsx("lp size-[7px] rounded-[2px]", i < n ? LEVEL_TONE[level] : "bg-foreground/10")} style={{ "--i": i } as React.CSSProperties} />
         ))}
       </span>
-      {withLabel && level}
+      {withLabel && label}
     </span>
   );
 }
@@ -439,10 +461,12 @@ export function LevelPixels({ level, withLabel = true }: { level: Level; withLab
 export const STATUS_TONE: Record<Status, string> = { 已通过: "bg-success", 曾通过: "bg-warning", 尝试过: "bg-danger", 未开始: "bg-foreground/15" };
 
 export function StatusPixel({ status, withLabel = true, className }: { status: Status; withLabel?: boolean; className?: string }) {
+  const locale = useLocale();
+  const label = statusLabel(status, locale);
   return (
     <span className={clsx("inline-flex items-center gap-1.5 text-xs text-muted", className)}>
       <span aria-hidden className={clsx("size-2 rounded-[2px]", STATUS_TONE[status])} />
-      {withLabel ? status : <span className="sr-only">{status}</span>}
+      {withLabel ? label : <span className="sr-only">{label}</span>}
     </span>
   );
 }
@@ -453,25 +477,27 @@ export function StatusPixel({ status, withLabel = true, className }: { status: S
  */
 /** cellProps：给每个格子加事件（首页用它挂预览，见 matrix-preview.tsx）；不传时格子上用浏览器自带的提示 */
 export function ProgressMatrix({ problems, count = 100, cellProps }: { problems: Problem[] | null; count?: number; cellProps?: (p: Problem) => Partial<React.ComponentProps<typeof NextLink>> }) {
+  const locale = useLocale();
   const n = problems?.length || count;
   return (
     <div className="grid grid-cols-[repeat(20,minmax(0,1fr))] gap-[5px] sm:grid-cols-[repeat(25,minmax(0,1fr))] lg:grid-cols-[repeat(50,minmax(0,1fr))]">
       {Array.from({ length: n }, (_, i) => {
         const p = problems?.[i];
+        const st = p ? statusLabel(p.status, locale) : "";
         return (
           <NextLink
             key={i}
             aria-hidden={!p}
-            aria-label={p ? `${p.id}. ${p.name}（${p.status}）` : undefined}
+            aria-label={p ? `${p.id}. ${p.name} (${st})` : undefined}
             className={clsx(
               "matrix-cell aspect-square rounded-[3px] outline-none focus-visible:ring-2 focus-visible:ring-accent",
               p ? STATUS_TONE[p.status] : "skel pointer-events-none bg-foreground/10",
             )}
-            href={p ? `/p/${p.id}/` : "/"}
+            href={p ? localePath(`/p/${p.id}/`, locale) : localePath("/", locale)}
             prefetch={false}
             style={{ "--i": i } as React.CSSProperties}
             tabIndex={p ? undefined : -1}
-            title={p && !cellProps ? `${p.id}. ${p.name} · ${p.status}` : undefined}
+            title={p && !cellProps ? `${p.id}. ${p.name} · ${st}` : undefined}
             {...(p && cellProps ? cellProps(p) : {})}
           />
         );

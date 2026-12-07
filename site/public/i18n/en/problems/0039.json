@@ -1,0 +1,102 @@
+{
+ "id": 39,
+ "name": "Combination Sum",
+ "topic": "Backtracking",
+ "excerpt": "Given an array of distinct integers candidates and a target, return all unique combinations where the chosen numbers sum to target.",
+ "statementHtml": "<p>Given an array of <strong>distinct</strong> integers <code>candidates</code> and a target integer <code>target</code>, return <em>a list of all <strong>unique combinations</strong> of </em><code>candidates</code><em> where the chosen numbers sum to </em><code>target</code><em>.</em> You may return the combinations in <strong>any order</strong>.</p>\n\n<p>The <strong>same</strong> number may be chosen from <code>candidates</code> an <strong>unlimited number of times</strong>. Two combinations are unique if the frequency of at least one of the chosen numbers is different.</p>\n\n<p>The test cases are generated such that the number of unique combinations that sum up to <code>target</code> is less than <code>150</code> combinations for the given input.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<pre>\n<strong>Input:</strong> candidates = [2,3,6,7], target = 7\n<strong>Output:</strong> [[2,2,3],[7]]\n<strong>Explanation:</strong>\n2 and 3 are candidates, and 2 + 2 + 3 = 7. Note that 2 can be used multiple times.\n7 is a candidate, and 7 = 7.\nThese are the only two combinations.</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<strong>Input: </strong>candidates = [2,3,5], target = 8\n<strong>Output: </strong>[[2,2,2,2],[2,3,3],[3,5]]</pre>\n\n<p><strong>Example 3:</strong></p>\n\n<pre>\n<strong>Input: </strong>candidates = [2], target = 1\n<strong>Output: </strong>[]\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>1 &lt;= candidates.length &lt;= 30</code></li>\n\t<li><code>2 &lt;= candidates[i] &lt;= 40</code></li>\n\t<li>All elements of <code>candidates</code> are <strong>distinct</strong>.</li>\n\t<li><code>1 &lt;= target &lt;= 40</code></li>\n</ul>",
+ "h1": "Combination Sum: Only Picking Forward Prevents Duplicates",
+ "lede": "Each number can be reused arbitrarily many times, yet [2,2,3] and [2,3,2] count as the same combination. By only allowing choices from the current index onward, elements in every combination appear in non-decreasing index order, naturally avoiding duplicates.",
+ "hints": [
+  {
+   "body": [
+    "If every step could pick from all numbers, you would generate both <code>[2,3,2]</code> and <code>[2,2,3]</code>.",
+    "Rule: after picking the number at index <code>i</code>, the next number can only be chosen from index <code>i</code> onward. Every combination is generated in only one order."
+   ],
+   "t": "How to avoid duplicate combinations"
+  },
+  {
+   "body": [
+    "<code>start</code>: which index this level starts picking from; <code>remain</code>: how much sum is still needed.",
+    "When <code>remain == 0</code>, record a copy of <code>path</code>. After choosing <code>candidates[i]</code>, recurse with <code>dfs(i, remain - candidates[i])</code>, still starting at <code>i</code> because elements can be reused."
+   ],
+   "t": "What parameters does the recursion need"
+  },
+  {
+   "body": [
+    "Sort <code>candidates</code> first. Once a number is already greater than <code>remain</code>, all following numbers will only be larger, so just <code>break</code>."
+   ],
+   "t": "Sorting enables early termination"
+  }
+ ],
+ "points": [
+  {
+   "body": "Passing i means the current number can be chosen again; if each number can only be used once (Problem 40), pass i + 1.",
+   "t": "Pass i instead of i + 1 in recursion"
+  },
+  {
+   "body": "<code>res.append(path[:])</code>. Appending path directly would let later backtracking mutate it.",
+   "t": "Copy when collecting"
+  },
+  {
+   "body": "Depends on the number of valid combinations, exponential in the worst case. Pruning cuts off many hopeless branches early.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard solution: Backtracking + sorting & pruning",
+   "note": null
+  },
+  {
+   "key": "pick",
+   "t": "Concise approach: Pick or skip, returning combinations directly",
+   "note": "For the i-th number, there are only two choices: pick it again, or never pick it again. Concatenating the results of both cases gives the answer."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "a",
+    "Number picked in this step"
+   ],
+   [
+    "e",
+    "Available range at this level"
+   ],
+   [
+    "d",
+    "Tried / skipped"
+   ],
+   [
+    "w",
+    "Pruned (too large) / backtracked"
+   ],
+   [
+    "c",
+    "Target reached, collected"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "candidates = [2,3,6,7], target = 7"
+   },
+   {
+    "label": "Example 2",
+    "note": "candidates = [2,3,5], target = 8"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Backtracking + pruning",
+    "note": null
+   },
+   {
+    "t": "Pick or skip",
+    "note": "Same as the concise approach: for the i-th number, there are only two choices—pick it again (keep i unchanged) or never pick it again (move to i + 1). Concatenating the combinations returned by both branches gives the answer."
+   }
+  ]
+ }
+}

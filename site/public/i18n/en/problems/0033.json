@@ -1,0 +1,102 @@
+{
+ "id": 33,
+ "name": "Search in Rotated Sorted Array",
+ "topic": "Binary Search",
+ "excerpt": "Given a rotated sorted array nums of distinct integers and a target, return the index of target if present, or -1, in O(log n) time.",
+ "statementHtml": "<p>There is an integer array <code>nums</code> sorted in ascending order (with <strong>distinct</strong> values).</p>\n\n<p>Prior to being passed to your function, <code>nums</code> is <strong>left rotated</strong> at an unknown pivot index <code>k</code> (<code>0 &lt;= k &lt; nums.length</code>) such that the resulting array is <code>[nums[k], nums[k+1], ..., nums[n-1], nums[0], nums[1], ..., nums[k-1]]</code> (<strong>0-indexed</strong>). For example, <code>[0,1,2,4,5,6,7]</code> might be left rotated at index&nbsp;<code>3</code>&nbsp;and become&nbsp;<code>[4,5,6,7,0,1,2]</code>.</p>\n\n<p>Given the <strong>rotated</strong> array <code>nums</code> and an integer <code>target</code>, return <em>the index of </em><code>target</code><em> if it is in </em><code>nums</code><em>, or </em><code>-1</code><em> if it is not in </em><code>nums</code>.</p>\n\n<p>You must write an algorithm with <code>O(log n)</code> runtime complexity.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [4,5,6,7,0,1,2], target = 0\n<strong>Output:</strong> 4\n</pre>\n\n<p><strong>Example&nbsp;2:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [4,5,6,7,0,1,2], target = 3\n<strong>Output:</strong> -1</pre>\n\n<p><strong>Example 3:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [1], target = 0\n<strong>Output:</strong> -1\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>1 &lt;= nums.length &lt;= 5000</code></li>\n\t<li><code>-10<sup>4</sup> &lt;= nums[i] &lt;= 10<sup>4</sup></code></li>\n\t<li>All values of <code>nums</code> are <strong>unique</strong></li>\n\t<li><code>nums</code> is guaranteed to be rotated at some unknown index</li>\n\t<li><code>-10<sup>4</sup> &lt;= target &lt;= 10<sup>4</sup></code></li>\n</ul>",
+ "h1": "Search in Rotated Sorted Array: Check Which Half Is Sorted",
+ "lede": "Splitting a rotated array in the middle always leaves at least one half sorted in ascending order. In the sorted half, it's easy to check whether target falls inside; if so, search there, otherwise search the other half.",
+ "hints": [
+  {
+   "body": [
+    "Take the midpoint <code>mid</code>. The pivot break is either in the left half or the right half, so the side without the break is ascending.",
+    "<code>nums[lo] &lt;= nums[mid]</code> means the left half is sorted; otherwise, the right half is sorted."
+   ],
+   "t": "Split in half: at least one side is sorted"
+  },
+  {
+   "body": [
+    "When the left half is sorted, if <code>nums[lo] &lt;= target &lt; nums[mid]</code>, target can only be in the left half; otherwise go to the right half.",
+    "Similarly, when the right half is sorted, check <code>nums[mid] &lt; target &lt;= nums[hi]</code>."
+   ],
+   "t": "Only check inside the sorted half"
+  },
+  {
+   "body": [
+    "Use the closed interval <code>lo &lt;= hi</code>.",
+    "Use <code>&lt;=</code> when checking if the left half is sorted: when <code>lo == mid</code>, the left half has one element and counts as sorted."
+   ],
+   "t": "Boundaries"
+  }
+ ],
+ "points": [
+  {
+   "body": "<code>nums[lo] &lt;= nums[mid]</code>. When only two elements remain, lo equals mid; omitting equality picks the wrong half.",
+   "t": "Use <= for the sorted left half check"
+  },
+  {
+   "body": "When checking whether target lies in the sorted half, keep the mid end open (since mid was already checked) and the outer end closed.",
+   "t": "Keep interval bounds consistent"
+  },
+  {
+   "body": "Each iteration discards half of the array: O(log n) time, O(1) space.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard Solution: Binary Search on the Sorted Half",
+   "note": null
+  },
+  {
+   "t": "Concise Version: Check Same-Segment Membership First",
+   "note": "The array splits into two ascending segments: the front has values ≥ nums[0] and the back has values &lt; nums[0]. If target and nums[mid] lie in the same segment, do normal binary search; otherwise step toward target's segment."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Walkthrough",
+  "legend": [
+   [
+    "e",
+    "Active search range"
+   ],
+   [
+    "a",
+    "mid"
+   ],
+   [
+    "k",
+    "Sorted half"
+   ],
+   [
+    "d",
+    "Eliminated"
+   ],
+   [
+    "c",
+    "Found"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "nums = [4,5,6,7,0,1,2], target = 0"
+   },
+   {
+    "label": "Not found",
+    "note": "nums = [4,5,6,7,0,1,2], target = 3"
+   },
+   {
+    "label": "In left segment",
+    "note": "nums = [6,7,8,9,1,2,3,4,5], target = 8"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard Solution",
+    "note": null
+   }
+  ]
+ }
+}

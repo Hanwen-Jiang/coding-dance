@@ -1,0 +1,89 @@
+{
+ "id": 108,
+ "name": "Convert Sorted Array to Binary Search Tree",
+ "topic": "Binary Trees",
+ "excerpt": "Given an integer array nums sorted in ascending order, convert it to a height-balanced binary search tree.",
+ "statementHtml": "<p>Given an integer array <code>nums</code> where the elements are sorted in <strong>ascending order</strong>, convert it to a <span data-keyword=\"height-balanced\">height-balanced</span> binary search tree.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n<img alt=\"\" src=\"/api/raw/problems/images/0108/btree1.jpg\" style=\"width: 302px; height: 222px;\" />\n<pre>\n<strong>Input:</strong> nums = [-10,-3,0,5,9]\n<strong>Output:</strong> [0,-3,9,-10,null,5]\n<strong>Explanation:</strong> [0,-10,5,null,-3,null,9] is also accepted:\n<img alt=\"\" src=\"/api/raw/problems/images/0108/btree2.jpg\" style=\"width: 302px; height: 222px;\" />\n</pre>\n\n<p><strong>Example 2:</strong></p>\n<img alt=\"\" src=\"/api/raw/problems/images/0108/btree.jpg\" style=\"width: 342px; height: 142px;\" />\n<pre>\n<strong>Input:</strong> nums = [1,3]\n<strong>Output:</strong> [3,1]\n<strong>Explanation:</strong> [1,null,3] and [3,1] are both height-balanced BSTs.\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>1 &lt;= nums.length &lt;= 10<sup>4</sup></code></li>\n\t<li><code>-10<sup>4</sup> &lt;= nums[i] &lt;= 10<sup>4</sup></code></li>\n\t<li><code>nums</code> is sorted in a <strong>strictly increasing</strong> order.</li>\n</ul>",
+ "h1": "Convert Sorted Array to BST: Always Pick the Middle Element as Root",
+ "lede": "To keep the tree balanced, both sides need roughly the same number of nodes. Since the array is sorted, picking the middle element as the root ensures everything to its left is smaller (left subtree) and everything to its right is larger (right subtree). Recursively build both halves the same way.",
+ "hints": [
+  {
+   "body": [
+    "A BST requires left subtree values to be smaller than the root and right subtree values to be larger. Any element in a sorted array could be the root.",
+    "To stay balanced, pick the <strong>middle</strong> element so the two sides differ in size by at most 1."
+   ],
+   "t": "Which element becomes the root"
+  },
+  {
+   "body": [
+    "The segment to the left of the middle element is the exact same problem: turning a sorted array into a balanced BST. Same for the segment to the right.",
+    "So recurse with <code>build(lo, hi)</code>, using indices to mark the current segment."
+   ],
+   "t": "What about the remaining parts"
+  },
+  {
+   "body": [
+    "When <code>lo &gt; hi</code>, the segment is empty, so return a null node."
+   ],
+   "t": "Base case of recursion"
+  }
+ ],
+ "points": [
+  {
+   "body": "When the count is even, there are two middle elements to choose from. Choosing <code>(lo + hi) // 2</code> picks the left-middle one; picking the right-middle one is also valid.",
+   "t": "Multiple valid answers"
+  },
+  {
+   "body": "Writing <code>nums[:mid]</code> copies the array on every call. Passing the two indices <code>lo</code> and <code>hi</code> is much leaner.",
+   "t": "Pass indices, not slices"
+  },
+  {
+   "body": "Creates one node per element in O(n) time, with O(log n) recursion depth.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Recursively pick the midpoint",
+   "note": null
+  },
+  {
+   "t": "Concise: Recursion with slicing",
+   "note": "Slicing copies the array and adds O(n log n) overhead, though the code is the shortest."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-step Walkthrough",
+  "legend": [
+   [
+    "e",
+    "Current segment"
+   ],
+   [
+    "a",
+    "Chosen midpoint"
+   ],
+   [
+    "d",
+    "Node already built"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "nums = [-10,-3,0,5,9]"
+   },
+   {
+    "label": "Seven numbers",
+    "note": "nums = [1,2,3,4,5,6,7]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard",
+    "note": null
+   }
+  ]
+ }
+}

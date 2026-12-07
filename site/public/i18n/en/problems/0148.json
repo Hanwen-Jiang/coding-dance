@@ -1,0 +1,94 @@
+{
+ "id": 148,
+ "name": "Sort List",
+ "topic": "Linked Lists",
+ "excerpt": "Given the head of a linked list, return the list after sorting it in ascending order.",
+ "statementHtml": "<p>Given the &nbsp;<code>head</code>&nbsp; of a linked list, return the <strong>sorted linked list</strong> in <strong>ascending order</strong>.</p>\n\n<ul>\n</ul>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n<img alt=\"\" src=\"/api/raw/problems/images/0148/sort_list_1.jpg\" style=\"width: 450px;\" />\n<pre>\n<b>Input:</b> head = [4,2,1,3]\n<b>Output:</b> [1,2,3,4]\n</pre>\n\n<p><strong>Example 2:</strong></p>\n<img alt=\"\" src=\"/api/raw/problems/images/0148/sort_list_2.jpg\" style=\"width: 550px;\" />\n<pre>\n<b>Input:</b> head = [-1,5,3,4,0]\n<b>Output:</b> [-1,0,3,4,5]\n</pre>\n\n<p><strong>Example 3:</strong></p>\n\n<pre>\n<b>Input:</b> head = []\n<b>Output:</b> []\n</pre>\n\n<p>&nbsp;</p>\n\n<p><b>Constraints:</b></p>\n\n<ul>\n\t<li>The number of nodes in the list is in the range&nbsp;<code>[0, 5 * 10<sup>4</sup>]</code>.</li>\n\t<li><code>-10<sup>5</sup>&nbsp;&lt;= Node.val &lt;= 10<sup>5</sup></code></li>\n</ul>\n\n<p>&nbsp;</p>\n\n<p><b>Follow up:</b> Can you sort the linked list in&nbsp;<code>O(n&nbsp;log&nbsp;n)</code>&nbsp;time complexity and constant space complexity?</p>",
+ "h1": "Sort List: Split in Half All the Way Down, Then Merge",
+ "lede": "Linked lists lack O(1) random indexing, making quicksort and heapsort awkward. Merge sort fits naturally: split the list at the midpoint using fast and slow pointers, sort both halves, and merge the two sorted lists.",
+ "hints": [
+  {
+   "body": [
+    "The problem asks for <code>O(n log n)</code>. Merge sort only requires sequential access, and merging two sorted lists needs no extra array—a natural fit for linked lists."
+   ],
+   "t": "Why choose merge sort"
+  },
+  {
+   "body": [
+    "Find the midpoint with fast and slow pointers: <code>slow</code> moves one step, <code>fast</code> moves two steps.",
+    "When <code>fast</code> reaches the end, <code>slow</code> is at the last node of the first half. Setting <code>slow.next</code> to null splits the list cleanly in two."
+   ],
+   "t": "How to split at the middle"
+  },
+  {
+   "body": [
+    "1. A list with 0 or 1 node is already sorted—return it directly.",
+    "2. Split into two halves and recursively sort each.",
+    "3. Merge the two sorted lists (Problem 21)."
+   ],
+   "t": "Three steps of recursion"
+  }
+ ],
+ "points": [
+  {
+   "body": "This splits a 2-node list into 1 + 1. Starting fast at head would split it into 2 + 0, causing infinite recursion.",
+   "t": "Start fast at head.next"
+  },
+  {
+   "body": "<code>slow.next = None</code> is essential; otherwise the left half stays connected to the right half.",
+   "t": "Don't forget to sever the link"
+  },
+  {
+   "body": "Time O(n log n). Recursion stack depth is O(log n). A bottom-up approach achieves O(1) space.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Top-down merge sort",
+   "note": null
+  },
+  {
+   "t": "Concise: Extract values, sort, and write back",
+   "note": "Fastest in practice, but uses O(n) extra space and skips linked list manipulation—only mention this as an opening remark in an interview."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "a",
+    "slow / left / current segment"
+   ],
+   [
+    "b",
+    "fast / right"
+   ],
+   [
+    "e",
+    "Newly split halves"
+   ],
+   [
+    "k",
+    "Sorted"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "head = [4,2,1,3]"
+   },
+   {
+    "label": "Example 2",
+    "note": "head = [-1,5,3,4,0]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard solution",
+    "note": null
+   }
+  ]
+ }
+}

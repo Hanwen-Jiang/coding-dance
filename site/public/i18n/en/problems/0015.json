@@ -1,0 +1,99 @@
+{
+ "id": 15,
+ "name": "3Sum",
+ "topic": "Two Pointers",
+ "excerpt": "Given an integer array nums, return all unique triplets [nums[i], nums[j], nums[k]] with distinct indices such that their sum equals 0.",
+ "statementHtml": "<p>Given an integer array <code>nums</code>, return all the triplets <code>[nums[i], nums[j], nums[k]]</code> such that <code>i != j</code>, <code>i != k</code>, and <code>j != k</code>, and <code>nums[i] + nums[j] + nums[k] == 0</code>.</p>\n\n<p><strong>Note:</strong> The solution set must not contain duplicate triplets.</p>\n\n<p>&nbsp;</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [-1,0,1,2,-1,-4]\n<strong>Output:</strong> [[-1,-1,2],[-1,0,1]]\n<strong>Explanation:</strong> \nnums[0] + nums[1] + nums[2] = (-1) + 0 + 1 = 0.\nnums[1] + nums[2] + nums[4] = 0 + 1 + (-1) = 0.\nnums[0] + nums[3] + nums[4] = (-1) + 2 + (-1) = 0.\nThe distinct triplets are [-1,0,1] and [-1,-1,2].\nNotice that the order of the output and the order of the triplets does not matter.\n</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [0,1,1]\n<strong>Output:</strong> []\n<strong>Explanation:</strong> The only possible triplet does not sum up to 0.\n</pre>\n\n<p><strong>Example 3:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [0,0,0]\n<strong>Output:</strong> [[0,0,0]]\n<strong>Explanation:</strong> The only possible triplet sums up to 0.\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>3 &lt;= nums.length &lt;= 3000</code></li>\n\t<li><code>-10<sup>5</sup> &lt;= nums[i] &lt;= 10<sup>5</sup></code></li>\n</ul>",
+ "h1": "3Sum: Sort, Fix One Element, and Use Two Pointers on the Rest",
+ "lede": "Sort the array first. Fix the smallest number, and the remaining problem is finding two numbers to its right that sum to the target—solvable in one pass with converging two pointers. Sorting also handles deduplication, since identical numbers sit side by side and can be skipped.",
+ "hints": [
+  {
+   "body": [
+    "Because the problem asks for values rather than indices, we are free to sort the array.",
+    "Sorting gives two benefits: it enables two pointers, and duplicate values end up adjacent so they are easy to skip."
+   ],
+   "t": "Sort First"
+  },
+  {
+   "body": [
+    "Iterate over the first number <code>nums[i]</code>, then use pointers <code>l</code> and <code>r</code> to its right to find two numbers summing to <code>-nums[i]</code>.",
+    "If the three-number sum is too small, move <code>l</code> right; if it is too large, move <code>r</code> left."
+   ],
+   "t": "Fix One, Find Two"
+  },
+  {
+   "body": [
+    "First number: if <code>nums[i]</code> equals the previous value, skip it—otherwise you will get identical triplets.",
+    "After finding a valid triplet: advance <code>l</code> and <code>r</code> past any values equal to the ones just used."
+   ],
+   "t": "How to Deduplicate"
+  }
+ ],
+ "points": [
+  {
+   "body": "Duplicates must be skipped for the first, second, and third numbers. Missing any one of them produces duplicate triplets.",
+   "t": "Three Places to Deduplicate"
+  },
+  {
+   "body": "Verify <code>i > 0</code> before checking <code>nums[i] == nums[i-1]</code>; otherwise when i = 0 it would compare against the last element.",
+   "t": "Check i > 0 Before Comparing"
+  },
+  {
+   "body": "Sorting takes O(n log n), the outer loop runs n times with O(n) two pointers inside, for O(n²) total time.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard Solution: Sorting + Two Pointers",
+   "note": null
+  },
+  {
+   "key": "set",
+   "t": "Concise Approach: Fix One Number and Look Up with a Set",
+   "note": "Once x is fixed, the rest reduces to Two Sum. Store results in a set to deduplicate, then sort for output. Also O(n²)."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Walkthrough",
+  "legend": [
+   [
+    "b",
+    "Fixed first number"
+   ],
+   [
+    "a",
+    "l and r"
+   ],
+   [
+    "c",
+    "Triplet summing to 0"
+   ],
+   [
+    "d",
+    "Already processed"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "nums = [-1,0,1,2,-1,-4]"
+   },
+   {
+    "label": "More Duplicates",
+    "note": "nums = [-2,0,0,2,2,-2,1,1]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Sorting + Two Pointers",
+    "note": null
+   },
+   {
+    "t": "Fix One + Set",
+    "note": "Same as the concise approach: after sorting, fix the first number x, and the rest is Two Sum—scan y forward and check whether −x − y is in the set of seen numbers. Store results in a set to deduplicate."
+   }
+  ]
+ }
+}

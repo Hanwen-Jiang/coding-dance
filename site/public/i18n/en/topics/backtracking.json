@@ -1,0 +1,197 @@
+{
+ "slug": "backtracking",
+ "name": "Backtracking",
+ "lede": "Backtracking is DFS with undo: maintain a path recording the choices made so far, and at each step add a choice, recurse deeper, then remove it before trying the next one. All possible choice sequences form a tree, and backtracking traverses that tree. Subsets, permutations, and combinations are the three most fundamental patterns.",
+ "sections": [
+  {
+   "key": "subsets",
+   "t": "Subsets",
+   "body": [
+    "Order does not matter in a subset—<code>[1, 2]</code> and <code>[2, 1]</code> are the same. To avoid duplicates, enforce <b>picking only forward</b>: <code>dfs(i)</code> means you may only pick from <code>nums[i:]</code> next, and after choosing <code>nums[j]</code>, the next level starts from <code>j + 1</code>.",
+    "<b>Every node</b> in this tree is a valid subset (including the empty set at the root), so record the current path into the answer as soon as you enter dfs. There are 2ⁿ subsets for n numbers."
+   ],
+   "points": [
+    {
+     "body": "<code>res.append(path[:])</code>. Since path will continue to change later, appending it directly would leave all answers pointing to the same (eventually empty) list.",
+     "t": "Copy when recording the answer"
+    },
+    {
+     "body": "After recursion returns, call <code>path.pop()</code> to restore the state before this choice so you can try the next one.",
+     "t": "Undo"
+    }
+   ],
+   "codes": [
+    {
+     "key": "subsets",
+     "t": "Pick only forward",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "Subsets",
+    "legend": [
+     [
+      "a",
+      "Just chosen"
+     ],
+     [
+      "e",
+      "path / available range"
+     ],
+     [
+      "d",
+      "Cannot pick at this level (before i)"
+     ],
+     [
+      "w",
+      "Undo and restore"
+     ],
+     [
+      "c",
+      "Recorded in answer"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example 1",
+      "note": "nums = [1,2,3]"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "permute",
+   "t": "Permutations",
+   "body": [
+    "Permutations care about order: each position can take <b>any unused</b> number, so every level scans from the start and uses a <code>used</code> array to skip numbers already in path.",
+    "Only when all n numbers are placed (at a leaf) do you have a complete permutation—record it and return. There are n! permutations of n distinct numbers."
+   ],
+   "points": [
+    {
+     "body": "When choosing, set <code>used[j] = True</code> and append; when undoing, pop and set <code>used[j] = False</code>—both must be restored.",
+     "t": "Undo in pairs"
+    },
+    {
+     "body": "Subsets eliminate order by \"picking only forward\"; permutations start from 0 at every level and rely on used to prevent reusing the same number.",
+     "t": "Difference from subsets"
+    }
+   ],
+   "codes": [
+    {
+     "key": "permute",
+     "t": "used array",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "Permutations",
+    "legend": [
+     [
+      "a",
+      "Just chosen"
+     ],
+     [
+      "e",
+      "Already in path"
+     ],
+     [
+      "d",
+      "Already used / tried at this position"
+     ],
+     [
+      "w",
+      "Undo and restore"
+     ],
+     [
+      "c",
+      "Full length collected"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example 1",
+      "note": "nums = [1,2,3]"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "combine",
+   "t": "Combinations (with Pruning)",
+   "body": [
+    "Choose combinations of k numbers from 1 to n. Like subsets, you \"pick only forward,\" except you only record an answer when k numbers have been chosen.",
+    "<b>Pruning</b>: you still need <code>need = k - len(path)</code> numbers, and starting from x onward there are at most <code>n - x + 1</code> numbers left—if that isn't enough, there's no point trying further. So x only goes up to <code>n - need + 1</code>. This prunes branches that can never reach size k, keeping the answer unchanged while skipping lots of work."
+   ],
+   "points": [
+    {
+     "body": "<code>range(start, n - need + 2)</code>: Python's range excludes the right endpoint, hence <code>+ 2</code>; in other languages, write <code>x &lt;= n - need + 1</code>.",
+     "t": "Loop upper bound"
+    },
+    {
+     "body": "When numbers can be reused, the next level starts from x instead of x + 1, and you prune using the \"remaining sum.\"",
+     "t": "Combination Sum (39)"
+    }
+   ],
+   "codes": [
+    {
+     "key": "combine",
+     "t": "Pick only forward + pruning",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "Combinations (with Pruning)",
+    "legend": [
+     [
+      "a",
+      "Just chosen"
+     ],
+     [
+      "e",
+      "Numbers in path"
+     ],
+     [
+      "d",
+      "Pruned: not enough numbers left"
+     ],
+     [
+      "w",
+      "Undo and restore"
+     ],
+     [
+      "c",
+      "Enough chosen, collected"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "n = 4, k = 2",
+      "note": "n = 4, k = 2"
+     },
+     {
+      "label": "n = 4, k = 3",
+      "note": "n = 4, k = 3"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  }
+ ]
+}

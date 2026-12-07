@@ -1,0 +1,98 @@
+{
+ "id": 239,
+ "name": "Sliding Window Maximum",
+ "topic": "Substrings",
+ "excerpt": "Given an integer array nums and a sliding window of size k moving from left to right by one position, return the maximum value in each window.",
+ "statementHtml": "<p>You are given an array of integers&nbsp;<code>nums</code>, there is a sliding window of size <code>k</code><em>&nbsp;</em>which is moving from the very left of the array to the very right. You can only see the <code>k</code> numbers in the window. Each time the sliding window moves right by one position.</p>\n\n<p>Return <em>the max sliding window</em>.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<pre>\n<b>Input:</b> nums = [1,3,-1,-3,5,3,6,7], k = 3\n<b>Output:</b> [3,3,5,5,6,7]\n<b>Explanation:</b> \nWindow position                Max\n---------------               -----\n[1  3  -1] -3  5  3  6  7       <strong>3</strong>\n 1 [3  -1  -3] 5  3  6  7       <strong>3</strong>\n 1  3 [-1  -3  5] 3  6  7      <strong> 5</strong>\n 1  3  -1 [-3  5  3] 6  7       <strong>5</strong>\n 1  3  -1  -3 [5  3  6] 7       <strong>6</strong>\n 1  3  -1  -3  5 [3  6  7]      <strong>7</strong>\n</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<b>Input:</b> nums = [1], k = 1\n<b>Output:</b> [1]\n</pre>\n\n<p>&nbsp;</p>\n\n<p><b>Constraints:</b></p>\n\n<ul>\n\t<li><code>1 &lt;= nums.length &lt;= 10<sup>5</sup></code></li>\n\t<li><code>-10<sup>4</sup>&nbsp;&lt;= nums[i] &lt;= 10<sup>4</sup></code></li>\n\t<li><code>1 &lt;= k &lt;= nums.length</code></li>\n</ul>",
+ "h1": "Sliding Window Maximum: Keep Only Promising Candidates in the Queue",
+ "lede": "If a larger number appears to the right of a number, the earlier number can never be the window maximum and can be discarded immediately. Thus the queue stays monotonically decreasing from front to back, and the front is always the current window maximum.",
+ "hints": [
+  {
+   "body": [
+    "If <code>nums[i] ≤ nums[j]</code> with <code>i &lt; j</code> inside the window, then <code>nums[i]</code> is useless: it is both smaller than or equal to <code>nums[j]</code> and leaves the window earlier.",
+    "So when a new number enters, we can discard all numbers before it that are no larger than it."
+   ],
+   "t": "Which Numbers Can Be Discarded"
+  },
+  {
+   "body": [
+    "Use a deque to store <strong>indices</strong> whose corresponding values decrease from front to back.",
+    "When a new number enters: pop all indices from the back whose values are ≤ it, then push it to the back. The front is the window maximum."
+   ],
+   "t": "Monotonic Queue"
+  },
+  {
+   "body": [
+    "If the front index has slid out of the window (<code>≤ i − k</code>), pop it from the front.",
+    "Storing indices instead of values is precisely what lets us check this."
+   ],
+   "t": "When the Front Expires"
+  }
+ ],
+ "points": [
+  {
+   "body": "If you only store values, you cannot tell whether the front element has slid out of the window.",
+   "t": "Store Indices in the Queue"
+  },
+  {
+   "body": "The condition is <code>&lt;=</code>: when values are equal, keep the rightmost index since it stays in the window longer.",
+   "t": "Pop Equal Values Too"
+  },
+  {
+   "body": "Each element enters and leaves the queue at most once: O(n) time and O(k) space.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Monotonic Queue",
+   "note": null
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "e",
+    "Window"
+   ],
+   [
+    "a",
+    "Newly entering number"
+   ],
+   [
+    "b",
+    "Eliminated / expired"
+   ],
+   [
+    "c",
+    "Queue front, window max"
+   ],
+   [
+    "w",
+    "Still in queue"
+   ],
+   [
+    "d",
+    "Passed / recorded"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "nums = [1,3,-1,-3,5,3,6,7], k = 3"
+   },
+   {
+    "label": "Strictly Decreasing",
+    "note": "nums = [9,8,7,6,5], k = 2"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard",
+    "note": null
+   }
+  ]
+ }
+}

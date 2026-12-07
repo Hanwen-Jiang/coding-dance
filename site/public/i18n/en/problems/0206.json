@@ -1,0 +1,98 @@
+{
+ "id": 206,
+ "name": "Reverse Linked List",
+ "topic": "Linked Lists",
+ "excerpt": "Given the head of a singly linked list, reverse the list, and return the reversed list.",
+ "statementHtml": "Given the <code>head</code> of a singly linked list, reverse the list, and return the reversed list.\n<div class=\"original__bRMd\">\n<div>\n<p> </p>\n\n<p><strong>Example 1:</strong></p>\n<img alt=\"\" src=\"/api/raw/problems/images/0206/rev1ex1.jpg\" style=\"width: 542px; height: 222px;\" />\n<pre>\n<strong>Input:</strong> head = [1,2,3,4,5]\n<strong>Output:</strong> [5,4,3,2,1]\n</pre>\n\n<p><strong>Example 2:</strong></p>\n<img alt=\"\" src=\"/api/raw/problems/images/0206/rev1ex2.jpg\" style=\"width: 182px; height: 222px;\" />\n<pre>\n<strong>Input:</strong> head = [1,2]\n<strong>Output:</strong> [2,1]\n</pre>\n\n<p><strong>Example 3:</strong></p>\n\n<pre>\n<strong>Input:</strong> head = []\n<strong>Output:</strong> []\n</pre>\n\n<p> </p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li>The number of nodes in the list is the range <code>[0, 5000]</code>.</li>\n\t<li><code>-5000 <= Node.val <= 5000</code></li>\n</ul>\n\n<p> </p>\n\n<p><strong>Follow up:</strong> A linked list can be reversed either iteratively or recursively. Could you implement both?</p>\n</div>\n</div>",
+ "h1": "Reverse Linked List: Flip Each Arrow One by One",
+ "lede": "No new nodes, no moving nodes around. Walk from head to tail and point each node's next pointer to its previous node. The only catch: save the next node before overwriting the pointer, or you'll lose the rest of the list.",
+ "hints": [
+  {
+   "body": [
+    "<code>1 → 2 → 3</code> becomes <code>1 ← 2 ← 3</code>; the nodes themselves stay put while each arrow flips direction."
+   ],
+   "t": "You're reversing pointers"
+  },
+  {
+   "body": [
+    "<code>cur</code>: the node currently being processed.",
+    "<code>prev</code>: its previous node—the new target for <code>cur.next</code>. It starts as <code>None</code> because the original head becomes the tail."
+   ],
+   "t": "Which variables you need"
+  },
+  {
+   "body": [
+    "Once you set <code>cur.next</code> to <code>prev</code>, the original next node is lost.",
+    "So in each step: save <code>cur.next</code> in <code>nxt</code> first, rewire the pointer, then advance <code>prev</code> and <code>cur</code> by one step."
+   ],
+   "t": "Save before rewiring"
+  }
+ ],
+ "points": [
+  {
+   "body": "When the loop ends, <code>cur</code> is null and <code>prev</code> is the new head.",
+   "t": "Return prev"
+  },
+  {
+   "body": "The original head becomes the tail after reversal, so its next pointer should be null.",
+   "t": "prev starts as None"
+  },
+  {
+   "body": "Iterative: O(n) time, O(1) space. Recursive: O(n) space due to call stack depth.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Iterative",
+   "note": null
+  },
+  {
+   "key": "rec",
+   "t": "Recursive",
+   "note": "Reverse the rest of the list first, then attach the current node to its tail."
+  },
+  {
+   "t": "Concise: One-line simultaneous swap",
+   "note": "The right-hand side is fully evaluated before assignment, so all three pointers update in one step without a temp variable."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "a",
+    "cur"
+   ],
+   [
+    "b",
+    "prev"
+   ],
+   [
+    "k",
+    "Arrow already reversed"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "head = [1,2,3,4,5]"
+   },
+   {
+    "label": "Example 2",
+    "note": "head = [1,2]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Iterative",
+    "note": null
+   },
+   {
+    "t": "Recursive",
+    "note": "Same as the recursive code: reverse everything after head first, then make head's next node point back to head, and point head itself to null."
+   }
+  ]
+ }
+}

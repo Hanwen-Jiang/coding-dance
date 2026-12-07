@@ -1,0 +1,98 @@
+{
+ "id": 94,
+ "name": "Binary Tree Inorder Traversal",
+ "topic": "Binary Trees",
+ "excerpt": "Given the root of a binary tree, return the inorder traversal of its nodes' values.",
+ "statementHtml": "<p>Given the <code>root</code> of a binary tree, return <em>the inorder traversal of its nodes' values</em>.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n<img alt=\"\" src=\"/api/raw/problems/images/0094/inorder_1.jpg\" style=\"height: 200px; width: 125px;\" />\n<pre>\n<strong>Input:</strong> root = [1,null,2,3]\n<strong>Output:</strong> [1,3,2]\n</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> root = []\n<strong>Output:</strong> []\n</pre>\n\n<p><strong>Example 3:</strong></p>\n\n<pre>\n<strong>Input:</strong> root = [1]\n<strong>Output:</strong> [1]\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li>The number of nodes in the tree is in the range <code>[0, 100]</code>.</li>\n\t<li><code>-100 &lt;= Node.val &lt;= 100</code></li>\n</ul>\n\n<p>&nbsp;</p>\n\n<p><strong>Follow up:</strong> Recursive solution is trivial, could you do it iteratively?</p>",
+ "h1": "Binary Tree Inorder Traversal: left, then self, then right",
+ "lede": "The rule for inorder traversal is identical at every node: finish the entire left subtree, record the node itself, then traverse the right subtree. Recursively it's just three lines; iteratively, a stack simulates the call stack.",
+ "hints": [
+  {
+   "body": [
+    "Preorder: self → left → right. Inorder: left → self → right. Postorder: left → right → self.",
+    "The only difference is whether recording the node itself comes before, between, or after the two recursive calls."
+   ],
+   "t": "Three traversals differ by one line"
+  },
+  {
+   "body": [
+    "In <code>dfs(node)</code>: return if the node is null; otherwise call <code>dfs(node.left)</code>, append <code>node.val</code>, and call <code>dfs(node.right)</code>."
+   ],
+   "t": "Recursive approach"
+  },
+  {
+   "body": [
+    "Keep moving left and pushing every visited node onto a stack until there is no left child.",
+    "Pop the stack top, record its value, then move to its right child and repeat."
+   ],
+   "t": "Iterative approach"
+  }
+ ],
+ "points": [
+  {
+   "body": "An inorder traversal of a binary search tree yields values in ascending order—a property many BST problems rely on.",
+   "t": "BST inorder is sorted"
+  },
+  {
+   "body": "<code>while cur or stack</code>: even when the stack is empty, traversal isn't finished if cur still points to a right subtree.",
+   "t": "Loop condition for iteration"
+  },
+  {
+   "body": "Each node is visited once: O(n) time. Space equals the tree height, O(n) in the worst case.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Recursion",
+   "note": null
+  },
+  {
+   "key": "iter",
+   "t": "Iterative: Explicit stack",
+   "note": null
+  },
+  {
+   "t": "Concise: One-line recursion",
+   "note": "Left subtree result + self + right subtree result. List concatenation adds overhead, but it matches the definition directly."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Walkthrough",
+  "legend": [
+   [
+    "e",
+    "On call stack, not yet recorded"
+   ],
+   [
+    "a",
+    "Current node"
+   ],
+   [
+    "c",
+    "Already recorded in result"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "root = [1,null,2,3]"
+   },
+   {
+    "label": "Full binary tree",
+    "note": "root = [4,2,6,1,3,5,7]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Recursion",
+    "note": null
+   },
+   {
+    "t": "Explicit stack",
+    "note": "Same as the iterative solution: cur keeps moving left, pushing nodes onto the stack; when it hits null, pop the top, record it, and move to its right subtree. The stack mirrors what the recursion call stack does."
+   }
+  ]
+ }
+}

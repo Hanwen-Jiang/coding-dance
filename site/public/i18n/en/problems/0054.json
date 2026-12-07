@@ -1,0 +1,95 @@
+{
+ "id": 54,
+ "name": "Spiral Matrix",
+ "topic": "Matrices",
+ "excerpt": "Given an m x n matrix, return all elements of the matrix in spiral order.",
+ "statementHtml": "<p>Given an <code>m</code> x <code>n</code> <code>matrix</code>, return all elements of the <code>matrix</code> in <strong>spiral order</strong>.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n<img alt=\"\" src=\"/api/raw/problems/images/0054/spiral1.jpg\" style=\"width: 242px; height: 242px;\" />\n<pre>\n<strong>Input:</strong> matrix = [[1,2,3],[4,5,6],[7,8,9]]\n<strong>Output:</strong> [1,2,3,6,9,8,7,4,5]\n</pre>\n\n<p><strong>Example 2:</strong></p>\n<img alt=\"\" src=\"/api/raw/problems/images/0054/spiral.jpg\" style=\"width: 322px; height: 242px;\" />\n<pre>\n<strong>Input:</strong> matrix = [[1,2,3,4],[5,6,7,8],[9,10,11,12]]\n<strong>Output:</strong> [1,2,3,4,8,12,11,10,9,5,6,7]\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>m == matrix.length</code></li>\n\t<li><code>n == matrix[i].length</code></li>\n\t<li><code>1 <= m, n <= 10</code></li>\n\t<li><code>-100 <= matrix[i][j] <= 100</code></li>\n</ul>",
+ "h1": "Spiral Matrix: Shrink Four Boundaries Ring by Ring",
+ "lede": "Frame the unvisited region with top, bottom, left, and right boundaries. After traversing the top edge, push top down by one; after the right edge, pull right in by one. Keep shrinking ring by ring until the boundaries cross.",
+ "hints": [
+  {
+   "body": [
+    "No need to record which cells were visited. Maintain four boundaries—<code>top</code>, <code>bottom</code>, <code>left</code>, and <code>right</code>—enclosing the unvisited region."
+   ],
+   "t": "Use boundaries instead of visited tracking"
+  },
+  {
+   "body": [
+    "Top edge: left to right, then <code>top += 1</code>.",
+    "Right edge: top to bottom, then <code>right -= 1</code>.",
+    "Bottom edge: right to left, then <code>bottom -= 1</code>. Left edge: bottom to top, then <code>left += 1</code>."
+   ],
+   "t": "Four segments per ring"
+  },
+  {
+   "body": [
+    "After walking the top and right edges, the remaining region may already be empty.",
+    "Check <code>top &lt;= bottom</code> before the bottom edge and <code>left &lt;= right</code> before the left edge, or you will revisit the same row or column."
+   ],
+   "t": "When one row or column remains"
+  }
+ ],
+ "points": [
+  {
+   "body": "On a single-row or single-column matrix, omitting those two checks produces duplicate elements.",
+   "t": "Keep both if checks"
+  },
+  {
+   "body": "Updating each boundary right after traversing its edge naturally keeps the next edge from overlapping corners.",
+   "t": "Shrink immediately after each edge"
+  },
+  {
+   "body": "Every cell is visited once, so time is O(m · n).",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Shrinking Boundaries",
+   "note": null
+  },
+  {
+   "key": "rot",
+   "t": "Concise: Peel Top Row & Rotate",
+   "note": "Pop the first row, then rotate the remaining matrix 90° counterclockwise so the old rightmost column becomes the new top row. Mutates the input; time O((m·n)·min(m, n))."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Walkthrough",
+  "legend": [
+   [
+    "a",
+    "Current segment"
+   ],
+   [
+    "d",
+    "Already visited"
+   ],
+   [
+    "e",
+    "Unvisited region inside boundaries"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "matrix = [[1,2,3],[4,5,6],[7,8,9]]"
+   },
+   {
+    "label": "Example 2",
+    "note": "matrix = [[1,2,3,4],[5,6,7,8],[9,10,11,12]]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Shrinking Boundaries",
+    "note": null
+   },
+   {
+    "t": "Peel First Row & Rotate",
+    "note": "Same as the concise solution: the first segment of a spiral is always the top row. Peel it off, rotate what remains 90° counterclockwise so the rightmost column becomes the new top row, and repeat until empty."
+   }
+  ]
+ }
+}

@@ -1,0 +1,99 @@
+{
+ "id": 32,
+ "name": "Longest Valid Parentheses",
+ "topic": "Dynamic Programming",
+ "excerpt": "Given a string containing just '(' and ')', return the length of the longest valid (well-formed) parentheses substring.",
+ "statementHtml": "<p>Given a string containing just the characters <code>'('</code> and <code>')'</code>, find the length of the longest valid (well-formed and contiguous) parentheses <span data-keyword=\"substring\">substring</span>.</p>\n\n<p>A parentheses string is well-formed if left and right parentheses match, meaning every opening parenthesis has a corresponding closing parenthesis, such as&nbsp;<code>\"(()())\"</code>.</p>\n\n<p>&nbsp;</p>\n\n<div class=\"original__bRMd\">\n<div>\n<p><strong>Example 1:</strong></p>\n\n<pre>\n<strong>Input:</strong> s = \"(()\"\n<strong>Output:</strong> 2\n<strong>Explanation:</strong> The longest valid parentheses substring is \"()\"\n</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> s = \")()())\"\n<strong>Output:</strong> 4\n<strong>Explanation:</strong> The longest valid parentheses substring is \"()()\"\n</pre>\n\n<p><strong>Example 3:</strong></p>\n\n<pre>\n<strong>Input:</strong> s = \"\"\n<strong>Output:</strong> 0\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>0 &lt;= s.length &lt;= 3 * 10<sup>4</sup></code></li>\n\t<li><code>s[i]</code> is <code>'('</code> or <code>')'</code></li>\n</ul>\n</div>\n</div>",
+ "h1": "Longest Valid Parentheses: Keep a Boundary Index at the Stack Bottom",
+ "lede": "Store indices in a stack. Push the index of each '(' to wait for a match, and pop when ')' arrives. The bottom of the stack always holds the last unmatched index, so the current index minus the stack top gives the valid length ending here.",
+ "hints": [
+  {
+   "body": [
+    "Push the index when encountering <code>(</code>; pop the top when encountering <code>)</code> to mark a matched pair.",
+    "We need to compute lengths, so store indices rather than characters."
+   ],
+   "t": "Store indices on the stack"
+  },
+  {
+   "body": [
+    "Push <code>-1</code> initially. If the stack is non-empty after popping, <code>i - stack[-1]</code> is the valid length ending at <code>i</code>.",
+    "If the stack becomes empty after popping, this <code>)</code> has no match, so it becomes the new boundary—push <code>i</code> onto the stack."
+   ],
+   "t": "Place a sentinel boundary at the stack bottom"
+  },
+  {
+   "body": [
+    "Scan left to right counting '(' and ')'; update the answer when the counts are equal, and reset both to zero if ')' exceeds '('.",
+    "Then scan right to left as well to handle cases like <code>(()</code> where '(' stays in excess."
+   ],
+   "t": "Can also be solved without a stack"
+  }
+ ],
+ "points": [
+  {
+   "body": "When encountering ), pop first. If the stack is empty afterward, the popped value was the boundary sentinel, meaning this ) cannot be matched.",
+   "t": "Pop before checking empty"
+  },
+  {
+   "body": "Use i − new stack top, not i − popped index + 1. That automatically merges adjacent valid parentheses segments.",
+   "t": "Compute length using the new stack top"
+  },
+  {
+   "body": "Each index is pushed and popped at most once: O(n) time and O(n) space. The two-pass counting approach uses O(1) space.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard Solution: Stack",
+   "note": null
+  },
+  {
+   "key": "scan",
+   "t": "Concise Version: Left-to-Right & Right-to-Left Passes",
+   "note": "When scanning in reverse, treat ) as the opening parenthesis; the logic is identical. O(1) space."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Walkthrough",
+  "legend": [
+   [
+    "a",
+    "Current character"
+   ],
+   [
+    "e",
+    "Indices in stack"
+   ],
+   [
+    "c",
+    "Valid parentheses ending here"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 2",
+    "note": "s = \")()())\""
+   },
+   {
+    "label": "Nested",
+    "note": "s = \"()(())\""
+   },
+   {
+    "label": "Extra '('",
+    "note": "s = \"()(()\""
+   }
+  ],
+  "methods": [
+   {
+    "t": "Stack",
+    "note": null
+   },
+   {
+    "t": "Two-Pass Counting",
+    "note": "Scan left to right counting ( and ): whenever they are equal, we have a valid segment; if ) exceeds (, reset and start over. Cases with extra ( won't be caught this way, so scan right to left as well."
+   }
+  ]
+ }
+}

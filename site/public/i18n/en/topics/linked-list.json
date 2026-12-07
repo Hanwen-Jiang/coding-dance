@@ -1,0 +1,177 @@
+{
+ "slug": "linked-list",
+ "name": "Linked Lists",
+ "lede": "Linked list nodes are scattered in memory, with each node storing a pointer to the next. The advantage is that insertion and deletion only rewire one or two pointers; the trade-off is no O(1) random indexing—you have to walk from the head node by node. The two most common techniques for linked list problems are dummy nodes and fast/slow pointers.",
+ "sections": [
+  {
+   "key": "build",
+   "t": "Definition and Construction",
+   "body": [
+    "Each node is a small object: <code>val</code> holds the value, <code>next</code> points to the next node, and the last node's <code>next</code> is null. LeetCode already defines <code>ListNode</code> for you (shown in the comment at the top of the code) and passes the head node <code>head</code> to your function.",
+    "When building a linked list from an array, use <b>tail insertion</b>: track the current <code>tail</code>, create a new node for each number, attach it after tail, and advance tail to the new node. Start with a <b>dummy node</b> upfront so the first node is handled identically to every later node—no special check for an empty list."
+   ],
+   "points": [
+    {
+     "body": "The dummy node is just a placeholder; the real head is the node right after it. When the input array is empty, <code>dummy.next</code> is naturally null.",
+     "t": "Return dummy.next"
+    },
+    {
+     "body": "In Go, allocate nodes as <code>&amp;ListNode{Val: x}</code> and keep variables as <code>*ListNode</code>; otherwise you are only modifying a copy.",
+     "t": "Use Pointers in Go"
+    }
+   ],
+   "codes": [
+    {
+     "key": "build",
+     "t": "Tail Insertion",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "Definition and Construction",
+    "legend": [
+     [
+      "g",
+      "Dummy node"
+     ],
+     [
+      "a",
+      "Newly appended node"
+     ],
+     [
+      "e",
+      "Already in the list"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example",
+      "note": "nums = [1,2,3,4]"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "dummy",
+   "t": "Dummy Node: Deleting Nodes",
+   "body": [
+    "Deleting a node in a singly linked list requires updating the <code>next</code> pointer of its <b>predecessor</b>: <code>prev.next = prev.next.next</code>, skipping over the removed node. That is why we keep <code>cur</code> one step before the node being inspected and check <code>cur.next</code>.",
+    "The head node is tricky because nothing comes before it. Attaching a dummy node before the head gives the head a predecessor too, so deleting the head uses the exact same logic as deleting any middle node, and you return <code>dummy.next</code> at the end. Whenever the head might be deleted or replaced (removing the Nth node from the end, merging lists, swapping nodes in pairs…), start with a dummy node."
+   ],
+   "points": [
+    {
+     "body": "After deleting <code>cur.next</code>, the new <code>cur.next</code> has not been checked yet, so keep <code>cur</code> in place on that iteration.",
+     "t": "Don't Advance Immediately After Deleting"
+    },
+    {
+     "body": "LeetCode does not check for memory leaks, so the sample code omits <code>delete</code>; in your own projects, make sure to free deleted nodes.",
+     "t": "Remember to Free Memory in C++"
+    }
+   ],
+   "codes": [
+    {
+     "key": "dummy",
+     "t": "Dummy Node",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "Dummy Node: Deleting Nodes",
+    "legend": [
+     [
+      "g",
+      "Dummy node"
+     ],
+     [
+      "a",
+      "Inspecting cur.next"
+     ],
+     [
+      "d",
+      "Deleted"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example 1",
+      "note": "head = [1,2,6,3,4,5,6], val = 6"
+     },
+     {
+      "label": "Delete Head",
+      "note": "head = [7,7,1,7], val = 7"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "fast-slow",
+   "t": "Fast & Slow Pointers: Finding the Middle",
+   "body": [
+    "Two pointers start at the head: <code>slow</code> moves one step at a time, while <code>fast</code> moves two steps at a time. When fast reaches the end, slow has traveled half the distance and lands at the middle—finding the midpoint in a single pass without counting the length first.",
+    "The same idea detects cycles in a linked list (141, 142: if there is a cycle, fast is guaranteed to catch up to slow) and finds the kth node from the end (19: advance fast by k steps first, then move both together)."
+   ],
+   "points": [
+    {
+     "body": "<code>fast and fast.next</code>: ensures fast can still take two steps. With an even number of nodes, slow stops at the second of the two middle nodes, which is exactly what LeetCode 876 expects.",
+     "t": "Loop Condition"
+    },
+    {
+     "body": "When splitting a list in half for Sort List (148), you want the first middle node, so start fast at <code>head.next</code> instead.",
+     "t": "Getting the First Middle Node"
+    }
+   ],
+   "codes": [
+    {
+     "key": "fast-slow",
+     "t": "Fast & Slow Pointers",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "Fast & Slow Pointers: Finding the Middle",
+    "legend": [
+     [
+      "a",
+      "slow"
+     ],
+     [
+      "b",
+      "fast"
+     ],
+     [
+      "c",
+      "Middle node"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Odd Length",
+      "note": "head = [1,2,3,4,5]"
+     },
+     {
+      "label": "Even Length",
+      "note": "head = [1,2,3,4,5,6]"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,97 @@
+{
+ "id": 438,
+ "name": "Find All Anagrams in a String",
+ "topic": "Sliding Window",
+ "excerpt": "Given two strings s and p, return an array of all start indices of p's anagrams in s. You may return the answer in any order.",
+ "statementHtml": "<p>Given two strings&nbsp;<code>s</code>&nbsp;and <code>p</code>, find all substrings of&nbsp;<code>s</code><strong>&nbsp;</strong>that are&nbsp;<strong><span data-keyword=\"anagram\">anagrams</span>&nbsp;</strong>of&nbsp;<code>p</code><strong>&nbsp;</strong>and return the start indices of those substrings. You may return the answer in any order.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example&nbsp;1:</strong></p>\n\n<pre>\n<strong>Input: </strong>s = \"cbaebabacd\", p = \"abc\"\n<strong>Output: </strong>[0,6]\n<strong>Explanation:</strong>\nThe substring with start index = 0 is \"cba\", which is an anagram of \"abc\".\nThe substring with start index = 6 is \"bac\", which is an anagram of \"abc\".\n</pre>\n\n<p><strong>&nbsp;Example 2:</strong></p>\n\n<pre>\n<strong>Input: </strong>s = \"abab\", p = \"ab\"\n<strong>Output: </strong>[0,1,2]\n<strong>Explanation:</strong>\nThe substring with start index = 0 is \"ab\", which is an anagram of \"ab\".\nThe substring with start index = 1 is \"ba\", which is an anagram of \"ab\".\nThe substring with start index = 2 is \"ab\", which is an anagram of \"ab\".\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>1 &lt;= s.length, p.length &lt;= 3 * 10<sup>4</sup></code></li>\n\t<li><code>s</code>&nbsp;and&nbsp;<code>p</code>&nbsp;consist only of lowercase English letters.</li>\n</ul>",
+ "h1": "Find All Anagrams: Slide a Fixed-Length Window",
+ "lede": "Any anagram of p must have the exact same length as p. Slide a fixed window of size len(p) across s: each step adds one character on the right and removes one on the left, then compares the window's letter counts against p's.",
+ "hints": [
+  {
+   "body": [
+    "An anagram has the exact same letters as <code>p</code>, so it also has the same length.",
+    "We only need to check substrings of <code>s</code> of length <code>len(p)</code>."
+   ],
+   "t": "Fixed Window Length"
+  },
+  {
+   "body": [
+    "Compare the frequency of each letter on both sides. Compute <code>p</code>'s counts once, and update the window's counts as it slides."
+   ],
+   "t": "How to Check for an Anagram"
+  },
+  {
+   "body": [
+    "When the window shifts right by one step: increment the entering character's count by 1 and decrement the leaving character's count by 1.",
+    "There is no need to recount the entire window each time."
+   ],
+   "t": "Update Only Two Characters per Slide"
+  }
+ ],
+ "points": [
+  {
+   "body": "When comparing <code>Counter</code> objects directly, remove keys whose count reaches 0; otherwise <code>{'a': 0}</code> won't equal an empty counter.",
+   "t": "Delete Keys That Drop to 0"
+  },
+  {
+   "body": "With right endpoint <code>r</code> and window length <code>m</code>, the start index is <code>r - m + 1</code>.",
+   "t": "Start Index"
+  },
+  {
+   "body": "Each comparison checks at most 26 letters: Time O(26 · n), Space O(26).",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard Approach: Fixed-Size Sliding Window",
+   "note": null
+  },
+  {
+   "t": "Concise Approach: Direct Counter Comparison",
+   "note": "Since Python 3.10, Counter equality treats missing keys as 0. Each comparison checks at most 26 keys."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Walkthrough",
+  "legend": [
+   [
+    "e",
+    "Window"
+   ],
+   [
+    "a",
+    "Entering window"
+   ],
+   [
+    "b",
+    "Leaving window"
+   ],
+   [
+    "c",
+    "Anagram match"
+   ],
+   [
+    "d",
+    "Already scanned"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "s = \"cbaebabacd\", p = \"abc\""
+   },
+   {
+    "label": "Example 2",
+    "note": "s = \"abab\", p = \"ab\""
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard Approach",
+    "note": null
+   }
+  ]
+ }
+}

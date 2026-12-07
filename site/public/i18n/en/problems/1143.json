@@ -1,0 +1,96 @@
+{
+ "id": 1143,
+ "name": "Longest Common Subsequence",
+ "topic": "Multi-Dimensional DP",
+ "excerpt": "Given two strings text1 and text2, return the length of their longest common subsequence, or 0 if no common subsequence exists.",
+ "statementHtml": "<p>Given two strings <code>text1</code> and <code>text2</code>, return the length of their longest <strong>common subsequence</strong>. If there is no <strong>common subsequence</strong>, return <code>0</code>.</p>\n\n<p>A <strong>subsequence</strong><em> </em>of a string is a new string generated from the original string with some characters (can be none) deleted without changing the relative order of the remaining characters.</p>\n\n<ul>\n\t<li>For example, <code>\"ace\"</code> is a subsequence of <code>\"abcde\"</code>, while <code>\"aec\"</code> is not a subsequence of <code>\"abcde\"</code>.</li>\n</ul>\n\n<p>A <strong>common subsequence</strong> of two strings is a subsequence that is common to both strings.</p>\n\n<p> </p>\n\n<p><strong>Example 1:</strong></p>\n\n<pre>\n<strong>Input:</strong> text1 = \"abcde\", text2 = \"ace\" \n<strong>Output:</strong> 3  \n<strong>Explanation:</strong> The longest common subsequence is \"ace\" and its length is 3.\n</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> text1 = \"abc\", text2 = \"abc\"\n<strong>Output:</strong> 3\n<strong>Explanation:</strong> The longest common subsequence is \"abc\" and its length is 3.\n</pre>\n\n<p><strong>Example 3:</strong></p>\n\n<pre>\n<strong>Input:</strong> text1 = \"abc\", text2 = \"def\"\n<strong>Output:</strong> 0\n<strong>Explanation:</strong> There is no such common subsequence, so the result is 0.\n</pre>\n\n<p> </p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>1 <= text1.length, text2.length <= 1000</code></li>\n\t<li><code>text1</code> and <code>text2</code> consist of only lowercase English characters.</li>\n</ul>",
+ "h1": "Longest Common Subsequence: Do the Last Characters Match?",
+ "lede": "dp[i][j] is the longest common subsequence length of the first i characters of text1 and the first j characters of text2. If their last characters match, include both; otherwise, drop the last character from one of them and take the larger result.",
+ "hints": [
+  {
+   "body": [
+    "<code>dp[i][j]</code>: LCS length of <code>text1[:i]</code> and <code>text2[:j]</code>. It is 0 whenever either prefix is empty."
+   ],
+   "t": "Define the state"
+  },
+  {
+   "body": [
+    "When <code>text1[i-1] == text2[j-1]</code>, this character can always extend the common subsequence: <code>dp[i][j] = dp[i-1][j-1] + 1</code>."
+   ],
+   "t": "When the last characters match"
+  },
+  {
+   "body": [
+    "At least one of the two characters is not at the end of the LCS, so drop one: <code>dp[i][j] = max(dp[i-1][j], dp[i][j-1])</code>."
+   ],
+   "t": "When the last characters differ"
+  }
+ ],
+ "points": [
+  {
+   "body": "Characters don't need to be contiguous, so a mismatch doesn't reset to zero—it carries forward from above or from the left.",
+   "t": "Subsequence vs. substring"
+  },
+  {
+   "body": "Both take the top-left diagonal on a match; on a mismatch, LCS takes max without +1, while Edit Distance takes min of three neighbors plus 1.",
+   "t": "Compare with Edit Distance"
+  },
+  {
+   "body": "O(m·n) time, and O(n) space with rolling rows.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: 2D DP",
+   "note": null
+  },
+  {
+   "key": "roll",
+   "t": "Concise: Two-Row Rolling DP (Space Optimization)",
+   "note": "Keep only two rows: prev is the previous row and cur is the current row being computed. prev[j] is top-left, prev[j+1] is top, and cur[j] is left. O(n) space."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "a",
+    "Cell being computed"
+   ],
+   [
+    "e",
+    "Cells referenced"
+   ],
+   [
+    "x",
+    "Base case: empty string"
+   ],
+   [
+    "c",
+    "Result"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "text1 = \"abcde\", text2 = \"ace\""
+   },
+   {
+    "label": "No common chars",
+    "note": "text1 = \"abc\", text2 = \"def\""
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard",
+    "note": null
+   },
+   {
+    "t": "Two-Row Rolling DP (Space Optimization)",
+    "note": "Computing row i only depends on row i − 1, so keep just two rows: prev for the previous row and cur for the current row. cur[j + 1] looks at three cells: top-left prev[j], top prev[j + 1], and left cur[j]. Once the row finishes, cur becomes prev for the next row."
+   }
+  ]
+ }
+}

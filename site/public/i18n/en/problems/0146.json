@@ -1,0 +1,93 @@
+{
+ "id": 146,
+ "name": "LRU Cache",
+ "topic": "Linked Lists",
+ "excerpt": "Design a data structure that follows the constraints of a Least Recently Used (LRU) cache with O(1) average time get and put operations.",
+ "statementHtml": "<div class=\"title__3Vvk\">Design a data structure that follows the constraints of a&nbsp; <a href=\"https://baike.baidu.com/item/LRU\" target=\"_blank\">Least Recently Used (LRU) cache</a>.</div>\n\n<div class=\"title__3Vvk\">Implement the <code>LRUCache</code> class:</div>\n\n<div class=\"original__bRMd\">\n<div>\n<ul>\n\t<li><code>LRUCache(int capacity)</code> Initialize the LRU cache with <strong>positive</strong> size&nbsp;<code>capacity</code>.</li>\n\t<li><code>int get(int key)</code> Return the value of the <code>key</code> if the key exists, otherwise return <code>-1</code>.</li>\n\t<li><code>void put(int key, int value)</code>&nbsp;Update the value of the <code>key</code> if the <code>key</code> exists. Otherwise, add the <code>key-value</code> pair to the cache. If the number of keys exceeds the <code>capacity</code> from this operation, <strong>evict</strong> the least recently used key.</li>\n</ul>\n\n<p>The functions <code>get</code> and <code>put</code> must each run in <code>O(1)</code> average time complexity.</p>\n</div>\n</div>\n\n<p>&nbsp;</p>\n\n<p><strong>Example:</strong></p>\n\n<pre>\n<strong>Input</strong>\n[\"LRUCache\", \"put\", \"put\", \"get\", \"put\", \"get\", \"put\", \"get\", \"get\", \"get\"]\n[[2], [1, 1], [2, 2], [1], [3, 3], [2], [4, 4], [1], [3], [4]]\n<strong>Output</strong>\n[null, null, null, 1, null, -1, null, -1, 3, 4]\n\n<strong>Explanation</strong>\nLRUCache lRUCache = new LRUCache(2);\nlRUCache.put(1, 1); // cache is {1=1}\nlRUCache.put(2, 2); // cache is {1=1, 2=2}\nlRUCache.get(1);    // return 1\nlRUCache.put(3, 3); // LRU key was 2, evicts key 2, cache is {1=1, 3=3}\nlRUCache.get(2);    // return -1 (not found)\nlRUCache.put(4, 4); // LRU key was 1, evicts key 1, cache is {4=4, 3=3}\nlRUCache.get(1);    // return -1 (not found)\nlRUCache.get(3);    // return 3\nlRUCache.get(4);    // return 4\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>1 &lt;= capacity &lt;= 3000</code></li>\n\t<li><code>0 &lt;= key &lt;= 10000</code></li>\n\t<li><code>0 &lt;= value &lt;= 10<sup>5</sup></code></li>\n\t<li>At most <code>2 * 10<sup>5</sup></code> calls will be made to <code>get</code> and <code>put</code>.</li>\n</ul>",
+ "h1": "LRU Cache: Hash Map to Find, Doubly Linked List to Order",
+ "lede": "Both get and put must run in O(1). A hash map finds a key in O(1) but doesn't track recency; a linked list tracks usage order but takes linear time to search. Combine them: store linked list nodes in the hash map, then move the node directly in the list once found.",
+ "hints": [
+  {
+   "body": [
+    "Look up by key, mark a key as most recently used, and evict the least recently used key when at capacity. All three must take <code>O(1)</code>."
+   ],
+   "t": "What operations are needed"
+  },
+  {
+   "body": [
+    "Keep the most recently used items at the head and the least recently used at the tail.",
+    "Accessing a key moves its node to the head. Eviction removes the node at the tail."
+   ],
+   "t": "Using a linked list for recency"
+  },
+  {
+   "body": [
+    "Detaching a node from the middle of a list requires knowing both its previous and next neighbors, so we need a doubly linked list.",
+    "The hash map stores \"key → node\" so we can grab the node without traversing. Each node also stores its key so we know which key to delete from the hash map when evicting the tail."
+   ],
+   "t": "Why doubly linked list + hash map"
+  }
+ ],
+ "points": [
+  {
+   "body": "When evicting the tail node, you need its key to delete the entry from the hash map—storing only the value isn't enough.",
+   "t": "Store the key inside each node"
+  },
+  {
+   "body": "head and tail are dummy nodes holding no real data. They eliminate boundary checks at the ends during insertions and deletions.",
+   "t": "Two sentinel nodes"
+  },
+  {
+   "body": "A cache hit in get must move the node to the head. Updating an existing key in put also moves it to the head.",
+   "t": "get counts as a use"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Hash map + doubly linked list",
+   "note": null
+  },
+  {
+   "t": "Minimal: OrderedDict",
+   "note": "Python's OrderedDict uses a hash map plus doubly linked list under the hood. Mention this in an interview, then write out the manual version above."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "a",
+    "Executing / locating node"
+   ],
+   [
+    "c",
+    "Just used, moved to head"
+   ],
+   [
+    "w",
+    "Removed / evicted"
+   ],
+   [
+    "d",
+    "Sentinel head / tail"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "Capacity 2: put(1,1) put(2,2) get(1) put(3,3) get(2) put(4,4) get(1) get(3) get(4)"
+   },
+   {
+    "label": "Update existing key",
+    "note": "Capacity 2: put(1,1) put(2,2) put(1,10) put(3,3) get(2) get(1)"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard solution",
+    "note": null
+   }
+  ]
+ }
+}

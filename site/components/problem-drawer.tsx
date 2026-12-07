@@ -5,6 +5,7 @@ import clsx from "clsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { LevelPixels, StatusPixel } from "@/components/pixel";
+import { apiPath, useLocale } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 import type { IndexData, Problem, Status } from "@/lib/types";
 import { byImportance } from "@/lib/types";
@@ -29,10 +30,12 @@ export function ProblemDrawer({
   currentId: number;
   onSelectProblem: (id: number, dir: "prev" | "next") => void;
 }) {
+  const locale = useLocale();
+  const isEn = locale === "en";
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<DrawerFilter>("all");
-  const { data } = useApi<IndexData>("/api/problems");
+  const { data } = useApi<IndexData>(apiPath("/api/problems", locale));
   const { statusOf, langsOf, ready } = useProgress();
   const activeItemRef = useRef<HTMLButtonElement>(null);
   const searchWrapRef = useRef<HTMLDivElement>(null);
@@ -100,11 +103,20 @@ export function ProblemDrawer({
     onSelectProblem(p.id, dir);
   };
 
+  const filters: { id: DrawerFilter; label: string }[] = isEn
+    ? [
+        { id: "all", label: "All" },
+        { id: "todo", label: "Todo" },
+        { id: "attempted", label: "Attempted" },
+        { id: "solved", label: "Solved" },
+      ]
+    : FILTERS;
+
   return (
     <>
       <Button
         aria-expanded={open}
-        aria-label="打开快速选题列表（快捷键 ⌘/Ctrl + K）"
+        aria-label={isEn ? "Open quick problem switcher (⌘/Ctrl + K)" : "打开快速选题列表（快捷键 ⌘/Ctrl + K）"}
         className="h-7 min-h-7 gap-1.5 rounded-lg px-2 text-xs text-muted hover:text-foreground"
         data-testid="problem-drawer-trigger"
         onPress={() => setOpen(true)}
@@ -112,13 +124,13 @@ export function ProblemDrawer({
         variant="ghost"
       >
         <ListDrawerIcon />
-        <span>题单</span>
+        <span>{isEn ? "List" : "题单"}</span>
         <span className="hidden font-mono text-[10px] opacity-60 sm:inline">⌘K</span>
       </Button>
 
       {open && (
         <div
-          aria-label="热题 100 选题列表"
+          aria-label={isEn ? "Problem switcher" : "热题 100 选题列表"}
           aria-modal="true"
           className="fixed inset-0 z-[110] flex"
           data-testid="problem-drawer"
@@ -133,7 +145,7 @@ export function ProblemDrawer({
             <div className="flex items-center justify-between gap-2 border-b border-separator px-4 py-3">
               <div className="flex items-center gap-2">
                 <span className="font-pixel text-[11px] tracking-wider text-accent">HOT 100</span>
-                <span className="text-sm font-bold">快速选题</span>
+                <span className="text-sm font-bold">{isEn ? "Problems" : "快速选题"}</span>
                 {ready && problems.length > 0 && (
                   <Chip size="sm" variant="soft">
                     {solvedCount}/{problems.length}
@@ -141,7 +153,7 @@ export function ProblemDrawer({
                 )}
               </div>
               <Button
-                aria-label="关闭选题列表"
+                aria-label={isEn ? "Close list" : "关闭选题列表"}
                 className="h-7 w-7 min-w-7 p-0"
                 isIconOnly
                 onPress={() => setOpen(false)}
@@ -154,16 +166,16 @@ export function ProblemDrawer({
 
             <div className="flex flex-col gap-2.5 border-b border-separator px-4 py-3">
               <div ref={searchWrapRef}>
-                <SearchField aria-label="搜索题号、题名或题型" className="w-full" value={query} onChange={setQuery}>
+                <SearchField aria-label={isEn ? "Search by ID, title, or topic" : "搜索题号、题名或题型"} className="w-full" value={query} onChange={setQuery}>
                   <SearchField.Group>
                     <SearchField.SearchIcon />
-                    <SearchField.Input placeholder="搜题号、题名或题型…" />
+                    <SearchField.Input placeholder={isEn ? "ID, title, or topic…" : "搜题号、题名或题型…"} />
                     <SearchField.ClearButton />
                   </SearchField.Group>
                 </SearchField>
               </div>
-              <div className="flex flex-wrap gap-1" role="group" aria-label="按进度筛选">
-                {FILTERS.map((f) => (
+              <div className="flex flex-wrap gap-1" role="group" aria-label={isEn ? "Filter by status" : "按进度筛选"}>
+                {filters.map((f) => (
                   <button
                     aria-pressed={filter === f.id}
                     className={clsx(
@@ -184,7 +196,7 @@ export function ProblemDrawer({
 
             <div className="min-h-0 flex-1 overflow-y-auto px-2 py-2">
               {filtered.length === 0 ? (
-                <p className="py-10 text-center text-xs text-muted">没有匹配的题目。</p>
+                <p className="py-10 text-center text-xs text-muted">{isEn ? "No matching problems." : "没有匹配的题目。"}</p>
               ) : (
                 <ul className="flex flex-col gap-0.5">
                   {filtered.map((p) => {

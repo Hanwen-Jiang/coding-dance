@@ -1,0 +1,103 @@
+{
+ "id": 142,
+ "name": "Linked List Cycle II",
+ "topic": "Linked Lists",
+ "excerpt": "Given the head of a linked list, return the node where the cycle begins. If there is no cycle, return null.",
+ "statementHtml": "<p>Given the &nbsp;<code>head</code>&nbsp; of a linked list, return the node where the cycle begins.&nbsp;<em>If there is no cycle, return&nbsp;<code>null</code>.</em></p>\n\n<p>There is a cycle in a linked list if there is some node in the list that can be reached again by continuously following the <code>next</code> pointer. Internally, <code>pos</code> is used to denote the index of the node that tail's <code>next</code> pointer is connected to (<strong>0-indexed</strong>). It is <code>-1</code> if there is no cycle. <strong>Note that <code>pos</code> is not passed as a parameter</strong>.</p>\n\n<p><strong>Do not modify </strong>the linked list.</p>\n\n<ul>\n</ul>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<p><img src=\"/api/raw/problems/images/0142/circularlinkedlist.png\" /></p>\n\n<pre>\n<strong>Input:</strong> head = [3,2,0,-4], pos = 1\n<strong>Output:</strong> return the node at index 1\n<strong>Explanation:</strong> There is a cycle in the linked list, where tail connects to the second node.\n</pre>\n\n<p><strong>Example&nbsp;2:</strong></p>\n\n<p><img alt=\"\" src=\"/api/raw/problems/images/0142/circularlinkedlist_test2.png\" /></p>\n\n<pre>\n<strong>Input:</strong> head = [1,2], pos = 0\n<strong>Output:</strong> return the node at index 0\n<strong>Explanation:</strong> There is a cycle in the linked list, where tail connects to the first node.\n</pre>\n\n<p><strong>Example 3:</strong></p>\n\n<p><img alt=\"\" src=\"/api/raw/problems/images/0142/circularlinkedlist_test3.png\" /></p>\n\n<pre>\n<strong>Input:</strong> head = [1], pos = -1\n<strong>Output:</strong> return null\n<strong>Explanation:</strong> There is no cycle in the linked list.\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li>The number of the nodes in the list is in the range <code>[0, 10<sup>4</sup>]</code>.</li>\n\t<li><code>-10<sup>5</sup> &lt;= Node.val &lt;= 10<sup>5</sup></code></li>\n\t<li><code>pos</code> is <code>-1</code> or a <strong>valid index</strong> in the linked list.</li>\n</ul>\n\n<p>&nbsp;</p>\n\n<p><strong>Follow up:</strong> Can you solve it using <code>O(1)</code> space?</p>",
+ "h1": "Linked List Cycle II: Meet, Then Walk Again from Head",
+ "lede": "First use fast and slow pointers to find the meeting point. Then move one pointer back to the head and advance both one step at a time—where they meet again is the cycle entrance.",
+ "hints": [
+  {
+   "body": [
+    "When the fast and slow pointers meet, a cycle exists. However, the meeting point is usually not the cycle entrance."
+   ],
+   "t": "Same first step as problem 141"
+  },
+  {
+   "body": [
+    "Let <code>a</code> be the distance from the head to the cycle entrance, <code>b</code> from the entrance to the meeting point, and <code>c</code> from the meeting point back to the entrance.",
+    "When they meet, slow has traveled <code>a + b</code> and fast has traveled twice as far, having lapped slow by some whole number of cycles.",
+    "Therefore <code>a + b</code> equals some whole number of cycles, which means <code>a = c + some whole number of cycles</code>."
+   ],
+   "t": "Calculate the distances traveled"
+  },
+  {
+   "body": [
+    "A pointer starting at the head reaches the entrance in <code>a</code> steps. Another starting at the meeting point and taking <code>a</code> steps covers <code>c</code> steps plus some full cycles, landing right at the entrance too.",
+    "So starting them together and moving each one step at a time guarantees they meet at the entrance."
+   ],
+   "t": "What this equation means"
+  }
+ ],
+ "points": [
+  {
+   "body": "After they meet, both pointers must move at the same speed—one step at a time.",
+   "t": "Both move one step in phase two"
+  },
+  {
+   "body": "Here a = 0, so the meeting point is the head itself; the second-phase loop never executes and returns immediately.",
+   "t": "When the head is the entrance"
+  },
+  {
+   "body": "Time O(n), Space O(1).",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Fast & slow pointers, then walk from head",
+   "note": null
+  },
+  {
+   "key": "set",
+   "t": "Concise: Track visited nodes in a set (O(n) space)",
+   "note": "The first node encountered a second time is the cycle entrance."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "a",
+    "slow"
+   ],
+   [
+    "b",
+    "fast"
+   ],
+   [
+    "g",
+    "p starting from head"
+   ],
+   [
+    "c",
+    "cycle entrance"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "head = [3,2,0,-4], pos = 1"
+   },
+   {
+    "label": "Later entrance",
+    "note": "head = [1,2,3,4,5,6,7], pos = 3"
+   },
+   {
+    "label": "No cycle",
+    "note": "head = [1,2,3], pos = -1"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Fast & slow pointers",
+    "note": null
+   },
+   {
+    "t": "Hash set",
+    "note": "Same as the concise solution: store visited nodes in a set, and the first node visited twice is the cycle entrance. Requires O(n) extra space."
+   }
+  ]
+ }
+}

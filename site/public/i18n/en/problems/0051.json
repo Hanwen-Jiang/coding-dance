@@ -1,0 +1,99 @@
+{
+ "id": 51,
+ "name": "N-Queens",
+ "topic": "Backtracking",
+ "excerpt": "Place n queens on an n x n chessboard so that no two queens attack each other, and return all distinct solutions.",
+ "statementHtml": "<p>Under standard chess rules, a queen can attack any piece that lies in the same row, column, or diagonal.</p>\n\n<p>The <strong>n-queens puzzle</strong> is the problem of placing <code>n</code> queens on an <code>n×n</code> chessboard such that no two queens attack each other.</p>\n\n<p>Given an integer <code>n</code>, return all distinct solutions to the <strong>n<em>&nbsp;</em>-queens puzzle</strong>.</p>\n\n<div class=\"original__bRMd\">\n<div>\n<p>Each solution contains a distinct board configuration of the <strong>n-queens</strong> placement, where <code>'Q'</code> and <code>'.'</code> both indicate a queen and an empty space, respectively.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n<img alt=\"\" src=\"/api/raw/problems/images/0051/queens.jpg\" style=\"width: 600px; height: 268px;\" />\n<pre>\n<strong>Input:</strong> n = 4\n<strong>Output:</strong> [[\".Q..\",\"...Q\",\"Q...\",\"..Q.\"],[\"..Q.\",\"Q...\",\"...Q\",\".Q..\"]]\n<strong>Explanation:</strong> There exist two distinct solutions to the 4-queens puzzle as shown above.\n</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> n = 1\n<strong>Output:</strong> [[\"Q\"]]\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>1 &lt;= n &lt;= 9</code></li>\n</ul>\n</div>\n</div>",
+ "h1": "N-Queens: One Queen per Row, Three Sets for Conflicts",
+ "lede": "Each row holds exactly one queen, so we place queens row by row and only need to pick a column. Conflicts can come from just three directions—column, main diagonal, and anti-diagonal—so tracking each with a set gives O(1) lookups.",
+ "hints": [
+  {
+   "body": [
+    "Since n queens occupy n rows and cannot share a row, every row gets exactly one queen.",
+    "The recursive function <code>dfs(r)</code> picks a column for row <code>r</code> and then moves on to the next row."
+   ],
+   "t": "Place row by row"
+  },
+  {
+   "body": [
+    "Same column: column index <code>c</code> is the same.",
+    "Same \"\\\" diagonal: <code>r - c</code> is the same; same \"/\" diagonal: <code>r + c</code> is the same.",
+    "Use three sets—<code>cols</code>, <code>diag1</code>, and <code>diag2</code>—to record occupied lines."
+   ],
+   "t": "How to detect conflicts"
+  },
+  {
+   "body": [
+    "If every column in a row conflicts, the placement above cannot work, so step back to the previous row and try another column.",
+    "When stepping back, remove that queen's entries from all three sets."
+   ],
+   "t": "Backtrack when stuck"
+  }
+ ],
+ "points": [
+  {
+   "body": "<code>r - c</code> ranges from -(n-1) to n-1; using a set handles negative values directly, whereas an array needs an offset of n-1.",
+   "t": "Diagonal identifiers"
+  },
+  {
+   "body": "Placing a queen updates 4 things (queens and the 3 sets); backtracking must undo all 4.",
+   "t": "Undo matches placement"
+  },
+  {
+   "body": "O(n!) in the worst case, though pruning cuts the search space dramatically. For n = 8, there are 92 valid solutions.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Backtracking + Three Sets",
+   "note": null
+  },
+  {
+   "t": "Concise: Generator + Inline Check",
+   "note": "The queen in row i sits at column q. Placing a new queen at row r, column c is valid iff the columns differ and the column difference does not equal the row difference."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Walkthrough",
+  "legend": [
+   [
+    "a",
+    "Queen just placed"
+   ],
+   [
+    "c",
+    "Placed queens"
+   ],
+   [
+    "d",
+    "Attacked squares"
+   ],
+   [
+    "w",
+    "Removed on backtrack"
+   ],
+   [
+    "k",
+    "Solution found"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "n = 4",
+    "note": "n = 4"
+   },
+   {
+    "label": "n = 5",
+    "note": "n = 5"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard",
+    "note": null
+   }
+  ]
+ }
+}

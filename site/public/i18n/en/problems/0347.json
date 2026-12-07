@@ -1,0 +1,97 @@
+{
+ "id": 347,
+ "name": "Top K Frequent Elements",
+ "topic": "Heaps",
+ "excerpt": "Given an integer array nums and an integer k, return the k most frequent elements in any order.",
+ "statementHtml": "<p>Given an integer array <code>nums</code> and an integer <code>k</code>, return the <code>k</code> most frequent elements. You may return the answer in <strong>any order</strong>.</p>\n\n<p>&nbsp;</p>\n\n<p><strong class=\"example\">Example 1:</strong></p>\n\n<div class=\"example-block\">\n<p><span class=\"example-io\"><b>Input:</b> nums = [1,1,1,2,2,3], k = 2</span></p>\n\n<p><strong>Output:</strong> <span class=\"example-io\">[1,2]</span></p>\n</div>\n\n<p><strong class=\"example\">Example 2:</strong></p>\n\n<div class=\"example-block\">\n<p><span class=\"example-io\"><b>Input:</b> nums = [1], k = 1</span></p>\n\n<p><span class=\"example-io\"><b>Output:</b> [1]</span></p>\n</div>\n\n<p><strong class=\"example\">Example 3:</strong></p>\n\n<div class=\"example-block\">\n<p><span class=\"example-io\"><b>Input:</b> nums = [1,2,1,2,1,2,3,1,3,2], k = 2</span></p>\n\n<p><strong>Output:</strong> <span class=\"example-io\">[1,2]</span></p>\n</div>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>1 &lt;= nums.length &lt;= 10<sup>5</sup></code></li>\n\t<li><code>-10<sup>4</sup>&nbsp;&lt;= nums[i] &lt;= 10<sup>4</sup></code></li>\n\t<li><code>k</code> is in the range <code>[1, the number of unique elements in the array]</code>.</li>\n\t<li>It is <strong>guaranteed</strong> that the answer is <strong>unique</strong>.</li>\n</ul>\n\n<p>&nbsp;</p>\n\n<p><strong>Follow up:</strong> Your algorithm's time complexity <strong>must</strong> be better than <code>O(n log n)</code>, where <code>n</code><em>&nbsp;</em>is the array's size.</p>",
+ "h1": "Top K Frequent Elements: Count First, Then Keep the Top k",
+ "lede": "First count how many times each number appears using a hash map. Then keep a min-heap of size k: the heap top holds the least frequent element in the heap, and any new number with a higher frequency evicts it. What remains in the heap are the k most frequent elements.",
+ "hints": [
+  {
+   "body": [
+    "<code>Counter(nums)</code> gives the frequency of each number. The problem becomes finding the k pairs (number, count) with the largest counts."
+   ],
+   "t": "Step 1: Count frequencies"
+  },
+  {
+   "body": [
+    "Keep only k elements in the heap. The top has the smallest count among them—acting as the \"threshold\".",
+    "Whenever an incoming element has a higher count than the threshold, it evicts the top. Complexity is <code>O(n log k)</code>, better than sorting everything."
+   ],
+   "t": "Why use a min-heap?"
+  },
+  {
+   "body": [
+    "The maximum possible frequency is n. Create n + 1 buckets where bucket c holds numbers appearing c times, then collect k elements from highest to lowest frequency in O(n)."
+   ],
+   "t": "Even faster"
+  }
+ ],
+ "points": [
+  {
+   "body": "Tuples compare by their first element, so put count first. Ties compare the second element, which is an integer and will never error.",
+   "t": "Store (count, num) in the heap"
+  },
+  {
+   "body": "A max-heap pushes all elements and pops k times in O(n log n); a min-heap keeps only k elements in O(n log k).",
+   "t": "Min-heap instead of max-heap"
+  },
+  {
+   "body": "Counting takes O(n) and the heap takes O(m log k), where m is the number of distinct elements. Bucket sort takes O(n).",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Counting + Min-Heap",
+   "note": null
+  },
+  {
+   "t": "Concise: most_common",
+   "note": "Counter.most_common(k) uses a heap internally to return the top k elements."
+  },
+  {
+   "key": "bucket",
+   "t": "O(n) Approach: Bucket Sort",
+   "note": null
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Walkthrough",
+  "legend": [
+   [
+    "a",
+    "Current number being inspected"
+   ],
+   [
+    "b",
+    "Evicted element"
+   ],
+   [
+    "c",
+    "Heap top (threshold)"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "nums = [1,1,1,2,2,3], k = 2"
+   },
+   {
+    "label": "With negatives",
+    "note": "nums = [4,1,-1,2,-1,2,3], k = 2"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Counting + Min-Heap",
+    "note": null
+   },
+   {
+    "t": "Bucket Sort",
+    "note": "Same as the O(n) approach: no frequency can exceed n, so create n + 1 buckets where bucket c stores numbers appearing c times. Then scan from the highest-frequency bucket downward and stop once k elements are collected."
+   }
+  ]
+ }
+}

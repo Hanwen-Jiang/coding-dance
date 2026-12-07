@@ -1,0 +1,98 @@
+{
+ "id": 19,
+ "name": "Remove Nth Node From End of List",
+ "topic": "Linked Lists",
+ "excerpt": "Given the head of a linked list, remove the n-th node from the end of the list and return its head.",
+ "statementHtml": "<p>Given the <code>head</code> of a linked list, remove the&nbsp;<code>n</code><em>th</em>&nbsp;node from the end of the list and return its head.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n<img alt=\"\" src=\"/api/raw/problems/images/0019/remove_ex1.jpg\" style=\"width: 542px; height: 222px;\" />\n<pre>\n<strong>Input:</strong> head = [1,2,3,4,5], n = 2\n<strong>Output:</strong> [1,2,3,5]\n</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> head = [1], n = 1\n<strong>Output:</strong> []\n</pre>\n\n<p><strong>Example 3:</strong></p>\n\n<pre>\n<strong>Input:</strong> head = [1,2], n = 1\n<strong>Output:</strong> [1]\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li>The number of nodes in the list is <code>sz</code>.</li>\n\t<li><code>1 &lt;= sz &lt;= 30</code></li>\n\t<li><code>0 &lt;= Node.val &lt;= 100</code></li>\n\t<li><code>1 &lt;= n &lt;= sz</code></li>\n</ul>\n\n<p>&nbsp;</p>\n\n<p><strong>Follow up:</strong> Could you do this in one pass?</p>",
+ "h1": "Remove Nth Node From End: Keep Two Pointers at a Fixed Gap",
+ "lede": "You don't know a linked list's length upfront and can't walk backward. Advance fast by n steps first, then move fast and slow together. When fast reaches the last node, slow stops right before the node to delete.",
+ "hints": [
+  {
+   "body": [
+    "Count the length <code>L</code> in a first pass; the n-th node from the end is the <code>(L − n + 1)</code>-th node from the start, then make a second pass to delete it. This takes two passes."
+   ],
+   "t": "The Straightforward Way"
+  },
+  {
+   "body": [
+    "Give <code>fast</code> an n-step head start over <code>slow</code>, then advance both together.",
+    "When <code>fast</code> reaches the last node, there are exactly n nodes after <code>slow</code>, meaning <code>slow.next</code> is the n-th node from the end."
+   ],
+   "t": "How to Do It in One Pass"
+  },
+  {
+   "body": [
+    "Deleting a node requires updating the pointer of its <strong>previous</strong> node.",
+    "If you need to delete the head node, it has no previous node. Adding a <code>dummy</code> node before the head makes every case uniform."
+   ],
+   "t": "Why Use a Dummy Node"
+  }
+ ],
+ "points": [
+  {
+   "body": "That way slow ends on the node <strong>before</strong> the target so you can relink its next pointer.",
+   "t": "Start slow at dummy"
+  },
+  {
+   "body": "Stop fast on the last node rather than advancing past it to null, or slow will move one step too far.",
+   "t": "Loop While fast.next Exists"
+  },
+  {
+   "body": "A single traversal: O(n) time, O(1) space.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard Solution: Dummy Node + Fast/Slow Pointers",
+   "note": null
+  },
+  {
+   "key": "rec",
+   "t": "Concise Approach: Count Back from the End via Recursion",
+   "note": "Returning from recursion naturally unwinds from tail to head, so the return value gives the position from the end. When it reaches n + 1, delete the next node."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Walkthrough",
+  "legend": [
+   [
+    "a",
+    "slow"
+   ],
+   [
+    "b",
+    "fast"
+   ],
+   [
+    "w",
+    "Node to remove"
+   ],
+   [
+    "d",
+    "Dummy node / removed"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "head = [1,2,3,4,5], n = 2"
+   },
+   {
+    "label": "Removing the Head",
+    "note": "head = [1,2,3], n = 3"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Fast/Slow Pointers",
+    "note": null
+   },
+   {
+    "t": "Recursive Reverse Count",
+    "note": "Same as the concise approach: recurse all the way to null, then count back from tail to head on return so the return value is the position from the end. At the node returning n + 1, delete the node after it."
+   }
+  ]
+ }
+}

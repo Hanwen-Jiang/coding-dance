@@ -11,9 +11,9 @@ import { ChevronLeft, ChevronRight } from "@/components/icons";
 import { LevelPixels, PixelBullet, PixelLoader, PixelTitle, Skel, StatusPixel } from "@/components/pixel";
 import { SolutionCode } from "@/components/solution-code";
 import { TierChip } from "@/components/tags";
+import { apiPath, localePath, topicKindInfo, useLocale } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 import type { ProblemSummary, TopicDetail, TopicSection, TopicSummary } from "@/lib/types";
-import { TOPIC_KIND } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
 function SectionTitle({ id, n, children, en }: { id: string; n: number; children: React.ReactNode; en: string }) {
@@ -31,6 +31,7 @@ function SectionTitle({ id, n, children, en }: { id: string; n: number; children
 
 /** 一小节的代码：多段时用标签页切换，每段按用户的常用语言显示 */
 function SectionCodes({ sec }: { sec: TopicSection }) {
+  const isEn = useLocale() === "en";
   const one = (c: TopicSection["codes"][number]) => (
     <div className="flex flex-col gap-3">
       {c.note && <p className="hint-text text-sm leading-6 text-muted" dangerouslySetInnerHTML={{ __html: c.note }} />}
@@ -40,7 +41,7 @@ function SectionCodes({ sec }: { sec: TopicSection }) {
   if (sec.codes.length === 1) {
     return (
       <div className="flex flex-col gap-2">
-        <div className="text-sm font-semibold">代码 · {sec.codes[0].t}</div>
+        <div className="text-sm font-semibold">{isEn ? "Code" : "代码"} · {sec.codes[0].t}</div>
         {one(sec.codes[0])}
       </div>
     );
@@ -48,7 +49,7 @@ function SectionCodes({ sec }: { sec: TopicSection }) {
   return (
     <Tabs className="w-full">
       <Tabs.ListContainer className="max-w-full overflow-x-auto">
-        <Tabs.List aria-label={`${sec.t}的代码`}>
+        <Tabs.List aria-label={isEn ? `Code for ${sec.t}` : `${sec.t}的代码`}>
           {sec.codes.map((c, i) => (
             <Tabs.Tab key={i} id={String(i)}>
               {c.t}
@@ -100,12 +101,14 @@ function Section({ sec, n }: { sec: TopicSection; n: number }) {
 
 /** 相关热题：每题一张小卡片，登录后显示自己的状态 */
 function Related({ problems }: { problems: ProblemSummary[] }) {
+  const locale = useLocale();
+  const isEn = locale === "en";
   const { ready, statusOf } = useProgress();
-  if (!problems.length) return <p className="text-sm text-muted">热题 100 里暂时没有直接对应的题。</p>;
+  if (!problems.length) return <p className="text-sm text-muted">{isEn ? "No directly linked problems yet." : "热题 100 里暂时没有直接对应的题。"}</p>;
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {problems.map((p) => (
-        <NextLink key={p.id} className="group block rounded-3xl no-underline outline-none focus-visible:ring-2 focus-visible:ring-accent" href={`/p/${p.id}/`}>
+        <NextLink key={p.id} className="group block rounded-3xl no-underline outline-none focus-visible:ring-2 focus-visible:ring-accent" href={localePath(`/p/${p.id}/`, locale)}>
           <Card className="h-full gap-2 p-4 transition duration-200 group-hover:-translate-y-0.5 group-hover:shadow-lg">
             <div className="flex items-center justify-between">
               <span className="font-pixel text-[11px] tracking-wider text-muted">#{p.id}</span>
@@ -124,13 +127,15 @@ function Related({ problems }: { problems: ProblemSummary[] }) {
 }
 
 function TopicFallbackHeader({ fallback }: { fallback: TopicSummary }) {
-  const kind = TOPIC_KIND[fallback.kind];
+  const locale = useLocale();
+  const isEn = locale === "en";
+  const kind = topicKindInfo(fallback.kind, locale);
   return (
     <div className="flex flex-col gap-4">
-      <nav aria-label="面包屑" className="flex items-center gap-2 text-xs text-muted">
-        <NextLink className="no-underline hover:text-foreground" href="/learn/">基础专题</NextLink>
+      <nav aria-label={isEn ? "Breadcrumb" : "面包屑"} className="flex items-center gap-2 text-xs text-muted">
+        <NextLink className="no-underline hover:text-foreground" href={localePath("/learn/", locale)}>{isEn ? "Topics" : "基础专题"}</NextLink>
         <span>/</span>
-        <NextLink className="no-underline hover:text-foreground" href={`/learn/#${fallback.kind}`}>{kind.label}</NextLink>
+        <NextLink className="no-underline hover:text-foreground" href={`${localePath("/learn/", locale)}#${fallback.kind}`}>{kind.label}</NextLink>
       </nav>
       <span className={clsx("font-pixel text-[11px] tracking-[0.2em]", fallback.kind === "ds" ? "text-accent" : "text-warning")}>
         {kind.en} · {String(fallback.order).padStart(2, "0")}
@@ -171,12 +176,18 @@ function Loading({ fallback }: { fallback?: TopicSummary }) {
 }
 
 export function TopicView({ slug, seoFallback }: { slug: string; seoFallback?: TopicSummary }) {
-  const { data: d, error, loading } = useApi<TopicDetail>(`/api/topic/${slug}`);
+  const locale = useLocale();
+  const isEn = locale === "en";
+  const { data: d, error, loading } = useApi<TopicDetail>(apiPath(`/api/topic/${slug}`, locale));
   const { ready, statusOf } = useProgress();
 
   useEffect(() => {
-    if (d) document.title = `${d.topic.name} - 数据结构与算法基础 · CodingDance`;
-  }, [d]);
+    if (d) {
+      document.title = isEn
+        ? `${d.topic.name} - Data Structures & Algorithms · CodingDance`
+        : `${d.topic.name} - 数据结构与算法基础 · CodingDance`;
+    }
+  }, [d, isEn]);
 
   if (loading && !d) return <Loading fallback={seoFallback} />;
   if (!d) {
@@ -186,12 +197,12 @@ export function TopicView({ slug, seoFallback }: { slug: string; seoFallback?: T
           <TopicFallbackHeader fallback={seoFallback} />
           <EmptyState className="rounded-3xl border border-dashed border-border">
             <EmptyState.Header>
-              <EmptyState.Title>专题交互演示与代码加载未完成</EmptyState.Title>
+              <EmptyState.Title>{isEn ? "Interactive demos and code failed to load" : "专题交互演示与代码加载未完成"}</EmptyState.Title>
               <EmptyState.Description>{error}</EmptyState.Description>
             </EmptyState.Header>
             <EmptyState.Content>
-              <NextLink className="text-sm text-accent" href="/learn/">
-                回到专题列表
+              <NextLink className="text-sm text-accent" href={localePath("/learn/", locale)}>
+                {isEn ? "Back to topics" : "回到专题列表"}
               </NextLink>
             </EmptyState.Content>
           </EmptyState>
@@ -201,30 +212,30 @@ export function TopicView({ slug, seoFallback }: { slug: string; seoFallback?: T
     return (
       <EmptyState className="mt-16 rounded-3xl border border-dashed border-border">
         <EmptyState.Header>
-          <EmptyState.Title>没能读到这个专题</EmptyState.Title>
+          <EmptyState.Title>{isEn ? "Failed to load topic" : "没能读到这个专题"}</EmptyState.Title>
           <EmptyState.Description>{error}</EmptyState.Description>
         </EmptyState.Header>
         <EmptyState.Content>
-          <NextLink className="text-sm text-accent" href="/learn/">
-            回到专题列表
+          <NextLink className="text-sm text-accent" href={localePath("/learn/", locale)}>
+            {isEn ? "Back to topics" : "回到专题列表"}
           </NextLink>
         </EmptyState.Content>
       </EmptyState>
     );
   }
 
-  const t = d.topic, kind = TOPIC_KIND[t.kind];
+  const t = d.topic, kind = topicKindInfo(t.kind, locale);
   const done = d.problems.filter((p) => ["已通过", "曾通过"].includes(statusOf(p.id))).length;
-  const toc = [...t.sections.map((s, i) => ({ id: s.key, label: `${i + 1}. ${s.t}` })), { id: "problems", label: "相关热题" }];
+  const toc = [...t.sections.map((s, i) => ({ id: s.key, label: `${i + 1}. ${s.t}` })), { id: "problems", label: isEn ? "Related Problems" : "相关热题" }];
 
   return (
     <div className="reveal flex flex-col gap-8 pt-8">
       <div className="flex flex-col gap-4">
         <Breadcrumbs>
-          <Breadcrumbs.Item className="no-underline" href="/learn/">
-            基础专题
+          <Breadcrumbs.Item className="no-underline" href={localePath("/learn/", locale)}>
+            {isEn ? "Topics" : "基础专题"}
           </Breadcrumbs.Item>
-          <Breadcrumbs.Item className="no-underline" href={`/learn/#${t.kind}`}>
+          <Breadcrumbs.Item className="no-underline" href={`${localePath("/learn/", locale)}#${t.kind}`}>
             {kind.label}
           </Breadcrumbs.Item>
         </Breadcrumbs>
@@ -234,11 +245,13 @@ export function TopicView({ slug, seoFallback }: { slug: string; seoFallback?: T
         <PixelTitle as="h1" cell={3.5} px={16} text={t.name} weight={700} />
         <p className="max-w-3xl text-[15px] leading-7 text-muted">{t.lede}</p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">
-          <span>{t.sections.length} 小节</span>
-          <span>{t.sections.filter((s) => s.demo).length} 个演示</span>
+          <span>{isEn ? `${t.sections.length} sections` : `${t.sections.length} 小节`}</span>
+          <span>{isEn ? `${t.sections.filter((s) => s.demo).length} demos` : `${t.sections.filter((s) => s.demo).length} 个演示`}</span>
           {d.problems.length > 0 && (
             <a className="no-underline hover:text-accent" href="#problems">
-              {ready ? `相关热题做完 ${done}/${d.problems.length}` : `相关热题 ${d.problems.length} 道`}
+              {isEn
+                ? ready ? `${done}/${d.problems.length} related solved` : `${d.problems.length} related problems`
+                : ready ? `相关热题做完 ${done}/${d.problems.length}` : `相关热题 ${d.problems.length} 道`}
             </a>
           )}
         </div>
@@ -252,18 +265,20 @@ export function TopicView({ slug, seoFallback }: { slug: string; seoFallback?: T
 
           <section className="flex flex-col gap-4">
             <SectionTitle en="practice" id="problems" n={t.sections.length + 1}>
-              相关热题
+              {isEn ? "Related Problems" : "相关热题"}
             </SectionTitle>
-            <p className="text-sm text-muted">学完这个专题，可以拿下面这些热题练手。</p>
+            <p className="text-sm text-muted">
+              {isEn ? "Apply what you learned with these classic problems:" : "学完这个专题，可以拿下面这些热题练手。"}
+            </p>
             <Related problems={d.problems} />
           </section>
 
           <nav className="grid gap-3 border-t border-separator pt-6 sm:grid-cols-2">
             {d.prev ? (
-              <NextLink className="group flex flex-col gap-1 rounded-2xl border border-border p-4 no-underline transition hover:border-accent" href={`/learn/${d.prev.slug}/`}>
+              <NextLink className="group flex flex-col gap-1 rounded-2xl border border-border p-4 no-underline transition hover:border-accent" href={localePath(`/learn/${d.prev.slug}/`, locale)}>
                 <span className="flex items-center gap-1 text-xs text-muted">
                   <ChevronLeft height={12} width={12} />
-                  上一个专题
+                  {isEn ? "Previous topic" : "上一个专题"}
                 </span>
                 <span className="font-semibold group-hover:text-accent">{d.prev.name}</span>
               </NextLink>
@@ -271,9 +286,9 @@ export function TopicView({ slug, seoFallback }: { slug: string; seoFallback?: T
               <span />
             )}
             {d.next && (
-              <NextLink className="group flex flex-col items-end gap-1 rounded-2xl border border-border p-4 text-right no-underline transition hover:border-accent" href={`/learn/${d.next.slug}/`}>
+              <NextLink className="group flex flex-col items-end gap-1 rounded-2xl border border-border p-4 text-right no-underline transition hover:border-accent" href={localePath(`/learn/${d.next.slug}/`, locale)}>
                 <span className="flex items-center gap-1 text-xs text-muted">
-                  下一个专题
+                  {isEn ? "Next topic" : "下一个专题"}
                   <ChevronRight height={12} width={12} />
                 </span>
                 <span className="font-semibold group-hover:text-accent">{d.next.name}</span>
@@ -284,7 +299,7 @@ export function TopicView({ slug, seoFallback }: { slug: string; seoFallback?: T
 
         <aside className="hidden lg:block">
           <div className="sticky top-24 flex flex-col gap-1">
-            <span className="mb-2 text-xs font-medium uppercase tracking-wider text-muted">本页</span>
+            <span className="mb-2 text-xs font-medium uppercase tracking-wider text-muted">{isEn ? "On this page" : "本页"}</span>
             {toc.map((x) => (
               <a key={x.id} className="rounded-lg px-3 py-1.5 text-sm text-muted no-underline transition-colors hover:bg-surface-secondary hover:text-foreground" href={`#${x.id}`}>
                 {x.label}

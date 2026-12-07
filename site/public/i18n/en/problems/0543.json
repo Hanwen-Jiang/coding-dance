@@ -1,0 +1,90 @@
+{
+ "id": 543,
+ "name": "Diameter of Binary Tree",
+ "topic": "Binary Trees",
+ "excerpt": "Given the root of a binary tree, return the length of the diameter of the tree, measured as the number of edges on the longest path.",
+ "statementHtml": "<p>Given the root of a binary tree, return the <strong>diameter</strong> of the tree.</p>\n\n<p>The <strong>diameter</strong> of a binary tree is the <strong>length</strong> of the longest path between any two nodes in the tree. This path may or may not pass through the <code>root</code>.</p>\n\n<p>The <strong>length</strong> of a path between two nodes is represented by the number of edges between them.</p>\n\n<p>&nbsp;</p>\n\n<p><strong class=\"example\">Example 1:</strong></p>\n<img alt=\"\" src=\"/api/raw/problems/images/0543/diamtree.jpg\" style=\"width: 292px; height: 302px;\" />\n<pre>\n<strong>Input:</strong> root = [1,2,3,4,5]\n<strong>Output:</strong> 3\n<strong>Explanation:</strong> 3, the length of the path [4,2,1,3] or [5,2,1,3].\n</pre>\n\n<p><strong class=\"example\">Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> root = [1,2]\n<strong>Output:</strong> 1\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li>The number of nodes in the tree is in the range <code>[1, 10<sup>4</sup>]</code>.</li>\n\t<li><code>-100 &lt;= Node.val &lt;= 100</code></li>\n</ul>",
+ "h1": "Diameter of Binary Tree: Turn a Corner at Every Node",
+ "lede": "Every path has a highest node where it rises from the left subtree, turns a corner, and descends into the right subtree. Thus, the longest path peaking at any node has length equal to its left depth plus right depth. Track the maximum of this sum while computing depths.",
+ "hints": [
+  {
+   "body": [
+    "The longest path can lie completely inside a single subtree, so checking only the root is not enough.",
+    "Every node must be evaluated as a potential turning point."
+   ],
+   "t": "The Diameter Need Not Pass Through the Root"
+  },
+  {
+   "body": [
+    "Going left from a node covers at most (left subtree depth) edges, and going right covers at most (right subtree depth) edges.",
+    "So the longest path passing through it has <code>left depth + right depth</code> edges."
+   ],
+   "t": "Longest Path Turning at a Node"
+  },
+  {
+   "body": [
+    "The recursive function returns the <strong>depth</strong> (for its parent to use).",
+    "Before returning, update the global maximum with <code>left depth + right depth</code> (which is the actual answer)."
+   ],
+   "t": "Do Two Things in One Traversal"
+  }
+ ],
+ "points": [
+  {
+   "body": "The helper returns depth while the answer is stored in an outer variable. Returning <code>l + r</code> by mistake is the most common bug.",
+   "t": "Return Value vs. Answer"
+  },
+  {
+   "body": "Diameter counts edges on the path. When an empty node has depth 0, <code>l + r</code> equals the exact edge count.",
+   "t": "Count Edges, Not Nodes"
+  },
+  {
+   "body": "Each node is visited once, so Time is O(n).",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard Approach: Update Diameter While Computing Depth",
+   "note": null
+  },
+  {
+   "t": "Concise Approach: Return a Tuple Without Globals",
+   "note": "The recursion returns both the depth and the maximum diameter within the subtree."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Walkthrough",
+  "legend": [
+   [
+    "e",
+    "On call stack"
+   ],
+   [
+    "a",
+    "Current node"
+   ],
+   [
+    "c",
+    "Already computed"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "root = [1,2,3,4,5]"
+   },
+   {
+    "label": "Doesn't Pass Through Root",
+    "note": "root = [1,2,null,3,4,5,null,null,6]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard Approach",
+    "note": null
+   }
+  ]
+ }
+}

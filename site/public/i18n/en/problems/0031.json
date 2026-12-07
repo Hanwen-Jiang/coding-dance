@@ -1,0 +1,98 @@
+{
+ "id": 31,
+ "name": "Next Permutation",
+ "topic": "Tricks & Bit Manipulation",
+ "excerpt": "Given an integer array nums, find its next lexicographically greater permutation in place using only constant extra memory.",
+ "statementHtml": "<p>A <strong>permutation</strong>&nbsp;of an array of integers is an arrangement of its members into a sequence or linear order.</p>\n\n<ul>\n\t<li>For example, for <code>arr = [1, 2, 3]</code>, the following are all the permutations of <code>arr</code>: <code>[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]</code>.</li>\n</ul>\n\n<p>The <strong>next permutation</strong> of an array of integers is the next lexicographically greater permutation of its integer. More formally, if all the permutations of the array are sorted in one container according to their lexicographical order, then the <strong>next permutation</strong> of that array is the permutation that follows it in the sorted container. If such arrangement is not possible, the array must be rearranged as the lowest possible order (i.e., sorted in ascending order).</p>\n\n<ul>\n\t<li>The next permutation of <code>arr = [1, 2, 3]</code> is <code>[1, 3, 2]</code>.</li>\n\t<li>The next permutation of <code>arr = [2, 3, 1]</code> is <code>[3, 1, 2]</code>.</li>\n\t<li>The next permutation of <code>arr = [3, 2, 1]</code> is <code>[1, 2, 3]</code>, because <code>[3, 2, 1]</code> does not have a lexicographically larger permutation.</li>\n</ul>\n\n<p>Given an integer array <code>nums</code>, find the next permutation of <code>nums</code>.</p>\n\n<p>The modification must be done <strong><a href=\"https://baike.baidu.com/item/%E5%8E%9F%E5%9C%B0%E7%AE%97%E6%B3%95\" target=\"_blank\"> in place </a></strong>, using only constant extra memory.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [1,2,3]\n<strong>Output:</strong> [1,3,2]\n</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [3,2,1]\n<strong>Output:</strong> [1,2,3]\n</pre>\n\n<p><strong>Example 3:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [1,1,5]\n<strong>Output:</strong> [1,5,1]\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>1 &lt;= nums.length &lt;= 100</code></li>\n\t<li><code>0 &lt;= nums[i] &lt;= 100</code></li>\n</ul>",
+ "h1": "Next Permutation: Change Only the Rightmost Movable Position",
+ "lede": "To make a permutation just slightly larger, modify a position as far right as possible. Scan from right to left to find the first element smaller than its right neighbor, swap it with the smallest element to its right that is larger than it, then make the entire right suffix ascending.",
+ "hints": [
+  {
+   "body": [
+    "Scanning from right to left, if a suffix is descending, such as <code>[…, 7, 6, 5, 3, 1]</code>, no rearrangement of that suffix can make it larger.",
+    "So we need to find the first index <code>i</code> that breaks the descending order: <code>nums[i] &lt; nums[i+1]</code>."
+   ],
+   "t": "The descending suffix on the right is already at its maximum"
+  },
+  {
+   "body": [
+    "Position <code>i</code> needs to increase, but only as little as possible. Find the smallest number in the descending suffix on the right that is larger than <code>nums[i]</code>.",
+    "Since the right segment is descending, scanning from right to left for the first element <code>nums[j]</code> greater than <code>nums[i]</code> gives that exact number; swap the two."
+   ],
+   "t": "Which element replaces position i"
+  },
+  {
+   "body": [
+    "After swapping, the right segment remains in descending order. Reversing it into ascending order gives the smallest possible arrangement for that suffix.",
+    "If no such <code>i</code> exists, the entire array is descending—already the largest permutation—so reverse the whole array."
+   ],
+   "t": "Minimize the right side after swapping"
+  }
+ ],
+ "points": [
+  {
+   "body": "Keep moving past equal elements using <code>nums[i] &gt;= nums[i+1]</code> when finding i, and <code>nums[j] &lt;= nums[i]</code> when finding j. Omitting equality causes bugs when duplicates exist.",
+   "t": "Include equality in comparisons"
+  },
+  {
+   "body": "The right segment is already descending, so reversing it makes it ascending in O(n) time without needing an O(n log n) sort.",
+   "t": "Reverse instead of sorting"
+  },
+  {
+   "body": "At most two linear scans plus one reversal: O(n) time, modified in place with O(1) space.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard Solution: Two Passes + Reversal",
+   "note": null
+  },
+  {
+   "t": "Concise Version: next + Slice Reversal",
+   "note": "When i is not found, next returns the default -1, and the slice nums[0:] conveniently covers the entire array."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Walkthrough",
+  "legend": [
+   [
+    "a",
+    "Index i"
+   ],
+   [
+    "b",
+    "Index j to swap in"
+   ],
+   [
+    "e",
+    "Right descending segment"
+   ],
+   [
+    "c",
+    "Finalized portion"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "nums = [1,2,3]"
+   },
+   {
+    "label": "Longer array",
+    "note": "nums = [1,5,8,4,7,6,5,3,1]"
+   },
+   {
+    "label": "All descending",
+    "note": "nums = [3,2,1]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard Solution",
+    "note": null
+   }
+  ]
+ }
+}

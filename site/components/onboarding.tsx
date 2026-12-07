@@ -13,6 +13,7 @@ import { useEffect, useMemo, useState } from "react";
 import { LoginButton, PixelAvatar } from "@/components/account";
 import { ChevronDown, ExternalIcon } from "@/components/icons";
 import { PixelIcon, Skel } from "@/components/pixel";
+import { useLocale } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 import { SETUP_PATH } from "@/lib/setup";
 import type { SessionInfo, StarResult } from "@/lib/types";
@@ -444,15 +445,16 @@ export function Onboarding() {
 /** 首页上的一行提醒：登录了但进度仓还不能用（跳过了开通页）时才出现，点了去开通页 */
 export function SetupReminder() {
   const { loading, session } = useProgress();
+  const isEn = useLocale() === "en";
   if (loading || !session?.user || !session.repo || repoOk(session)) return null;
   return (
     <NextLink className="group flex items-center justify-between gap-3 rounded-2xl border border-dashed border-warning/60 px-4 py-3 text-sm text-muted no-underline hover:text-foreground" href={SETUP_PATH}>
       <span>
         <span className="font-pixel me-2 text-[10px] tracking-wider text-warning">SETUP</span>
-        进度仓还没开通，做题进度和题解暂时存不下来
+        {isEn ? "Progress repo not set up yet — submissions and solutions won't be saved." : "进度仓还没开通，做题进度和题解暂时存不下来"}
       </span>
       <span className="shrink-0 whitespace-nowrap text-foreground">
-        去开通<span aria-hidden className="font-pixel ms-1 inline-block text-[11px] transition-transform group-hover:translate-x-0.5">→</span>
+        {isEn ? "Set up" : "去开通"}<span aria-hidden className="font-pixel ms-1 inline-block text-[11px] transition-transform group-hover:translate-x-0.5">→</span>
       </span>
     </NextLink>
   );

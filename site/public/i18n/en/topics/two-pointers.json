@@ -1,0 +1,116 @@
+{
+ "slug": "two-pointers",
+ "name": "Two Pointers",
+ "lede": "Scan an array with two indices together, deciding which one to move at each step based on the current state—turning an O(n²) nested loop into a single O(n) pass. Two common patterns: moving inward from opposite ends (converging) and moving in the same direction at different speeds (fast-slow).",
+ "sections": [
+  {
+   "key": "opposite",
+   "t": "Opposite-Direction Two Pointers: Two Sum II (Sorted Array)",
+   "body": [
+    "Since the array is sorted, start <code>l</code> at the far left and <code>r</code> at the far right, and check their sum s: if <code>s &lt; target</code>, the sum is too small, and since <code>numbers[r]</code> is already the largest partner available, <code>numbers[l]</code> cannot reach target with anything—so <b>eliminate l</b> by moving l right; similarly, if <code>s &gt; target</code>, eliminate r.",
+    "Each step eliminates one element, so you find the answer in at most n steps. The inner loops in \"Container With Most Water\" (11) and \"3Sum\" (15) follow the exact same idea: always move the pointer that can no longer be part of a better answer."
+   ],
+   "points": [
+    {
+     "body": "This problem expects 1-based indices, so return <code>[l + 1, r + 1]</code>.",
+     "t": "1-indexed result"
+    },
+    {
+     "body": "An eliminated element cannot pair with any remaining element, so the answer must still lie within <code>[l, r]</code>.",
+     "t": "Why no valid pair is missed"
+    }
+   ],
+   "codes": [
+    {
+     "key": "opposite",
+     "t": "Two ends inward",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "Opposite-Direction Two Pointers: Two Sum II (Sorted Array)",
+    "legend": [
+     [
+      "a",
+      "l / r"
+     ],
+     [
+      "d",
+      "Already eliminated"
+     ],
+     [
+      "c",
+      "Pair found"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example",
+      "note": "numbers = [1,3,4,6,8,11,15], target = 17"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "same-dir",
+   "t": "Same-Direction Two Pointers: Remove Duplicates In-Place",
+   "body": [
+    "Remove duplicates from a sorted array in place. <code>fast</code> scans forward one element at a time, while <code>slow</code> points to the next open slot for the deduplicated result: <code>nums[:slow]</code> holds the elements kept so far.",
+    "If the element at fast differs from the last kept element <code>nums[slow - 1]</code>, it is a new value—write it at slow and advance slow by one; otherwise skip it. When fast finishes, the first slow elements are the answer.",
+    "\"Move Zeroes\" (283) and \"Remove Element\" follow this same pattern: fast reads, and slow writes."
+   ],
+   "points": [
+    {
+     "body": "Compare against <code>nums[slow - 1]</code> (the last element in the result) rather than <code>nums[fast - 1]</code>; a small tweak turns this into \"allow at most two duplicates\" (80).",
+     "t": "What to compare against"
+    },
+    {
+     "body": "The problem only checks the first k elements, so whatever remains in <code>nums[k:]</code> does not matter.",
+     "t": "Ignore trailing elements"
+    }
+   ],
+   "codes": [
+    {
+     "key": "same-dir",
+     "t": "Fast and slow pointers",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "Same-Direction Two Pointers: Remove Duplicates In-Place",
+    "legend": [
+     [
+      "c",
+      "Kept result nums[:slow]"
+     ],
+     [
+      "a",
+      "fast"
+     ],
+     [
+      "d",
+      "Skipped duplicate"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example 2",
+      "note": "nums = [0,0,1,1,1,2,2,3,3,4]"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  }
+ ]
+}

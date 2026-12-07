@@ -1,0 +1,94 @@
+{
+ "id": 2,
+ "name": "Add Two Numbers",
+ "topic": "Linked Lists",
+ "excerpt": "Add two non-negative integers stored in reverse digit order as non-empty linked lists, and return the sum in the same format.",
+ "statementHtml": "<p>You are given two&nbsp;<strong>non-empty</strong> linked lists representing two non-negative integers. The digits are stored in&nbsp;<strong>reverse order</strong>, and each of their nodes contains a&nbsp;<strong>single</strong>&nbsp;digit.</p>\n\n<p>Add the two numbers and return the sum as a linked list in the same format.</p>\n\n<p>You may assume the two numbers do not contain any leading zero, except the number 0 itself.</p>\n\n<p>&nbsp;</p>\n\n<p><strong class=\"example\">Example 1:</strong></p>\n<img alt=\"\" src=\"/api/raw/problems/images/0002/addtwonumber1.jpg\" style=\"width: 483px; height: 342px;\" />\n<pre>\n<strong>Input:</strong> l1 = [2,4,3], l2 = [5,6,4]\n<strong>Output:</strong> [7,0,8]\n<strong>Explanation:</strong> 342 + 465 = 807.\n</pre>\n\n<p><strong class=\"example\">Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> l1 = [0], l2 = [0]\n<strong>Output:</strong> [0]\n</pre>\n\n<p><strong class=\"example\">Example 3:</strong></p>\n\n<pre>\n<strong>Input:</strong> l1 = [9,9,9,9,9,9,9], l2 = [9,9,9,9]\n<strong>Output:</strong> [8,9,9,9,0,0,0,1]\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li>The number of nodes in each linked list is in the range <code>[1, 100]</code>.</li>\n\t<li><code>0 &lt;= Node.val &lt;= 9</code></li>\n\t<li>It is guaranteed that the list represents a number that does not have leading zeros.</li>\n</ul>",
+ "h1": "Add Two Numbers: Column Addition from the Ones Place",
+ "lede": "The lists are stored in reverse order, so the head node is already the ones digit—the exact order you add by hand. Walk both lists together, add each pair of digits plus the carry, write down the ones digit, and pass the carry forward.",
+ "hints": [
+  {
+   "body": [
+    "<code>2 → 4 → 3</code> represents 342, with the ones digit at the head.",
+    "Addition naturally starts from the ones place, so you can walk straight from head to tail without reversing."
+   ],
+   "t": "Reverse order works in your favor"
+  },
+  {
+   "body": [
+    "<code>total = digit from l1 + digit from l2 + carry</code>.",
+    "The resulting digit is <code>total % 10</code>, and the new carry is <code>total // 10</code>."
+   ],
+   "t": "How to compute each digit"
+  },
+  {
+   "body": [
+    "Different list lengths: once the shorter list ends, treat its missing digits as 0.",
+    "Final carry: if both lists are exhausted but carry is 1, append one more node. Including <code>carry</code> in the loop condition handles this automatically."
+   ],
+   "t": "Two edge cases easy to miss"
+  }
+ ],
+ "points": [
+  {
+   "body": "<code>while l1 or l2 or carry</code>: handles a leftover carry inside the loop so you do not need an extra check afterward.",
+   "t": "Include carry in the loop condition"
+  },
+  {
+   "body": "Lists can be up to 100 digits long, exceeding standard integer limits. Python handles arbitrary-precision ints, but that misses the point of the problem.",
+   "t": "Do not convert to integers"
+  },
+  {
+   "body": "Time O(max(m, n)); the output list has at most one more node than the longer input.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Simulated Column Addition",
+   "note": null
+  },
+  {
+   "t": "Concise: Recursion with Carry Parameter",
+   "note": "Pass the carry down as a third parameter. Stop when both lists are empty and carry is 0."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "a",
+    "Digits currently being added"
+   ],
+   [
+    "d",
+    "Already processed / dummy node"
+   ],
+   [
+    "c",
+    "Newly created node"
+   ],
+   [
+    "k",
+    "Result linked list"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "l1 = [2,4,3], l2 = [5,6,4] (342 + 465)"
+   },
+   {
+    "label": "Different lengths + final carry",
+    "note": "l1 = [9,9,9,9], l2 = [9,9] (9999 + 99)"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard",
+    "note": null
+   }
+  ]
+ }
+}

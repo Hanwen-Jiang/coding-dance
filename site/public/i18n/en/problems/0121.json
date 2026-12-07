@@ -1,0 +1,92 @@
+{
+ "id": 121,
+ "name": "Best Time to Buy and Sell Stock",
+ "topic": "Greedy",
+ "excerpt": "Given an array prices where prices[i] is the stock price on day i, find the maximum profit from one buy and one later sell, or 0 if none.",
+ "statementHtml": "<p>You are given an array <code>prices</code> where&nbsp;<code>prices[i]</code> is the price of a given stock on day <code>i</code>.</p>\n\n<p>You want to maximize your profit by choosing a <strong>single day</strong> to buy one stock and choosing a <strong>different day in the future</strong> to sell that stock. Design an algorithm to calculate the maximum profit you can achieve.</p>\n\n<p>Return the maximum profit you can achieve from this transaction. If you cannot achieve any profit, return <code>0</code>.</p>\n\n<p> </p>\n\n<p><strong>Example 1:</strong></p>\n\n<pre>\n<strong>Input:</strong> [7,1,5,3,6,4]\n<strong>Output:</strong> 5\n<strong>Explanation:</strong> Buy on day 2 (stock price = 1) and sell on day 5 (stock price = 6), max profit = 6-1 = 5.\n     Note that profit cannot be 7-1 = 6, because selling price must be greater than buying price; also, you cannot sell before you buy.\n</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> prices = [7,6,4,3,1]\n<strong>Output:</strong> 0\n<strong>Explanation:</strong> In this case, no transaction is completed, so max profit is 0.\n</pre>\n\n<p> </p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>1 <= prices.length <= 10<sup>5</sup></code></li>\n\t<li><code>0 <= prices[i] <= 10<sup>4</sup></code></li>\n</ul>",
+ "h1": "Best Time to Buy and Sell Stock: Buy on the Cheapest Day Before",
+ "lede": "Suppose you sell today—then the best day to buy is the cheapest day before today. Scan from left to right, tracking the lowest price seen so far while computing today's potential profit, and take the maximum.",
+ "hints": [
+  {
+   "body": [
+    "If you sell on day <code>i</code>, the maximum profit is <code>prices[i] - min(prices[0..i])</code>.",
+    "Treat every day as a potential selling day and take the maximum profit across all days."
+   ],
+   "t": "Fix the Selling Day"
+  },
+  {
+   "body": [
+    "As you scan left to right, keep a variable <code>min_price</code> to track the lowest price seen so far and update it each day."
+   ],
+   "t": "No Need to Recompute the Minimum"
+  },
+  {
+   "body": [
+    "When prices keep falling, selling on any day yields a loss. Initializing the answer to 0 corresponds to making no transaction."
+   ],
+   "t": "Don't Trade If Unprofitable"
+  }
+ ],
+ "points": [
+  {
+   "body": "Reversing the two statements also works, because buying and selling on the same day gives profit 0 and won't affect the answer.",
+   "t": "Update min price before profit"
+  },
+  {
+   "body": "That's why you can't just compute \"max − min\"—the minimum must appear before the maximum.",
+   "t": "Cannot sell before buying"
+  },
+  {
+   "body": "Single pass: O(n) time, O(1) space.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: One Pass",
+   "note": null
+  },
+  {
+   "t": "Concise: Prefix Minimum",
+   "note": "accumulate(prices, min) produces the lowest price up to (and including) each day."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "b",
+    "Lowest price so far"
+   ],
+   [
+    "a",
+    "Today"
+   ],
+   [
+    "c",
+    "Best transaction"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "prices = [7,1,5,3,6,4]"
+   },
+   {
+    "label": "Example 2",
+    "note": "prices = [7,6,4,3,1]"
+   },
+   {
+    "label": "Minimum Later On",
+    "note": "prices = [3,2,6,5,0,3]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard",
+    "note": null
+   }
+  ]
+ }
+}

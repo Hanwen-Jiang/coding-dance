@@ -1,0 +1,128 @@
+{
+ "slug": "quick-sort",
+ "name": "Quicksort and Quickselect",
+ "lede": "Quicksort picks a pivot each time, partitions the array into two segments—values no greater than it and values no less than it—and sorts each segment separately. Quickselect is a variant: when finding the k-th largest element, after partitioning you only recurse into the segment that contains the answer, running in O(n) average time.",
+ "sections": [
+  {
+   "key": "sort",
+   "t": "Quicksort",
+   "body": [
+    "<b>Partitioning</b> is the core of quicksort. Here we use the two-pointer approach (Hoare partition): choose the middle element as <code>pivot</code>; <code>i</code> scans from left to right for the first element <code>&gt;= pivot</code>, and <code>j</code> scans from right to left for the first element <code>&lt;= pivot</code>. Once both stop, swap them and keep scanning until i and j meet.",
+    "When it finishes, every element in <code>[l, j]</code> is <code>&lt;= pivot</code> and every element in <code>[j + 1, r]</code> is <code>&gt;= pivot</code>, so we recurse on both segments. Elements equal to pivot can end up on either side, so even an array of all identical values is split evenly without degrading.",
+    "Average time is O(n log n). A bad pivot choice (such as always picking the first element of an already sorted array) degrades to O(n²), so pick the middle element or choose one at random."
+   ],
+   "points": [
+    {
+     "body": "Split at j, not i. Because both i and j stop on equality as well, neither pointer can go out of bounds and both are guaranteed to stop.",
+     "t": "Recurse on [l, j] and [j+1, r]"
+    },
+    {
+     "body": "The relative order of equal elements may change. Use merge sort when you need a stable sort.",
+     "t": "Not stable"
+    }
+   ],
+   "codes": [
+    {
+     "key": "sort",
+     "t": "Two-pointer partition",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "Quicksort",
+    "legend": [
+     [
+      "a",
+      "Where i / j stopped"
+     ],
+     [
+      "e",
+      "Current partition range"
+     ],
+     [
+      "b",
+      "Pivot value"
+     ],
+     [
+      "c",
+      "Already sorted"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example",
+      "note": "nums = [6,3,8,5,2,7,4,1]"
+     },
+     {
+      "label": "With duplicates",
+      "note": "nums = [5,1,1,2,0,0]"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "select",
+   "t": "Quickselect: K-th Largest Element",
+   "body": [
+    "The k-th largest element is the element at index <code>n - k</code> in ascending sorted order. After one partition, all elements in <code>[l, j]</code> are no greater than those in <code>[j + 1, r]</code>, so we just check which segment <code>n - k</code> falls into and <b>only continue in that segment</b>, ignoring the other.",
+    "Each step roughly halves the range, giving n + n/2 + n/4 + … ≈ 2n work in total—O(n) on average, faster than sorting's O(n log n). You can also use a min-heap of size k in O(n log k) time; see \"Heap Sort and Top K\"."
+   ],
+   "points": [
+    {
+     "body": "When <code>l == r</code>, that element is the answer. Write it with a while loop instead of recursion.",
+     "t": "Shrink range to one element"
+    },
+    {
+     "body": "Quickselect rearranges nums in place. Make a copy first if the original array must stay intact.",
+     "t": "Modifies the input array"
+    }
+   ],
+   "codes": [
+    {
+     "key": "select",
+     "t": "Only enter the segment with the answer",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "Quickselect: K-th Largest Element",
+    "legend": [
+     [
+      "a",
+      "Where i / j stopped"
+     ],
+     [
+      "e",
+      "Range that may still hold the answer"
+     ],
+     [
+      "b",
+      "Pivot value"
+     ],
+     [
+      "c",
+      "Answer"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example 1",
+      "note": "nums = [3,2,1,5,6,4], k = 2"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  }
+ ]
+}

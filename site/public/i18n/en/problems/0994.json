@@ -1,0 +1,101 @@
+{
+ "id": 994,
+ "name": "Rotting Oranges",
+ "topic": "Graphs",
+ "excerpt": "Given an m x n grid of empty cells, fresh oranges, and rotting oranges, return the minimum minutes until no fresh orange remains, or -1.",
+ "statementHtml": "<p>You are given an&nbsp;<code>m x n</code>&nbsp;grid<meta charset=\"UTF-8\" />&nbsp;<code>grid</code>&nbsp;where each cell can have one of three values:</p>\n\n<ul>\n\t<li><code>0</code>&nbsp;representing an empty cell,</li>\n\t<li><code>1</code>&nbsp;representing a fresh orange, or</li>\n\t<li><code>2</code>&nbsp;representing a rotten orange.</li>\n</ul>\n\n<p>Every minute, any fresh orange that is&nbsp;<strong>4-directionally adjacent</strong> to a rotten orange becomes rotten.</p>\n\n<p>Return <em>the minimum number of minutes that must elapse until no cell has a fresh orange. If this is impossible, return&nbsp;<code>-1</code></em>.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<p><strong><img alt=\"\" src=\"/api/raw/problems/images/0994/oranges.png\" style=\"height: 137px; width: 650px;\" /></strong></p>\n\n<pre>\n<strong>Input:</strong> grid = [[2,1,1],[1,1,0],[0,1,1]]\n<strong>Output:</strong> 4\n</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> grid = [[2,1,1],[0,1,1],[1,0,1]]\n<strong>Output:</strong> -1\n<strong>Explanation:</strong> The orange in the bottom left corner (row 2, column 0) is never rotten, because rotting only happens 4-directionally.\n</pre>\n\n<p><strong>Example 3:</strong></p>\n\n<pre>\n<strong>Input:</strong> grid = [[0,2]]\n<strong>Output:</strong> 0\n<strong>Explanation:</strong> Since there are already no fresh oranges at minute 0, the answer is just 0.\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>m == grid.length</code></li>\n\t<li><code>n == grid[i].length</code></li>\n\t<li><code>1 &lt;= m, n &lt;= 10</code></li>\n\t<li><code>grid[i][j]</code> is&nbsp;<code>0</code>,&nbsp;<code>1</code>, or&nbsp;<code>2</code>.</li>\n</ul>",
+ "h1": "Rotting Oranges: All Rotten Oranges Spread Together",
+ "lede": "Every minute, all rotten oranges simultaneously rot adjacent fresh oranges in four directions. This is multi-source BFS: enqueue all initially rotten oranges together, where each level represents one minute. If any fresh orange remains at the end, return -1.",
+ "hints": [
+  {
+   "body": [
+    "Rotting doesn't start from a single orange—every rotten orange begins spreading at the exact same time.",
+    "Enqueue all of them together as level 0."
+   ],
+   "t": "Start from multiple sources at once"
+  },
+  {
+   "body": [
+    "One minute passes only after finishing every orange currently in the queue. Newly rotted oranges are enqueued for the next minute."
+   ],
+   "t": "One level equals one minute"
+  },
+  {
+   "body": [
+    "Count the number of fresh oranges <code>fresh</code> upfront and decrement it whenever one rots.",
+    "If the queue becomes empty while <code>fresh</code> is still greater than 0, some orange is isolated by empty cells and can never rot."
+   ],
+   "t": "When to return -1"
+  }
+ ],
+ "points": [
+  {
+   "body": "<code>while q and fresh</code>: stop as soon as no fresh oranges remain, otherwise the final level would add an extra minute.",
+   "t": "Include fresh in the loop condition"
+  },
+  {
+   "body": "If there are no fresh oranges from the start, no waiting is needed, so the answer is 0.",
+   "t": "Return 0 when no oranges are fresh"
+  },
+  {
+   "body": "Each cell is enqueued at most once: O(m·n) time and O(m·n) space.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Multi-Source BFS",
+   "note": null
+  },
+  {
+   "t": "Concise: Level-by-Level Set Expansion",
+   "note": "rotten keeps only the oranges that rotted in the current minute, representing one BFS level."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "b",
+    "Rotten orange (2)"
+   ],
+   [
+    "a",
+    "Spreading source this round"
+   ],
+   [
+    "w",
+    "Just rotted this minute"
+   ],
+   [
+    "k",
+    "Fresh orange (1)"
+   ],
+   [
+    "d",
+    "Empty cell (0)"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "grid = [[2,1,1],[1,1,0],[0,1,1]]"
+   },
+   {
+    "label": "Never finishes",
+    "note": "grid = [[2,1,1],[0,1,1],[1,0,1]]"
+   },
+   {
+    "label": "Two sources",
+    "note": "grid = [[2,1,1],[1,1,1],[0,1,2]]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard",
+    "note": null
+   }
+  ]
+ }
+}

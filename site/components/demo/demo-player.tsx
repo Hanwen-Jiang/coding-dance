@@ -13,6 +13,7 @@ import { ChevronLeft, ChevronRight, EyeIcon, HistoryIcon, PlayIcon } from "@/com
 import { LangTabs } from "@/components/lang-picker";
 import { PixelIcon } from "@/components/pixel";
 import { codeIn, langLabel } from "@/lib/langs";
+import { useLocale } from "@/lib/i18n";
 import { usePrefs } from "@/lib/prefs";
 import type { Demo, DemoMethod, SpecCode } from "@/lib/types";
 
@@ -86,6 +87,7 @@ const PauseIcon = () => (
  * onRevealCode 点开它，题解区也一起点开。不传就是直接显示（专题页没有剧透的问题）。
  */
 export function DemoPlayer({ demo, codes = [], codeRevealed = true, onRevealCode }: { demo: Demo; codes?: SpecCode[]; codeRevealed?: boolean; onRevealCode?: () => void }) {
+  const isEn = useLocale() === "en";
   // 多种解法共用同一组输入，切换解法时输入不变、从第 0 步重新播放
   const methods: DemoMethod[] = demo.methods?.length ? demo.methods : [{ t: "", note: null, legend: demo.legend, build: demo.build }];
   const [mi, setMi] = useState(0);
@@ -209,9 +211,9 @@ export function DemoPlayer({ demo, codes = [], codeRevealed = true, onRevealCode
         onClick={toggleCode}
       >
         <span aria-hidden className={clsx("inline-block transition-transform", showCode ? "rotate-90" : "")}>▸</span>
-        这一步的代码{codeLangs.length < 2 && ` · ${langLabel(lang)}`}
+        {isEn ? "Code for this step" : "这一步的代码"}{codeLangs.length < 2 && ` · ${langLabel(lang)}`}
       </button>
-      {showCode && <LangTabs label="代码的语言" langs={codeLangs} value={lang} onChange={setPicked} />}
+      {showCode && <LangTabs label={isEn ? "Code language" : "代码的语言"} langs={codeLangs} value={lang} onChange={setPicked} />}
     </div>
   );
   const fill = "@3xl:max-h-none @3xl:min-h-0 @3xl:flex-1";
@@ -226,9 +228,9 @@ export function DemoPlayer({ demo, codes = [], codeRevealed = true, onRevealCode
         <span className="font-pixel text-[11px] tracking-widest text-muted">SPOILER</span>
         <Button size="sm" onPress={onRevealCode}>
           <EyeIcon />
-          查看代码
+          {isEn ? "Reveal Code" : "查看代码"}
         </Button>
-        <span className="text-xs text-muted">和题解里的代码一起显示</span>
+        <span className="text-xs text-muted">{isEn ? "Also unlocks the solutions section" : "和题解里的代码一起显示"}</span>
       </div>
     </div>
   ));
@@ -240,7 +242,7 @@ export function DemoPlayer({ demo, codes = [], codeRevealed = true, onRevealCode
         <div className="flex flex-col gap-2">
           <Tabs className="w-full" selectedKey={String(mi)} onSelectionChange={(k) => setMi(Number(k))}>
             <Tabs.ListContainer className="max-w-full overflow-x-auto">
-              <Tabs.List aria-label="选择解法">
+              <Tabs.List aria-label={isEn ? "Select approach" : "选择解法"}>
                 {methods.map((m, i) => (
                   <Tabs.Tab key={i} id={String(i)}>
                     {m.t}
@@ -290,7 +292,7 @@ export function DemoPlayer({ demo, codes = [], codeRevealed = true, onRevealCode
           {(demo.presets.length > 1 || random) && (
             <div className="flex flex-wrap items-center gap-2">
               <Segment
-                aria-label="选择示例"
+                aria-label={isEn ? "Select preset" : "选择示例"}
                 className="max-w-full overflow-x-auto"
                 selectedKey={sel}
                 size="sm"
@@ -303,14 +305,14 @@ export function DemoPlayer({ demo, codes = [], codeRevealed = true, onRevealCode
                 ))}
                 {random ? (
                   <Segment.Item key="random" id="random">
-                    随机
+                    {isEn ? "Random" : "随机"}
                   </Segment.Item>
                 ) : null}
               </Segment>
               {sel === "random" && (
                 <Button size="sm" variant="ghost" onPress={reroll}>
                   <PixelIcon cell={2} name="dice" />
-                  换一组
+                  {isEn ? "New Input" : "换一组"}
                 </Button>
               )}
             </div>
@@ -326,35 +328,35 @@ export function DemoPlayer({ demo, codes = [], codeRevealed = true, onRevealCode
             {/* 手机窄屏与桌面临界宽度下始终保持单行不换行，辅助按钮在窄容器中仅显示图标，倍速按钮放在进度条右侧 */}
             <div className="flex flex-nowrap items-center gap-1.5 @md:gap-2">
               <Button className="shrink-0 px-2 text-xs @md:px-3 @md:text-sm" size="sm" variant="ghost" onPress={() => { setPlaying(false); go(0); }}>
-                重置
+                {isEn ? "Reset" : "重置"}
               </Button>
               <Button isDisabled={idx === 0} className="shrink-0 gap-1 px-2.5 text-xs @md:px-3 @md:text-sm" size="sm" variant="secondary" onPress={() => { setPlaying(false); go(idx - 1); }}>
                 <ChevronLeft />
-                上一步
+                {isEn ? "Prev" : "上一步"}
               </Button>
               <Button isDisabled={idx >= last} className="shrink-0 gap-1 px-2.5 text-xs @md:px-3 @md:text-sm" size="sm" onPress={() => { setPlaying(false); go(idx + 1); }}>
-                下一步
+                {isEn ? "Next" : "下一步"}
                 <ChevronRight />
               </Button>
               <div className="ms-auto flex shrink-0 items-center gap-1.5">
                 <Button
-                  aria-label="重播本步过渡动画 (R)"
+                  aria-label={isEn ? "Replay step transition (R)" : "重播本步过渡动画 (R)"}
                   className="shrink-0 px-2 @lg:px-3"
                   size="sm"
                   variant={stepHasFx(s) ? "secondary" : "ghost"}
                   onPress={replayStep}
                 >
                   <HistoryIcon />
-                  <span className="hidden @lg:inline">重播本步</span>
+                  <span className="hidden @lg:inline">{isEn ? "Replay" : "重播本步"}</span>
                 </Button>
-                <Button isIconOnly aria-label={playing ? "暂停" : "自动播放"} className="shrink-0" size="sm" variant="outline" onPress={togglePlay}>
+                <Button isIconOnly aria-label={isEn ? (playing ? "Pause" : "Auto play") : (playing ? "暂停" : "自动播放")} className="shrink-0" size="sm" variant="outline" onPress={togglePlay}>
                   {playing ? <PauseIcon /> : <PlayIcon />}
                 </Button>
               </div>
             </div>
             <div className="flex items-center gap-2">
               <input
-                aria-label="步骤"
+                aria-label={isEn ? "Step" : "步骤"}
                 className="dm-range min-w-0 flex-1"
                 max={last}
                 min={0}
@@ -363,7 +365,7 @@ export function DemoPlayer({ demo, codes = [], codeRevealed = true, onRevealCode
                 onChange={(e) => { setPlaying(false); go(Number(e.target.value)); }}
               />
               <Button
-                aria-label={`切换自动播放速度，当前 ${speed} 倍`}
+                aria-label={isEn ? `Playback speed (${speed}x)` : `切换自动播放速度，当前 ${speed} 倍`}
                 className="h-6 min-w-0 shrink-0 px-1.5 font-mono text-[11px] text-muted tabular-nums"
                 size="sm"
                 variant="ghost"
@@ -435,7 +437,9 @@ export function DemoPlayer({ demo, codes = [], codeRevealed = true, onRevealCode
               ))}
             </div>
           )}
-          <span className="hidden text-[11px] text-muted lg:block">点一下演示区域后，可以用 ← → 切换步骤，空格播放 / 暂停，R 键重播本步动画。</span>
+          <span className="hidden text-[11px] text-muted lg:block">
+            {isEn ? "Click the demo area, then use ← → to step, Space to play/pause, R to replay." : "点一下演示区域后，可以用 ← → 切换步骤，空格播放 / 暂停，R 键重播本步动画。"}
+          </span>
         </div>
         </div>
       </div>

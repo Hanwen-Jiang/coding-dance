@@ -1,0 +1,112 @@
+{
+ "slug": "heap",
+ "name": "Heaps",
+ "lede": "A heap is a complete binary tree where no node is larger than its children (a min-heap), so the minimum is always at the top. Stored in a plain array, reading the minimum takes O(1), while pushing or popping the top takes O(log n). Whenever you repeatedly need the current smallest or largest element, reach for a heap (also called a priority queue).",
+ "sections": [
+  {
+   "key": "sift",
+   "t": "Hand-Rolled Min-Heap: Sift Up & Sift Down",
+   "body": [
+    "Numbering a complete binary tree level by level from left to right packs it cleanly into an array: index i has children at <code>2i + 1</code> and <code>2i + 2</code>, and parent at <code>(i - 1) // 2</code>—no pointers and no gaps.",
+    "<b>Push</b>: append the new element to the end of the array, then <b>sift up</b>: swap it with its parent while it is smaller than the parent, until it is no longer smaller or reaches the root.",
+    "<b>Pop top</b>: move the last element to the root, then <b>sift down</b>: compare it with the smaller of its two children and swap if it is larger, continuing until neither child is smaller. Both operations walk along a single root-to-leaf path, taking O(log n)."
+   ],
+   "points": [
+    {
+     "body": "Swapping with the smaller child ensures the promoted node is smaller than the other child as well, preserving the heap property.",
+     "t": "Pick the Smaller Child When Sifting Down"
+    },
+    {
+     "body": "Sifting down every node backward from the last non-leaf node takes O(n) total—faster than inserting elements one by one in O(n log n). That is how Python's <code>heapify</code> works.",
+     "t": "Building a Heap Takes O(n)"
+    }
+   ],
+   "codes": [
+    {
+     "key": "sift",
+     "t": "Min-Heap on an Array",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "Hand-Rolled Min-Heap: Sift Up & Sift Down",
+    "legend": [
+     [
+      "a",
+      "Element being sifted up / down"
+     ],
+     [
+      "b",
+      "Node compared against"
+     ],
+     [
+      "c",
+      "Just popped from top"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example",
+      "note": "push(5) push(8) push(3) push(9) push(1) pop() pop() peek()"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "builtin",
+   "t": "Built-in Heaps Across Languages",
+   "body": [
+    "In practice you rarely write a heap by hand because languages provide them: Python has <code>heapq</code> (operates on a list, min-heap only), Java has <code>PriorityQueue</code> (min-heap by default; pass a comparator for max-heap), C++ has <code>priority_queue</code> (<b>max-heap</b> by default), and Go has <code>container/heap</code> (implement 5 methods on your type). JavaScript has no built-in heap: LeetCode's JS environment provides <code>MaxPriorityQueue</code> / <code>MinPriorityQueue</code>, while in your own projects you implement one yourself.",
+    "Example problem: repeatedly take the two heaviest stones, smash them together, and keep the difference. \"Repeatedly take the two largest elements\" is a textbook max-heap use case. Since Python only has a min-heap, the standard trick is to store negated values."
+   ],
+   "points": [
+    {
+     "body": "Python stores <code>-x</code>; Java uses <code>new PriorityQueue&lt;&gt;((a, b) -&gt; b - a)</code> (or <code>Integer.compare(b, a)</code> for large numbers to prevent overflow); C++ is already a max-heap by default; Go defines <code>Less</code> as <code>h[i] &gt; h[j]</code>.",
+     "t": "Max-Heap Idioms"
+    },
+    {
+     "body": "<code>priority_queue&lt;int, vector&lt;int&gt;, greater&lt;int&gt;&gt;</code>.",
+     "t": "C++ Min-Heap"
+    }
+   ],
+   "codes": [
+    {
+     "key": "builtin",
+     "t": "Using a Built-in Heap",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "Built-in Heaps Across Languages",
+    "legend": [
+     [
+      "a",
+      "Two stones taken this step"
+     ],
+     [
+      "c",
+      "Remaining piece after smash"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example 1",
+      "note": "stones = [2,7,4,1,8,1]"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,93 @@
+{
+ "id": 437,
+ "name": "Path Sum III",
+ "topic": "Binary Trees",
+ "excerpt": "Given a binary tree root and an integer targetSum, return the number of downward paths where the sum of node values equals targetSum.",
+ "statementHtml": "<p>Given the <code>root</code> of a binary tree and an integer <code>targetSum</code>, return the number of <strong>paths</strong> where the sum of the values along the path equals <code>targetSum</code>.</p>\n\n<p>The <strong>path</strong> does not need to start or end at the root or a leaf, but it must go downwards (traveling only from parent nodes to child nodes).</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<p><img src=\"/api/raw/problems/images/0437/pathsum3-1-tree.jpg\" style=\"width: 452px; \" /></p>\n\n<pre>\n<strong>Input:</strong> root = [10,5,-3,3,2,null,11,3,-2,null,1], targetSum = 8\n<strong>Output:</strong> 3\n<strong>Explanation:</strong> The 3 paths that sum to 8 are shown in the figure.\n</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> root = [5,4,8,11,null,13,4,7,2,null,null,5,1], targetSum = 22\n<strong>Output:</strong> 3\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li>The number of nodes in the tree is in the range <code>[0,1000]</code>.</li>\n\t<li><meta charset=\"UTF-8\" /><code>-10<sup>9</sup>&nbsp;<= Node.val <= 10<sup>9</sup></code>&nbsp;</li>\n\t<li><code>-1000&nbsp;<= targetSum&nbsp;<= 1000</code>&nbsp;</li>\n</ul>",
+ "h1": "Path Sum III: Prefix Sums on a Tree",
+ "lede": "The sum along the path from the root down to a node is its prefix sum. Any downward path sum equals the difference of two prefix sums. At each node, ask: along the path from the root to here, how many prefix sums equal (current prefix sum − targetSum)? It is the same idea as Problem 560 (Subarray Sum Equals K), except you undo the update when leaving a node.",
+ "hints": [
+  {
+   "body": [
+    "Let <code>cur</code> be the sum from the root to the current node. If an ancestor has prefix sum <code>cur - targetSum</code>, then the path from that ancestor's child to the current node sums to <code>targetSum</code>."
+   ],
+   "t": "Path Sum = Difference of Prefix Sums"
+  },
+  {
+   "body": [
+    "<code>cnt[s]</code>: how many times prefix sum <code>s</code> appears along the path from the root to the current node.",
+    "Initialize <code>cnt[0] = 1</code> to account for paths starting at the root."
+   ],
+   "t": "Count with a Hash Map"
+  },
+  {
+   "body": [
+    "The hash map must only contain prefix sums from the current root-to-node path. After recursing into left and right subtrees, decrement <code>cnt[cur]</code> so other branches don't mistakenly use it."
+   ],
+   "t": "Undo When Leaving a Node"
+  }
+ ],
+ "points": [
+  {
+   "body": "Look up <code>cnt[cur - target]</code> before adding <code>cur</code>; otherwise when target = 0 an empty path would be counted.",
+   "t": "Query Before Inserting"
+  },
+  {
+   "body": "Decrement <code>cnt[cur] -= 1</code> upon returning from a node so the hash map only tracks the active root-to-node path.",
+   "t": "Backtrack to Restore"
+  },
+  {
+   "body": "O(1) per node, so Time O(n) and Space O(tree height).",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard Approach: Prefix Sum + Hash Map + Backtracking",
+   "note": null
+  },
+  {
+   "key": "double",
+   "t": "Concise Approach: Double Recursion",
+   "note": "Treat every node as a starting point and count downward paths summing to target. Time is O(n²), which still passes for n ≤ 1000 and is very simple to write."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Walkthrough",
+  "legend": [
+   [
+    "e",
+    "Nodes on current path"
+   ],
+   [
+    "a",
+    "Current node"
+   ],
+   [
+    "c",
+    "Ends a valid path"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "root = [10,5,-3,3,2,null,11,3,-2,null,1], targetSum = 8"
+   },
+   {
+    "label": "Smaller",
+    "note": "root = [1,2,3], targetSum = 3"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Prefix Sum + Hash Map",
+    "note": null
+   },
+   {
+    "t": "Double Recursion",
+    "note": "Same as the concise approach: the outer DFS visits each node in preorder as a starting point, and the inner DFS walks downward from there to count paths summing to targetSum. Every starting node traverses its subtree, taking O(n²) time."
+   }
+  ]
+ }
+}

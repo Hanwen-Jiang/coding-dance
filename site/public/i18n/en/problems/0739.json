@@ -1,0 +1,95 @@
+{
+ "id": 739,
+ "name": "Daily Temperatures",
+ "topic": "Stacks",
+ "excerpt": "Given an array of daily temperatures, return an array where answer[i] is the number of days to wait after day i for a warmer temperature.",
+ "statementHtml": "<p>Given an array of integers&nbsp;<code>temperatures</code>&nbsp;representing daily temperatures, return an array&nbsp;<code>answer</code>&nbsp;such that&nbsp;<code>answer[i]</code>&nbsp;is the number of days you have to wait after day <code>i</code> to get a warmer temperature. If there is no future day with a warmer temperature, put&nbsp;<code>0</code> in that position instead.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<pre>\n<strong>Input:</strong> temperatures = [73,74,75,71,69,72,76,73]\n<strong>Output:</strong>&nbsp;[1,1,4,2,1,1,0,0]\n</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> temperatures = [30,40,50,60]\n<strong>Output:</strong>&nbsp;[1,1,1,0]\n</pre>\n\n<p><strong>Example 3:</strong></p>\n\n<pre>\n<strong>Input:</strong> temperatures = [30,60,90]\n<strong>Output: </strong>[1,1,0]</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>1 &lt;=&nbsp;temperatures.length &lt;= 10<sup>5</sup></code></li>\n\t<li><code>30 &lt;=&nbsp;temperatures[i]&nbsp;&lt;= 100</code></li>\n</ul>",
+ "h1": "Daily Temperatures: Stacking Days Waiting for Warmth",
+ "lede": "Moving left to right, push days still waiting for a warmer temperature onto a stack. Temperatures in the stack decrease from bottom to top. When today is warmer than the top, that day gets its answer; keep popping until the top is no longer cooler, then push today.",
+ "hints": [
+  {
+   "body": [
+    "Scanning forward from every day to find the first warmer temperature takes O(n²) in the worst case.",
+    "Can we process each day only once?"
+   ],
+   "t": "Why brute force is slow"
+  },
+  {
+   "body": [
+    "Scanning left to right, record the days that haven't found an answer yet. If a day is cooler than the previous day, the previous day is still waiting, and now this day starts waiting too.",
+    "Among these waiting days, temperatures decrease from earlier to later (otherwise the earlier day would already have found its answer). This forms a monotonic stack."
+   ],
+   "t": "Who is waiting"
+  },
+  {
+   "body": [
+    "If today's temperature <code>t</code> is higher than the day at the top of the stack, that day has found its warmer day: its answer is the index difference, so pop it.",
+    "Keep comparing with the new stack top until the top is not lower than <code>t</code>, then push today onto the stack."
+   ],
+   "t": "Who today can help"
+  }
+ ],
+ "points": [
+  {
+   "body": "We need the number of days between two dates, so store indices and look up temperatures by index.",
+   "t": "Store indices in the stack"
+  },
+  {
+   "body": "An equal temperature is not warmer, so <code>&lt;</code> must not be written as <code>&lt;=</code>.",
+   "t": "Pop only when strictly greater"
+  },
+  {
+   "body": "Each index is pushed and popped at most once: O(n) time and O(n) space.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Monotonic Stack",
+   "note": null
+  },
+  {
+   "key": "jump",
+   "t": "Concise: Jump from Right to Left",
+   "note": "No stack needed. Computing right to left, ans[j] already tells us where the next warmer day after j is, so if j isn't warm enough we can jump straight past it."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "e",
+    "Waiting in stack"
+   ],
+   [
+    "a",
+    "Today / just pushed"
+   ],
+   [
+    "c",
+    "Just found its answer"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "temperatures = [73,74,75,71,69,72,76,73]"
+   },
+   {
+    "label": "Example 3",
+    "note": "temperatures = [30,60,90]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Monotonic Stack",
+    "note": null
+   },
+   {
+    "t": "Jump Right to Left",
+    "note": "Same as the concise version without a stack: fill answer from right to left. Compare day i with day j; when day j isn't warm enough, answer[j] points directly to the next day warmer than j, so jump there and keep comparing."
+   }
+  ]
+ }
+}

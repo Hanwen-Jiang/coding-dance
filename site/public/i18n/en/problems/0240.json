@@ -1,0 +1,90 @@
+{
+ "id": 240,
+ "name": "Search a 2D Matrix II",
+ "topic": "Matrices",
+ "excerpt": "Search for a target value in an m x n integer matrix where each row is sorted left-to-right and each column is sorted top-to-bottom.",
+ "statementHtml": "<p>Write an efficient algorithm that searches for a value <code>target</code> in an <code><em>m</em>&nbsp;x&nbsp;<em>n</em></code> integer matrix <code>matrix</code>. This matrix has the following properties:</p>\n\n<ul>\n\t<li>Integers in each row are sorted in ascending from left to right.</li>\n\t<li>Integers in each column are sorted in ascending from top to bottom.</li>\n</ul>\n\n<p>&nbsp;</p>\n\n<p><b>Example 1:</b></p>\n<img alt=\"\" src=\"/api/raw/problems/images/0240/searchgrid2.jpg\" />\n<pre>\n<b>Input:</b> matrix = [[1,4,7,11,15],[2,5,8,12,19],[3,6,9,16,22],[10,13,14,17,24],[18,21,23,26,30]], target = 5\n<b>Output:</b> true\n</pre>\n\n<p><b>Example 2:</b></p>\n<img alt=\"\" src=\"/api/raw/problems/images/0240/searchgrid.jpg\" />\n<pre>\n<b>Input:</b> matrix = [[1,4,7,11,15],[2,5,8,12,19],[3,6,9,16,22],[10,13,14,17,24],[18,21,23,26,30]], target = 20\n<b>Output:</b> false\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>m == matrix.length</code></li>\n\t<li><code>n == matrix[i].length</code></li>\n\t<li><code>1 &lt;= n, m &lt;= 300</code></li>\n\t<li><code>-10<sup>9</sup>&nbsp;&lt;= matrix[i][j] &lt;= 10<sup>9</sup></code></li>\n\t<li>All the integers in each row are <strong>sorted</strong> in ascending order.</li>\n\t<li>All the integers in each column are <strong>sorted</strong> in ascending order.</li>\n\t<li><code>-10<sup>9</sup>&nbsp;&lt;= target &lt;= 10<sup>9</sup></code></li>\n</ul>",
+ "h1": "Search a 2D Matrix II: Start from the Top-Right Corner",
+ "lede": "Stand at the top-right corner: moving left decreases values, and moving down increases values. Each comparison eliminates an entire row or column, just like searching in a binary search tree.",
+ "hints": [
+  {
+   "body": [
+    "Each row increases from left to right, and each column increases from top to bottom.",
+    "Binary searching each row passes (<code>O(m log n)</code>), but it fails to exploit the sorted columns."
+   ],
+   "t": "Use Sortedness in Both Directions"
+  },
+  {
+   "body": [
+    "Top-left corner: moving right and moving down both increase the value, so you cannot tell which way to go.",
+    "<strong>Top-right corner</strong>: moving left decreases the value, moving down increases it. The two directions have opposite effects, so every comparison yields a clear decision. Bottom-left works the same way."
+   ],
+   "t": "Pick a Good Starting Point"
+  },
+  {
+   "body": [
+    "Current value &gt; target: everything below it is even larger, so eliminate this entire column and move left.",
+    "Current value &lt; target: everything to its left is even smaller, so eliminate this entire row and move down."
+   ],
+   "t": "Eliminate a Row or Column Each Step"
+  }
+ ],
+ "points": [
+  {
+   "body": "At these two corners, one move increases the value and the other decreases it. The other two corners do not have this property.",
+   "t": "Only Top-Right or Bottom-Left Works"
+  },
+  {
+   "body": "<code>i</code> moving down must stay below the number of rows, and <code>j</code> moving left must stay &gt;= 0.",
+   "t": "Loop Condition"
+  },
+  {
+   "body": "Takes at most m + n steps: O(m + n) time, O(1) space.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Walk from Top-Right",
+   "note": null
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "a",
+    "Current position"
+   ],
+   [
+    "d",
+    "Eliminated rows & columns"
+   ],
+   [
+    "c",
+    "Found"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1: Find 5",
+    "note": "target = 5"
+   },
+   {
+    "label": "Example 2: Find 20",
+    "note": "target = 20"
+   },
+   {
+    "label": "Find 18",
+    "note": "target = 18"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard",
+    "note": null
+   }
+  ]
+ }
+}

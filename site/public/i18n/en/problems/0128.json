@@ -1,0 +1,102 @@
+{
+ "id": 128,
+ "name": "Longest Consecutive Sequence",
+ "topic": "Hashing",
+ "excerpt": "Given an unsorted array of integers nums, return the length of the longest consecutive elements sequence in O(n) time.",
+ "statementHtml": "<p>Given an unsorted array of integers <code>nums</code>, return the length of the longest consecutive elements sequence (elements do not need to be consecutive in the original array).</p>\n\n<p>You must write an algorithm that runs in&nbsp;<code>O(n)</code><em> </em>time.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [100,4,200,1,3,2]\n<strong>Output:</strong> 4\n<strong>Explanation:</strong> The longest consecutive elements sequence is [1, 2, 3, 4]. Its length is 4.</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [0,3,7,2,5,8,4,6,0,1]\n<strong>Output:</strong> 9\n</pre>\n\n<p><strong class=\"example\">Example 3:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [1,0,1,2]\n<b>Output:</b> 3\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>0 &lt;= nums.length &lt;= 10<sup>5</sup></code></li>\n\t<li><code>-10<sup>9</sup> &lt;= nums[i] &lt;= 10<sup>9</sup></code></li>\n</ul>",
+ "h1": "Longest Consecutive Sequence: Count Only from Sequence Starts",
+ "lede": "The problem requires O(n) time, so sorting is out. Put all numbers into a set and only count upward from the start of each consecutive sequence—that way, every number is counted at most once.",
+ "hints": [
+  {
+   "body": [
+    "Put all numbers into a <code>set</code> so checking whether \"x is present\" takes <code>O(1)</code> time.",
+    "The set also deduplicates the numbers for free."
+   ],
+   "t": "Make Lookups Fast First"
+  },
+  {
+   "body": [
+    "Counting upward <code>x+1, x+2, …</code> from every number causes redundant work: starting at 1 counts 1,2,3,4, and starting at 2 counts 2,3,4 again.",
+    "Only start from a <strong>sequence start</strong>. <code>x</code> is a start if and only if <code>x - 1</code> is not in the set."
+   ],
+   "t": "Which Numbers to Start Counting From"
+  },
+  {
+   "body": [
+    "Although there appear to be two nested loops, the inner <code>while</code> loop only runs at sequence starts, so each number is visited at most once—<code>O(n)</code> total."
+   ],
+   "t": "Why It Is O(n)"
+  }
+ ],
+ "points": [
+  {
+   "body": "When nums has many duplicate sequence starts, iterating over nums causes the same sequence to be counted repeatedly—LeetCode has test cases specifically targeting this.",
+   "t": "Iterate over the set, not nums"
+  },
+  {
+   "body": "Without the line <code>if x - 1 in s</code>, the result is still right, but the time degrades to O(n²).",
+   "t": "The start check is crucial"
+  },
+  {
+   "body": "<code>best</code> is initialized to 0; for an empty array the loop doesn't run and 0 is returned directly.",
+   "t": "Empty array"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Set + Count from Starts",
+   "note": null
+  },
+  {
+   "key": "ends",
+   "t": "Concise: Update Only Segment Endpoints",
+   "note": "lens[x] stores the length of the consecutive segment containing x, kept accurate only at the two endpoints of each segment. Each new x merges the left and right segments and only needs to update the new segment's two endpoints."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "a",
+    "Current start / extending"
+   ],
+   [
+    "b",
+    "x − 1 (predecessor exists)"
+   ],
+   [
+    "w",
+    "Not a start, skipped"
+   ],
+   [
+    "e",
+    "Current consecutive segment"
+   ],
+   [
+    "c",
+    "Longest segment"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "nums = [100,4,200,1,3,2]"
+   },
+   {
+    "label": "With Duplicates",
+    "note": "nums = [9,1,4,7,3,2,8,1,6]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Count from Starts",
+    "note": null
+   },
+   {
+    "t": "Update Two Endpoints",
+    "note": "Same as the concise solution: lens[x] tracks the length of x's consecutive segment, kept accurate only at the two endpoints of each segment. Each new x joins the segment ending at x−1 on the left with the segment starting at x+1 on the right, updating only the two endpoints of the merged segment."
+   }
+  ]
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "id": 155,
+ "name": "Min Stack",
+ "topic": "Stacks",
+ "excerpt": "Design a stack that supports push, pop, top, and retrieving the minimum element in constant time.",
+ "statementHtml": "<p>Design a stack that supports <code>push</code>, <code>pop</code>, <code>top</code>, and retrieving the minimum element in constant time.</p>\n\n<p>Implement the <code>MinStack</code> class:</p>\n\n<ul>\n\t<li><code>MinStack()</code> initializes the stack object.</li>\n\t<li><code>void push(int value)</code> pushes the element <code>value</code> onto the stack.</li>\n\t<li><code>void pop()</code> removes the element on the top of the stack.</li>\n\t<li><code>int top()</code> gets the top element of the stack.</li>\n\t<li><code>int getMin()</code> retrieves the minimum element in the stack.</li>\n</ul>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<pre>\n<strong>Input:</strong>\n[\"MinStack\",\"push\",\"push\",\"push\",\"getMin\",\"pop\",\"top\",\"getMin\"]\n[[],[-2],[0],[-3],[],[],[],[]]\n\n<strong>Output:</strong>\n[null,null,null,null,-3,null,0,-2]\n\n<strong>Explanation:</strong>\nMinStack minStack = new MinStack();\nminStack.push(-2);\nminStack.push(0);\nminStack.push(-3);\nminStack.getMin();   --&gt; return -3.\nminStack.pop();\nminStack.top();      --&gt; return 0.\nminStack.getMin();   --&gt; return -2.\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>-2<sup>31</sup>&nbsp;&lt;= val &lt;= 2<sup>31</sup>&nbsp;- 1</code></li>\n\t<li>Methods <code>pop</code>, <code>top</code> and <code>getMin</code> operations will always be called on <strong>non-empty</strong> stacks.</li>\n\t<li>At most <code>3 * 10<sup>4</sup></code> calls will be made to <code>push</code>, <code>pop</code>, <code>top</code>, and <code>getMin</code>.</li>\n</ul>",
+ "h1": "Min Stack: Track the Minimum at Every Layer",
+ "lede": "A stack only pushes and pops at the top, so the current minimum depends solely on which elements are in the stack. Whenever you push an element, record the overall minimum after that push; when you pop it, that record goes with it, leaving the previous layer's minimum right on top.",
+ "hints": [
+  {
+   "body": [
+    "When the popped element happens to be the minimum, you no longer know which remaining element is smallest without rescanning the stack—which breaks O(1)."
+   ],
+   "t": "Why a single variable isn't enough"
+  },
+  {
+   "body": [
+    "Maintain a second stack <code>mins</code> that pushes and pops in lockstep with the main stack. <code>mins[i]</code> holds the minimum of the first <code>i + 1</code> elements.",
+    "When pushing <code>val</code>, push <code>min(val, mins[-1])</code> onto <code>mins</code>."
+   ],
+   "t": "Store one extra piece of info"
+  },
+  {
+   "body": [
+    "Use a single stack where each entry stores <code>(value, min_after_push)</code>."
+   ],
+   "t": "Or pack them as a pair"
+  }
+ ],
+ "points": [
+  {
+   "body": "Push a value onto mins on every push, not only when it is strictly smaller. Otherwise, popping one copy of a duplicate minimum would leave mins out of sync.",
+   "t": "Push duplicate minimums too"
+  },
+  {
+   "body": "push, pop, top, and getMin only inspect the top of the stack.",
+   "t": "Every operation is O(1)"
+  },
+  {
+   "body": "The auxiliary stack grows at the same rate as the main stack, taking O(n) space.",
+   "t": "Space"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Auxiliary stack",
+   "note": null
+  },
+  {
+   "t": "Concise: Single stack of pairs + sentinel",
+   "note": "Place a sentinel with minimum inf at the bottom of the stack so push never needs an emptiness check."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "a",
+    "Current operation / top element"
+   ],
+   [
+    "e",
+    "Elements in stack"
+   ],
+   [
+    "c",
+    "Current minimum"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example",
+    "note": "push(-2) push(0) push(-3) getMin() pop() top() getMin()"
+   },
+   {
+    "label": "Duplicate minimums",
+    "note": "push(0) push(1) push(0) getMin() pop() getMin()"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard",
+    "note": null
+   }
+  ]
+ }
+}

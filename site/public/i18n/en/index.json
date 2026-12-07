@@ -1,0 +1,442 @@
+{
+ "topicsMap": {
+  "哈希": "Hashing",
+  "双指针": "Two Pointers",
+  "滑动窗口": "Sliding Window",
+  "子串": "Substrings",
+  "普通数组": "Arrays",
+  "矩阵": "Matrices",
+  "链表": "Linked Lists",
+  "二叉树": "Binary Trees",
+  "图论": "Graphs",
+  "回溯": "Backtracking",
+  "二分查找": "Binary Search",
+  "栈": "Stacks",
+  "堆": "Heaps",
+  "贪心算法": "Greedy",
+  "动态规划": "Dynamic Programming",
+  "多维动态规划": "Multi-Dimensional DP",
+  "技巧": "Tricks & Bit Manipulation"
+ },
+ "topics": [
+  "Hashing",
+  "Two Pointers",
+  "Sliding Window",
+  "Substrings",
+  "Arrays",
+  "Matrices",
+  "Linked Lists",
+  "Binary Trees",
+  "Graphs",
+  "Backtracking",
+  "Binary Search",
+  "Stacks",
+  "Heaps",
+  "Greedy",
+  "Dynamic Programming",
+  "Multi-Dimensional DP",
+  "Tricks & Bit Manipulation"
+ ],
+ "problems": {
+  "1": {
+   "name": "Two Sum",
+   "topic": "Hashing"
+  },
+  "2": {
+   "name": "Add Two Numbers",
+   "topic": "Linked Lists"
+  },
+  "3": {
+   "name": "Longest Substring Without Repeating Characters",
+   "topic": "Sliding Window"
+  },
+  "4": {
+   "name": "Median of Two Sorted Arrays",
+   "topic": "Binary Search"
+  },
+  "5": {
+   "name": "Longest Palindromic Substring",
+   "topic": "Multi-Dimensional DP"
+  },
+  "11": {
+   "name": "Container With Most Water",
+   "topic": "Two Pointers"
+  },
+  "15": {
+   "name": "3Sum",
+   "topic": "Two Pointers"
+  },
+  "17": {
+   "name": "Letter Combinations of a Phone Number",
+   "topic": "Backtracking"
+  },
+  "19": {
+   "name": "Remove Nth Node From End of List",
+   "topic": "Linked Lists"
+  },
+  "20": {
+   "name": "Valid Parentheses",
+   "topic": "Stacks"
+  },
+  "21": {
+   "name": "Merge Two Sorted Lists",
+   "topic": "Linked Lists"
+  },
+  "22": {
+   "name": "Generate Parentheses",
+   "topic": "Backtracking"
+  },
+  "23": {
+   "name": "Merge k Sorted Lists",
+   "topic": "Linked Lists"
+  },
+  "24": {
+   "name": "Swap Nodes in Pairs",
+   "topic": "Linked Lists"
+  },
+  "25": {
+   "name": "Reverse Nodes in k-Group",
+   "topic": "Linked Lists"
+  },
+  "31": {
+   "name": "Next Permutation",
+   "topic": "Tricks & Bit Manipulation"
+  },
+  "32": {
+   "name": "Longest Valid Parentheses",
+   "topic": "Dynamic Programming"
+  },
+  "33": {
+   "name": "Search in Rotated Sorted Array",
+   "topic": "Binary Search"
+  },
+  "34": {
+   "name": "Find First and Last Position of Element in Sorted Array",
+   "topic": "Binary Search"
+  },
+  "35": {
+   "name": "Search Insert Position",
+   "topic": "Binary Search"
+  },
+  "39": {
+   "name": "Combination Sum",
+   "topic": "Backtracking"
+  },
+  "41": {
+   "name": "First Missing Positive",
+   "topic": "Arrays"
+  },
+  "42": {
+   "name": "Trapping Rain Water",
+   "topic": "Two Pointers"
+  },
+  "45": {
+   "name": "Jump Game II",
+   "topic": "Greedy"
+  },
+  "46": {
+   "name": "Permutations",
+   "topic": "Backtracking"
+  },
+  "48": {
+   "name": "Rotate Image",
+   "topic": "Matrices"
+  },
+  "49": {
+   "name": "Group Anagrams",
+   "topic": "Hashing"
+  },
+  "51": {
+   "name": "N-Queens",
+   "topic": "Backtracking"
+  },
+  "53": {
+   "name": "Maximum Subarray",
+   "topic": "Arrays"
+  },
+  "54": {
+   "name": "Spiral Matrix",
+   "topic": "Matrices"
+  },
+  "55": {
+   "name": "Jump Game",
+   "topic": "Greedy"
+  },
+  "56": {
+   "name": "Merge Intervals",
+   "topic": "Arrays"
+  },
+  "62": {
+   "name": "Unique Paths",
+   "topic": "Multi-Dimensional DP"
+  },
+  "64": {
+   "name": "Minimum Path Sum",
+   "topic": "Multi-Dimensional DP"
+  },
+  "70": {
+   "name": "Climbing Stairs",
+   "topic": "Dynamic Programming"
+  },
+  "72": {
+   "name": "Edit Distance",
+   "topic": "Multi-Dimensional DP"
+  },
+  "73": {
+   "name": "Set Matrix Zeroes",
+   "topic": "Matrices"
+  },
+  "74": {
+   "name": "Search a 2D Matrix",
+   "topic": "Binary Search"
+  },
+  "75": {
+   "name": "Sort Colors",
+   "topic": "Tricks & Bit Manipulation"
+  },
+  "76": {
+   "name": "Minimum Window Substring",
+   "topic": "Substrings"
+  },
+  "78": {
+   "name": "Subsets",
+   "topic": "Backtracking"
+  },
+  "79": {
+   "name": "Word Search",
+   "topic": "Backtracking"
+  },
+  "84": {
+   "name": "Largest Rectangle in Histogram",
+   "topic": "Stacks"
+  },
+  "94": {
+   "name": "Binary Tree Inorder Traversal",
+   "topic": "Binary Trees"
+  },
+  "98": {
+   "name": "Validate Binary Search Tree",
+   "topic": "Binary Trees"
+  },
+  "101": {
+   "name": "Symmetric Tree",
+   "topic": "Binary Trees"
+  },
+  "102": {
+   "name": "Binary Tree Level Order Traversal",
+   "topic": "Binary Trees"
+  },
+  "104": {
+   "name": "Maximum Depth of Binary Tree",
+   "topic": "Binary Trees"
+  },
+  "105": {
+   "name": "Construct Binary Tree from Preorder and Inorder Traversal",
+   "topic": "Binary Trees"
+  },
+  "108": {
+   "name": "Convert Sorted Array to Binary Search Tree",
+   "topic": "Binary Trees"
+  },
+  "114": {
+   "name": "Flatten Binary Tree to Linked List",
+   "topic": "Binary Trees"
+  },
+  "118": {
+   "name": "Pascal's Triangle",
+   "topic": "Dynamic Programming"
+  },
+  "121": {
+   "name": "Best Time to Buy and Sell Stock",
+   "topic": "Greedy"
+  },
+  "124": {
+   "name": "Binary Tree Maximum Path Sum",
+   "topic": "Binary Trees"
+  },
+  "128": {
+   "name": "Longest Consecutive Sequence",
+   "topic": "Hashing"
+  },
+  "131": {
+   "name": "Palindrome Partitioning",
+   "topic": "Backtracking"
+  },
+  "136": {
+   "name": "Single Number",
+   "topic": "Tricks & Bit Manipulation"
+  },
+  "138": {
+   "name": "Copy List with Random Pointer",
+   "topic": "Linked Lists"
+  },
+  "139": {
+   "name": "Word Break",
+   "topic": "Dynamic Programming"
+  },
+  "141": {
+   "name": "Linked List Cycle",
+   "topic": "Linked Lists"
+  },
+  "142": {
+   "name": "Linked List Cycle II",
+   "topic": "Linked Lists"
+  },
+  "146": {
+   "name": "LRU Cache",
+   "topic": "Linked Lists"
+  },
+  "148": {
+   "name": "Sort List",
+   "topic": "Linked Lists"
+  },
+  "152": {
+   "name": "Maximum Product Subarray",
+   "topic": "Dynamic Programming"
+  },
+  "153": {
+   "name": "Find Minimum in Rotated Sorted Array",
+   "topic": "Binary Search"
+  },
+  "155": {
+   "name": "Min Stack",
+   "topic": "Stacks"
+  },
+  "160": {
+   "name": "Intersection of Two Linked Lists",
+   "topic": "Linked Lists"
+  },
+  "169": {
+   "name": "Majority Element",
+   "topic": "Tricks & Bit Manipulation"
+  },
+  "189": {
+   "name": "Rotate Array",
+   "topic": "Arrays"
+  },
+  "198": {
+   "name": "House Robber",
+   "topic": "Dynamic Programming"
+  },
+  "199": {
+   "name": "Binary Tree Right Side View",
+   "topic": "Binary Trees"
+  },
+  "200": {
+   "name": "Number of Islands",
+   "topic": "Graphs"
+  },
+  "206": {
+   "name": "Reverse Linked List",
+   "topic": "Linked Lists"
+  },
+  "207": {
+   "name": "Course Schedule",
+   "topic": "Graphs"
+  },
+  "208": {
+   "name": "Implement Trie (Prefix Tree)",
+   "topic": "Graphs"
+  },
+  "215": {
+   "name": "Kth Largest Element in an Array",
+   "topic": "Heaps"
+  },
+  "226": {
+   "name": "Invert Binary Tree",
+   "topic": "Binary Trees"
+  },
+  "230": {
+   "name": "Kth Smallest Element in a BST",
+   "topic": "Binary Trees"
+  },
+  "234": {
+   "name": "Palindrome Linked List",
+   "topic": "Linked Lists"
+  },
+  "236": {
+   "name": "Lowest Common Ancestor of a Binary Tree",
+   "topic": "Binary Trees"
+  },
+  "238": {
+   "name": "Product of Array Except Self",
+   "topic": "Arrays"
+  },
+  "239": {
+   "name": "Sliding Window Maximum",
+   "topic": "Substrings"
+  },
+  "240": {
+   "name": "Search a 2D Matrix II",
+   "topic": "Matrices"
+  },
+  "279": {
+   "name": "Perfect Squares",
+   "topic": "Dynamic Programming"
+  },
+  "283": {
+   "name": "Move Zeroes",
+   "topic": "Two Pointers"
+  },
+  "287": {
+   "name": "Find the Duplicate Number",
+   "topic": "Tricks & Bit Manipulation"
+  },
+  "295": {
+   "name": "Find Median from Data Stream",
+   "topic": "Heaps"
+  },
+  "300": {
+   "name": "Longest Increasing Subsequence",
+   "topic": "Dynamic Programming"
+  },
+  "322": {
+   "name": "Coin Change",
+   "topic": "Dynamic Programming"
+  },
+  "347": {
+   "name": "Top K Frequent Elements",
+   "topic": "Heaps"
+  },
+  "394": {
+   "name": "Decode String",
+   "topic": "Stacks"
+  },
+  "416": {
+   "name": "Partition Equal Subset Sum",
+   "topic": "Dynamic Programming"
+  },
+  "437": {
+   "name": "Path Sum III",
+   "topic": "Binary Trees"
+  },
+  "438": {
+   "name": "Find All Anagrams in a String",
+   "topic": "Sliding Window"
+  },
+  "543": {
+   "name": "Diameter of Binary Tree",
+   "topic": "Binary Trees"
+  },
+  "560": {
+   "name": "Subarray Sum Equals K",
+   "topic": "Substrings"
+  },
+  "739": {
+   "name": "Daily Temperatures",
+   "topic": "Stacks"
+  },
+  "763": {
+   "name": "Partition Labels",
+   "topic": "Greedy"
+  },
+  "994": {
+   "name": "Rotting Oranges",
+   "topic": "Graphs"
+  },
+  "1143": {
+   "name": "Longest Common Subsequence",
+   "topic": "Multi-Dimensional DP"
+  }
+ }
+}

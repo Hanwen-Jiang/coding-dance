@@ -1,0 +1,121 @@
+{
+ "slug": "prefix-sum",
+ "name": "Arrays & Prefix Sums",
+ "lede": "Direct array access by index is O(1), but computing the sum of a range normally requires adding elements one by one. By precomputing prefix sums, any range sum reduces to the difference of two numbers; conversely, a difference array turns \"add x to every element in a range\" into updating just two positions.",
+ "sections": [
+  {
+   "key": "range",
+   "t": "Prefix Sum: Range Sum Query",
+   "body": [
+    "Define <code>pre[i]</code> as the sum of the first i elements: <code>pre[0] = 0</code>, <code>pre[i + 1] = pre[i] + nums[i]</code>. Adding an extra slot with <code>pre[0] = 0</code> lets ranges starting at index 0 use the exact same formula.",
+    "The sum of range <code>[left, right]</code> = sum of the first right + 1 elements − sum of the first left elements = <code>pre[right + 1] - pre[left]</code>. Preprocessing takes O(n), and each subsequent query is O(1).",
+    "\"Subarray Sum Equals K\" (560) asks how many pairs satisfy <code>pre[j] - pre[i] == k</code>; recording seen prefix sums in a hash map lets you count them in a single pass."
+   ],
+   "points": [
+    {
+     "body": "<code>pre</code> has length 1 greater than <code>nums</code>, and <code>pre[i]</code> does not include <code>nums[i]</code>. Remember that \"pre[i] is the sum of the first i elements\" and you won't mix it up.",
+     "t": "Off-by-One Indexing"
+    },
+    {
+     "body": "A 2D prefix sum <code>pre[i][j]</code> stores the sum of the top-left i×j rectangle, and any subrectangle sum can be computed by adding and subtracting its four corners (inclusion-exclusion).",
+     "t": "Same for 2D"
+    }
+   ],
+   "codes": [
+    {
+     "key": "range",
+     "t": "Prefix Sum Array",
+     "note": null
+    },
+    {
+     "key": "range_acc",
+     "t": "Concise Version: accumulate",
+     "note": "<code>accumulate</code> computes the prefix sums in one line, with <code>initial=0</code> prepending the leading 0."
+    }
+   ],
+   "demo": {
+    "title": "Prefix Sum: Range Sum Query",
+    "legend": [
+     [
+      "a",
+      "Computing / in use"
+     ],
+     [
+      "e",
+      "Current query range"
+     ],
+     [
+      "c",
+      "Already computed"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example",
+      "note": "nums = [-2,0,3,-5,2,-1], queries [0,2] [2,5] [0,5]"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "diff",
+   "t": "Difference Array: Range Addition",
+   "body": [
+    "The inverse of a prefix sum is a <b>difference array</b>: <code>diff[i] = ans[i] - ans[i - 1]</code>. Adding x to every element in range <code>[l, r]</code> only changes two places in the difference array: <code>diff[l] += x</code> (adds x starting at l) and <code>diff[r + 1] -= x</code> (removes x right after r).",
+    "Once all updates are applied, taking one prefix sum over the difference array recovers the final value at every position. Doing m range updates plus one final prefix sum takes O(n + m) total, whereas updating directly takes O(n·m)."
+   ],
+   "points": [
+    {
+     "body": "<code>diff[r + 1]</code> would go out of bounds when <code>r</code> is the last index; allocating <code>n + 1</code> slots avoids a boundary check.",
+     "t": "One Extra Slot"
+    },
+    {
+     "body": "Flight labels run from 1 to n, so converting to 0-based array indices shifts by 1: the range is <code>[first - 1, last - 1]</code>, making the subtraction index <code>last</code>.",
+     "t": "1-Based Problem Indices"
+    }
+   ],
+   "codes": [
+    {
+     "key": "diff",
+     "t": "Difference Array",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "Difference Array: Range Addition",
+    "legend": [
+     [
+      "a",
+      "Positions updated in this step"
+     ],
+     [
+      "e",
+      "Flights covered by this booking"
+     ],
+     [
+      "c",
+      "Already reconstructed"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example 1",
+      "note": "bookings = [[1,2,10],[2,3,20],[2,5,25]], n = 5"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  }
+ ]
+}

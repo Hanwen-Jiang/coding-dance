@@ -1,0 +1,107 @@
+{
+ "id": 23,
+ "name": "Merge k Sorted Lists",
+ "topic": "Linked Lists",
+ "excerpt": "You are given an array of k linked-lists, each sorted in ascending order. Merge all of them into one sorted linked-list.",
+ "statementHtml": "<p>You are given an array of linked lists, each sorted in ascending order.</p>\n\n<p>Merge all the linked lists into one sorted linked list and return the merged list.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<pre><strong>Input: </strong>lists = [[1,4,5],[1,3,4],[2,6]]\n<strong>Output: </strong>[1,1,2,3,4,4,5,6]\n<strong>Explanation: </strong>The linked lists are:\n[\n  1-&gt;4-&gt;5,\n  1-&gt;3-&gt;4,\n  2-&gt;6\n]\nmerging them into one sorted list:\n1-&gt;1-&gt;2-&gt;3-&gt;4-&gt;4-&gt;5-&gt;6\n</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre><strong>Input: </strong>lists = []\n<strong>Output: </strong>[]\n</pre>\n\n<p><strong>Example 3:</strong></p>\n\n<pre><strong>Input: </strong>lists = [[]]\n<strong>Output: </strong>[]\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>k == lists.length</code></li>\n\t<li><code>0 &lt;= k &lt;= 10^4</code></li>\n\t<li><code>0 &lt;= lists[i].length &lt;= 500</code></li>\n\t<li><code>-10^4 &lt;= lists[i][j] &lt;= 10^4</code></li>\n\t<li><code>lists[i]</code> is sorted in <strong>ascending order</strong>.</li>\n\t<li>The sum of <code>lists[i].length</code> will not exceed <code>10^4</code>.</li>\n</ul>",
+ "h1": "Merge k sorted lists—let a heap tell you which is smallest",
+ "lede": "When merging two lists, you just compare two heads. With k lists, you need the smallest among k heads. Put those k heads into a min-heap, pop the smallest to attach to the result, and push its next node back into the heap.",
+ "hints": [
+  {
+   "body": [
+    "The idea is the same: the next node to attach must be the current head of one of the lists.",
+    "The only difference is having k candidates instead of 2, so scanning them linearly would take <code>O(k)</code>."
+   ],
+   "t": "Relation to merging two lists"
+  },
+  {
+   "body": [
+    "Keep each list's current head in a min-heap so finding the minimum and inserting a new node both take <code>O(log k)</code>.",
+    "The heap holds at most k nodes at any time."
+   ],
+   "t": "Find the minimum with a heap"
+  },
+  {
+   "body": [
+    "Attach the popped node to the result. If it has a next node, push that next node into the heap as the new head of that list.",
+    "Once the heap is empty, the merge is complete."
+   ],
+   "t": "After popping a node"
+  }
+ ],
+ "points": [
+  {
+   "body": "When values tie, Python compares the next item in the tuple. Since <code>ListNode</code> isn't comparable, put the list index in between.",
+   "t": "Include an index in the heap"
+  },
+  {
+   "body": "Filter out empty lists with <code>if node</code> when initializing the heap.",
+   "t": "Skip empty lists"
+  },
+  {
+   "body": "With n total nodes, each enters and leaves the heap once: time O(n log k), space O(k).",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Min-Heap",
+   "note": null
+  },
+  {
+   "key": "dc",
+   "t": "Alternative: Divide and Conquer (Pairwise Merge)",
+   "note": "Each round merges adjacent pairs of lists into one, halving the number of lists until only one remains. Complexity is also O(n log k)."
+  },
+  {
+   "t": "Concise: heapq.merge",
+   "note": "heapq.merge uses a min-heap for multi-way merging internally. Wrap each list as a generator, merge by node value, and link the nodes in sequence."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "a",
+    "Current head nodes"
+   ],
+   [
+    "d",
+    "Already attached / Dummy node"
+   ],
+   [
+    "e",
+    "Min-heap top"
+   ],
+   [
+    "c",
+    "Just popped / pushed / attached"
+   ],
+   [
+    "k",
+    "Result list"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "lists = [[1,4,5],[1,3,4],[2,6]]"
+   },
+   {
+    "label": "Four lists",
+    "note": "lists = [[3,9],[1,7,8],[2],[4,5,6]]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Min-Heap",
+    "note": null
+   },
+   {
+    "t": "Divide & Conquer Pairwise Merge",
+    "note": "Same as the alternative solution: each round merges adjacent pairs of lists (just like \"Merge Two Sorted Lists\"), halving the count until only one list remains."
+   }
+  ]
+ }
+}

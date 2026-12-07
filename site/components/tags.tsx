@@ -1,14 +1,18 @@
+"use client";
+
 import { Chip } from "@heroui/react";
 import clsx from "clsx";
 
+import { levelLabel, statusLabel, useLocale } from "@/lib/i18n";
 import type { Level, Status, Tier } from "@/lib/types";
 
 const LEVEL_COLOR = { 简单: "success", 中等: "warning", 困难: "danger" } as const;
 
 export function LevelChip({ level, size = "sm" }: { level: Level; size?: "sm" | "md" }) {
+  const locale = useLocale();
   return (
     <Chip color={LEVEL_COLOR[level]} size={size} variant="soft">
-      {level}
+      {levelLabel(level, locale)}
     </Chip>
   );
 }
@@ -46,10 +50,12 @@ const STATUS_DOT: Record<Status, string> = {
 };
 
 export function StatusDot({ status, withLabel = true, className }: { status: Status; withLabel?: boolean; className?: string }) {
+  const locale = useLocale();
+  const label = statusLabel(status, locale);
   return (
     <span className={clsx("inline-flex items-center gap-1.5 text-xs text-muted", className)}>
       <span aria-hidden className={clsx("size-2 rounded-full", STATUS_DOT[status])} />
-      {withLabel ? status : <span className="sr-only">{status}</span>}
+      {withLabel ? label : <span className="sr-only">{label}</span>}
     </span>
   );
 }

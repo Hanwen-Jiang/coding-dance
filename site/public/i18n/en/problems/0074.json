@@ -1,0 +1,92 @@
+{
+ "id": 74,
+ "name": "Search a 2D Matrix",
+ "topic": "Binary Search",
+ "excerpt": "Given a sorted m x n integer matrix where rows are ordered end-to-end, return true if target exists in O(log(m * n)) time.",
+ "statementHtml": "<p>You are given an <code>m x n</code> integer matrix with the following two properties:</p>\n\n<ul>\n\t<li>Each row is sorted in non-decreasing order.</li>\n\t<li>The first integer of each row is greater than the last integer of the previous row.</li>\n</ul>\n\n<p>Given an integer <code>target</code>, return <code>true</code> if <code>target</code> is in <code>matrix</code> or <code>false</code> otherwise.</p>\n\n<p>You must write a solution in <code>O(log(m * n))</code> time complexity.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n<img alt=\"\" src=\"/api/raw/problems/images/0074/mat.jpg\" style=\"width: 322px; height: 242px;\" />\n<pre>\n<strong>Input:</strong> matrix = [[1,3,5,7],[10,11,16,20],[23,30,34,60]], target = 3\n<strong>Output:</strong> true\n</pre>\n\n<p><strong>Example 2:</strong></p>\n<img alt=\"\" src=\"/api/raw/problems/images/0074/mat2.jpg\" style=\"width: 322px; height: 242px;\" />\n<pre>\n<strong>Input:</strong> matrix = [[1,3,5,7],[10,11,16,20],[23,30,34,60]], target = 13\n<strong>Output:</strong> false\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>m == matrix.length</code></li>\n\t<li><code>n == matrix[i].length</code></li>\n\t<li><code>1 &lt;= m, n &lt;= 100</code></li>\n\t<li><code>-10<sup>4</sup> &lt;= matrix[i][j], target &lt;= 10<sup>4</sup></code></li>\n</ul>",
+ "h1": "Search a 2D Matrix: Flatten It into One Row",
+ "lede": "Each row is sorted, and the first element of each row is greater than the last element of the previous row. Concatenating the rows one after another produces a single sorted array. Binary search over this virtual array by mapping 1D index k to row k // n and column k % n.",
+ "hints": [
+  {
+   "body": [
+    "Row 0 followed by row 1 followed by row 2... concatenated together, the entire sequence is sorted in non-decreasing order."
+   ],
+   "t": "It Is Actually One Sorted Array"
+  },
+  {
+   "body": [
+    "The matrix has <code>n</code> columns. A 1D index <code>k</code> maps to <code>matrix[k // n][k % n]</code>.",
+    "You don't need to actually concatenate the rows—just compute the coordinates on the fly during binary search."
+   ],
+   "t": "How to Convert Indices"
+  },
+  {
+   "body": [
+    "First binary search for the last row whose first element ≤ target, then binary search within that row. The time complexity is the same."
+   ],
+   "t": "An Alternative Approach"
+  }
+ ],
+ "points": [
+  {
+   "body": "The row index is k // n and the column index is k % n. Using the row count m instead is a common mistake.",
+   "t": "Divide by Column Count n"
+  },
+  {
+   "body": "Problem 240 only guarantees each row and column is sorted, without continuity between rows, so you can't flatten it into one array—you have to start from the top-right corner.",
+   "t": "Distinguish from Problem 240"
+  },
+  {
+   "body": "Time O(log(m·n)), Space O(1).",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard Solution: Binary Search as a 1D Array",
+   "note": null
+  },
+  {
+   "t": "Concise Solution: bisect with key",
+   "note": "Since Python 3.10, bisect supports the key parameter, and range does not actually allocate a list."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "e",
+    "Still in search range"
+   ],
+   [
+    "a",
+    "mid"
+   ],
+   [
+    "d",
+    "Eliminated"
+   ],
+   [
+    "c",
+    "Found"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "target = 3"
+   },
+   {
+    "label": "Example 2",
+    "note": "target = 13"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard Solution",
+    "note": null
+   }
+  ]
+ }
+}

@@ -1,0 +1,97 @@
+{
+ "id": 70,
+ "name": "Climbing Stairs",
+ "topic": "Dynamic Programming",
+ "excerpt": "You are climbing a staircase of n steps. Each time you can climb 1 or 2 steps. How many distinct ways can you climb to the top?",
+ "statementHtml": "<p>You are climbing a staircase. It takes <code>n</code>&nbsp;steps to reach the top.</p>\n\n<p>Each time you can either climb <code>1</code> or <code>2</code> steps. In how many distinct ways can you climb to the top?</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<pre>\n<strong>Input:</strong> n = 2\n<strong>Output:</strong> 2\n<strong>Explanation:</strong> There are two ways to climb to the top.\n1. 1 step + 1 step\n2. 2 steps</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> n = 3\n<strong>Output:</strong> 3\n<strong>Explanation:</strong> There are three ways to climb to the top.\n1. 1 step + 1 step + 1 step\n2. 1 step + 2 steps\n3. 2 steps + 1 step\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>1 &lt;= n &lt;= 45</code></li>\n</ul>",
+ "h1": "Climbing Stairs: Look at How the Last Step Is Taken",
+ "lede": "To reach step n on your final move, you either took 1 step from step n − 1 or 2 steps from step n − 2. These two sets of paths don't overlap, so their counts add up: f(n) = f(n − 1) + f(n − 2).",
+ "hints": [
+  {
+   "body": [
+    "To end up on step <code>n</code>, the previous step could only have been step <code>n - 1</code> or step <code>n - 2</code>."
+   ],
+   "t": "Focus only on the last step"
+  },
+  {
+   "body": [
+    "Let <code>dp[i]</code> be the number of ways to reach step <code>i</code>, so <code>dp[i] = dp[i - 1] + dp[i - 2]</code>.",
+    "Base cases: <code>dp[0] = 1</code> (standing still counts as 1 way), <code>dp[1] = 1</code>."
+   ],
+   "t": "Write the recurrence"
+  },
+  {
+   "body": [
+    "Computing <code>dp[i]</code> only uses the previous two terms, so two rolling variables suffice in O(1) space. This is the Fibonacci sequence."
+   ],
+   "t": "Only the previous two numbers are needed"
+  }
+ ],
+ "points": [
+  {
+   "body": "Rather than rigidly thinking \"0 steps has 1 way,\" it makes dp[2] = dp[1] + dp[0] = 2 work out. You can also start directly from dp[1]=1, dp[2]=2.",
+   "t": "Meaning of dp[0] = 1"
+  },
+  {
+   "body": "Recursion without memoization recomputes the same subproblems many times and will time out at n = 45.",
+   "t": "Avoid naive recursion"
+  },
+  {
+   "body": "O(n) time; O(1) space with rolling variables.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard Approach: Dynamic Programming",
+   "note": null
+  },
+  {
+   "key": "roll",
+   "t": "Concise Approach: Two Rolling Variables (Space Compression)",
+   "note": "dp[i] only depends on the previous two terms, so keep dp[i-1] and dp[i] in two variables a and b, sliding them forward by one each step. O(1) space."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "a",
+    "Currently computing"
+   ],
+   [
+    "e",
+    "Two terms used"
+   ],
+   [
+    "x",
+    "Base case: given directly, no computation needed"
+   ],
+   [
+    "c",
+    "Answer"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "n = 5",
+    "note": "n = 5"
+   },
+   {
+    "label": "n = 3",
+    "note": "n = 3"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard Approach",
+    "note": null
+   },
+   {
+    "t": "Two Rolling Variables (Space Compression)",
+    "note": "Computing dp[i] only uses dp[i − 1] and dp[i − 2]; earlier values are never needed again. So we only keep two variables a and b, where a is dp[i − 1] and b is dp[i]. At each step, a, b = b, a + b shifts both variables forward by one."
+   }
+  ]
+ }
+}

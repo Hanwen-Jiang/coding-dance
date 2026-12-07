@@ -1,0 +1,190 @@
+{
+ "slug": "bit-manipulation",
+ "name": "Bit Manipulation",
+ "lede": "Integers are stored as sequences of binary bits, and bitwise operators act directly on those bits: AND (&), OR (|), XOR (^), NOT (~), left shift (<<), and right shift (>>). A few handy tricks: n & (n − 1) clears the lowest set bit; x ^ x = 0 and x ^ 0 = x, so identical numbers cancel out; i >> 1 drops the lowest bit of i, and i & 1 extracts it.",
+ "sections": [
+  {
+   "key": "count",
+   "t": "Count Set Bits: n & (n − 1)",
+   "body": [
+    "Subtracting 1 turns the lowest 1-bit of n into 0 and flips all trailing 0-bits to its right into 1s. Bitwise AND with n turns those trailing bits back to 0 and wipes out that lowest 1-bit—effectively <b>clearing the lowest set bit</b>.",
+    "Repeat until n becomes 0; the number of iterations equals the number of 1-bits. This loops only as many times as there are set bits, which is faster than checking all 32 bits one by one."
+   ],
+   "points": [
+    {
+     "body": "<code>n &gt; 0 and n &amp; (n - 1) == 0</code>: a power of two has exactly one 1-bit, so clearing it yields 0.",
+     "t": "Power of Two Check"
+    },
+    {
+     "body": "<code>n &amp; -n</code> keeps only the lowest 1-bit (known as lowbit in Fenwick trees).",
+     "t": "Isolating the Lowest Set Bit"
+    }
+   ],
+   "codes": [
+    {
+     "key": "count",
+     "t": "Clear Lowest Set Bit",
+     "note": null
+    },
+    {
+     "key": "count_bin",
+     "t": "Concise Version: bin().count",
+     "note": "In Python 3.10+, you can also use <code>n.bit_count()</code>."
+    }
+   ],
+   "demo": {
+    "title": "Count Set Bits: n & (n − 1)",
+    "legend": [
+     [
+      "a",
+      "Lowest set bit"
+     ],
+     [
+      "e",
+      "Bits flipped by borrowing in n − 1"
+     ],
+     [
+      "w",
+      "Just cleared 1-bit"
+     ],
+     [
+      "c",
+      "1"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "n = 44",
+      "note": "n = 44 (binary 101100)"
+     },
+     {
+      "label": "n = 11",
+      "note": "n = 11 (binary 1011)"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "xor",
+   "t": "XOR Cancellation: Missing Number",
+   "body": [
+    "One number is missing from the n + 1 integers 0 through n, and the remaining n are stored in nums. XOR all numbers from 0 to n together with all elements in nums: every number appearing twice cancels out (<code>x ^ x = 0</code>), leaving only the number that appeared once—the missing number.",
+    "Because XOR is commutative and associative, order does not matter, so we can fold it in a single pass: XOR index i and nums[i] together, then XOR n at the end. \"Single Number\" (136) relies on the exact same principle."
+   ],
+   "points": [
+    {
+     "body": "You could also subtract the sum of nums from the sum of 0..n, but summing large numbers can overflow whereas XOR never does.",
+     "t": "No Overflow"
+    },
+    {
+     "body": "While the accumulator can start at 0, initializing it to n saves the extra step of XORing n at the end.",
+     "t": "x ^ 0 = x"
+    }
+   ],
+   "codes": [
+    {
+     "key": "xor",
+     "t": "XOR Indices and Values Together",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "XOR Cancellation: Missing Number",
+    "legend": [
+     [
+      "a",
+      "Value XORed in this step / changed bits"
+     ],
+     [
+      "d",
+      "Processed / canceled out"
+     ],
+     [
+      "c",
+      "Answer"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example 1",
+      "note": "nums = [3,0,1]"
+     },
+     {
+      "label": "Example 3",
+      "note": "nums = [9,6,4,2,3,5,7,0,1]"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "bits-dp",
+   "t": "Bit Shifting: Counting Bits",
+   "body": [
+    "Find the number of 1-bits in the binary representation of every integer from 0 to n. <code>i &gt;&gt; 1</code> drops the lowest bit of i—which is smaller than i and therefore already computed—while the dropped bit is <code>i &amp; 1</code>. Thus <code>ans[i] = ans[i &gt;&gt; 1] + (i &amp; 1)</code> in O(1) per number.",
+    "This combines bit manipulation with dynamic programming: deriving answers for larger numbers from smaller ones."
+   ],
+   "points": [
+    {
+     "body": "<code>ans[i] = ans[i &amp; (i - 1)] + 1</code> also works, since clearing the lowest 1-bit gives a smaller number too.",
+     "t": "Alternative with i & (i − 1)"
+    },
+    {
+     "body": "<code>ans[0] = 0</code>, and the loop starts from 1.",
+     "t": "Base Case"
+    }
+   ],
+   "codes": [
+    {
+     "key": "bits-dp",
+     "t": "ans[i >> 1] + (i & 1)",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "Bit Shifting: Counting Bits",
+    "legend": [
+     [
+      "a",
+      "Computing ans[i]"
+     ],
+     [
+      "e",
+      "Referenced ans[i >> 1]"
+     ],
+     [
+      "x",
+      "Base case"
+     ],
+     [
+      "c",
+      "Computed"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "n = 10",
+      "note": "n = 10"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  }
+ ]
+}

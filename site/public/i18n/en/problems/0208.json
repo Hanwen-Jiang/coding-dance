@@ -1,0 +1,93 @@
+{
+ "id": 208,
+ "name": "Implement Trie (Prefix Tree)",
+ "topic": "Graphs",
+ "excerpt": "Implement a Trie (prefix tree) data structure with insert, search, and startsWith operations for lowercase English strings.",
+ "statementHtml": "<p>A <strong><a href=\"https://en.wikipedia.org/wiki/Trie\" target=\"_blank\">Trie</a></strong> (pronounced as \"try\") or <strong>prefix tree</strong> is a tree data structure used to efficiently store and retrieve keys in a dataset of strings. There are various applications of this data structure, such as autocomplete and spellchecker.</p>\n\n<p>Implement the Trie class:</p>\n\n<ul>\n\t<li><code>Trie()</code> Initializes the trie object.</li>\n\t<li><code>void insert(String word)</code> Inserts the string <code>word</code> into the trie.</li>\n\t<li><code>boolean search(String word)</code> Returns <code>true</code> if the string <code>word</code> is in the trie (i.e., was inserted before), and <code>false</code> otherwise.</li>\n\t<li><code>boolean startsWith(String prefix)</code> Returns <code>true</code> if there is a previously inserted string <code>word</code> that has the prefix <code>prefix</code>, and <code>false</code> otherwise.</li>\n</ul>\n\n<p>&nbsp;</p>\n\n<p><strong>Example:</strong></p>\n\n<pre>\n<strong>Input</strong>\n[\"Trie\", \"insert\", \"search\", \"search\", \"startsWith\", \"insert\", \"search\"]\n[[], [\"apple\"], [\"apple\"], [\"app\"], [\"app\"], [\"app\"], [\"app\"]]\n<strong>Output</strong>\n[null, null, true, false, true, null, true]\n\n<strong>Explanation</strong>\nTrie trie = new Trie();\ntrie.insert(\"apple\");\ntrie.search(\"apple\");   // return True\ntrie.search(\"app\");     // return False\ntrie.startsWith(\"app\"); // return True\ntrie.insert(\"app\");\ntrie.search(\"app\");     // return True\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>1 &lt;= word.length, prefix.length &lt;= 2000</code></li>\n\t<li><code>word</code> and <code>prefix</code> consist only of lowercase English letters.</li>\n\t<li>At most <code>3 * 10<sup>4</sup></code> calls <strong>in total</strong> will be made to <code>insert</code>, <code>search</code>, and <code>startsWith</code>.</li>\n</ul>",
+ "h1": "Prefix Tree: Share Common Prefixes Once",
+ "lede": "Each node represents a prefix, and each outgoing edge is a letter. Inserting a word walks down letter by letter, creating missing nodes along the way, and marks the final node as a word ending. search requires both reaching the node and seeing the end mark, while startsWith only requires reaching the node.",
+ "hints": [
+  {
+   "body": [
+    "<code>children</code>: letter → child node. When limited to lowercase letters, a length-26 array also works.",
+    "<code>is_end</code>: whether any word ends at this node."
+   ],
+   "t": "What each node stores"
+  },
+  {
+   "body": [
+    "Starting from the root, for each letter of the word: create the child node if missing, then step down into it. Finally, set the ending node's <code>is_end</code> to True."
+   ],
+   "t": "insert"
+  },
+  {
+   "body": [
+    "Both walk down letter by letter and return False if any edge is missing.",
+    "At the end, search also requires <code>is_end</code> to be True, whereas startsWith does not. After inserting apple, search(\"app\") is False while startsWith(\"app\") is True."
+   ],
+   "t": "Difference between search and startsWith"
+  }
+ ],
+ "points": [
+  {
+   "body": "Without is_end, you couldn't tell whether app was inserted as a word or is only a prefix of apple.",
+   "t": "The end marker is essential"
+  },
+  {
+   "body": "car and cat share the two nodes c → a, which is why it's called a prefix tree.",
+   "t": "Common prefixes stored once"
+  },
+  {
+   "body": "Each operation takes O(L) time, where L is the word length. Space is the total number of letters across all inserted words times the node size.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Node class + 26-way array",
+   "note": null
+  },
+  {
+   "t": "Concise: Nested dicts",
+   "note": "Each node is simply a dict, and the key \"#\" marks that a word ends here."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "a",
+    "Current node"
+   ],
+   [
+    "e",
+    "Traversed path"
+   ],
+   [
+    "c",
+    "Word ending (is_end)"
+   ],
+   [
+    "w",
+    "New node / lookup failed"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example",
+    "note": "insert apple, search apple, search app, startsWith app, insert app, search app"
+   },
+   {
+    "label": "Branching",
+    "note": "insert car, cat, do then query"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard solution",
+    "note": null
+   }
+  ]
+ }
+}

@@ -1,0 +1,101 @@
+{
+ "id": 34,
+ "name": "Find First and Last Position of Element in Sorted Array",
+ "topic": "Binary Search",
+ "excerpt": "Given a non-decreasing integer array nums and a target, find the starting and ending positions of target in O(log n) time, or return [-1, -1].",
+ "statementHtml": "<p>Given an array of integers <code>nums</code> sorted in non-decreasing order, find the starting and ending position of a given <code>target</code> value.</p>\n\n<p>If <code>target</code> is not found in the array, return <code>[-1, -1]</code>.</p>\n\n<p>You must&nbsp;write an algorithm with&nbsp;<code>O(log n)</code> runtime complexity.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [<code>5,7,7,8,8,10]</code>, target = 8\n<strong>Output:</strong> [3,4]</pre>\n\n<p><strong>Example&nbsp;2:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [<code>5,7,7,8,8,10]</code>, target = 6\n<strong>Output:</strong> [-1,-1]</pre>\n\n<p><strong>Example 3:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [], target = 0\n<strong>Output:</strong> [-1,-1]</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>0 &lt;= nums.length &lt;= 10<sup>5</sup></code></li>\n\t<li><code>-10<sup>9</sup>&nbsp;&lt;= nums[i]&nbsp;&lt;= 10<sup>9</sup></code></li>\n\t<li><code>nums</code>&nbsp;is a non-decreasing array</li>\n\t<li><code>-10<sup>9</sup>&nbsp;&lt;= target&nbsp;&lt;= 10<sup>9</sup></code></li>\n</ul>",
+ "h1": "Find First and Last Position: Two Calls to lower_bound",
+ "lede": "The first position is the first index ≥ target, and the last position is one before the first index ≥ target + 1. Write one clean lower_bound helper and call it twice.",
+ "hints": [
+  {
+   "body": [
+    "Start position: the first index with value <code>≥ target</code>.",
+    "End position: one before the first index <code>&gt; target</code>, which for integers is one before the first index <code>≥ target + 1</code>."
+   ],
+   "t": "Split into two queries"
+  },
+  {
+   "body": [
+    "<code>lower_bound(x)</code> returns the first index <code>≥ x</code>, or <code>n</code> if every element is smaller than x.",
+    "Use a half-open interval <code>[lo, hi)</code>: when <code>nums[mid] &lt; x</code>, the answer lies to the right so set <code>lo = mid + 1</code>; otherwise mid could be the answer so set <code>hi = mid</code>."
+   ],
+   "t": "Implement lower_bound"
+  },
+  {
+   "body": [
+    "<code>start = lower_bound(target)</code>. If <code>start == n</code> or <code>nums[start] != target</code>, target is absent from the array, so return <code>[-1, -1]</code>."
+   ],
+   "t": "Don't forget to verify existence"
+  }
+ ],
+ "points": [
+  {
+   "body": "Initialize hi to n rather than n-1 so that when all elements are smaller than x, it naturally returns n.",
+   "t": "Half-open interval [lo, hi)"
+  },
+  {
+   "body": "When nums[mid] ≥ x, mid itself may be the answer, so it must not be skipped.",
+   "t": "Set hi = mid without subtracting 1"
+  },
+  {
+   "body": "Two binary searches: O(log n) time, O(1) space.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard Solution: Manual lower_bound",
+   "note": null
+  },
+  {
+   "t": "Concise Version: bisect",
+   "note": "bisect_left is lower_bound, while bisect_right returns the first index &gt; x."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Walkthrough",
+  "legend": [
+   [
+    "e",
+    "Undecided range"
+   ],
+   [
+    "a",
+    "mid"
+   ],
+   [
+    "d",
+    "Confirmed < x"
+   ],
+   [
+    "k",
+    "Confirmed ≥ x"
+   ],
+   [
+    "c",
+    "Answer"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "nums = [5,7,7,8,8,10], target = 8"
+   },
+   {
+    "label": "Example 2",
+    "note": "nums = [5,7,7,8,8,10], target = 6"
+   },
+   {
+    "label": "Long run of duplicates",
+    "note": "nums = [1,3,3,3,3,3,3,5], target = 3"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard Solution",
+    "note": null
+   }
+  ]
+ }
+}

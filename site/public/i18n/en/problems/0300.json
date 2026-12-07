@@ -1,0 +1,95 @@
+{
+ "id": 300,
+ "name": "Longest Increasing Subsequence",
+ "topic": "Dynamic Programming",
+ "excerpt": "Given an integer array nums, return the length of the longest strictly increasing subsequence.",
+ "statementHtml": "<p>Given an integer array <code>nums</code>, return the length of the longest strictly increasing subsequence.</p>\n\n<p>A <strong>subsequence</strong>&nbsp;is a sequence that can be derived from an array by deleting some or no elements without changing the order of the remaining elements. For example, <code>[3,6,2,7]</code> is a <span data-keyword=\"subsequence-array\">subsequence</span> of the array <code>[0,3,1,6,2,2,7]</code>.</p>\n&nbsp;\n\n<p><strong>Example 1:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [10,9,2,5,3,7,101,18]\n<strong>Output:</strong> 4\n<strong>Explanation:</strong> The longest increasing subsequence is [2,3,7,101], therefore the length is 4.\n</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [0,1,0,3,2,3]\n<strong>Output:</strong> 4\n</pre>\n\n<p><strong>Example 3:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [7,7,7,7,7,7,7]\n<strong>Output:</strong> 1\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>1 &lt;= nums.length &lt;= 2500</code></li>\n\t<li><code>-10<sup>4</sup> &lt;= nums[i] &lt;= 10<sup>4</sup></code></li>\n</ul>\n\n<p>&nbsp;</p>\n\n<p><b>Follow up:</b></p>\n\n<ul>\n\t<li>Can you come up with an algorithm that runs in&nbsp;<code>O(n log(n))</code> time complexity?</li>\n</ul>",
+ "h1": "Longest Increasing Subsequence: Track What It Ends With",
+ "lede": "Let dp[i] be the length of the longest increasing subsequence ending at nums[i]. nums[i] can follow any earlier element smaller than it—whichever gives the longest subsequence is the one to extend.",
+ "hints": [
+  {
+   "body": [
+    "Just saying \"the LIS length of the first i elements\" gives no way to transition, because you don't know the last element or whether a new number can extend it.",
+    "Instead, define <code>dp[i]</code> as the length of the longest increasing subsequence <strong>ending at <code>nums[i]</code></strong>."
+   ],
+   "t": "Include the ending element in the state"
+  },
+  {
+   "body": [
+    "For all <code>j &lt; i</code> with <code>nums[j] &lt; nums[i]</code>, <code>dp[i] = max(dp[j] + 1)</code>. If no such j exists, <code>dp[i] = 1</code>.",
+    "The answer is <code>max(dp)</code>, not <code>dp[-1]</code>."
+   ],
+   "t": "Transition"
+  },
+  {
+   "body": [
+    "Maintain <code>tails[k]</code>: the smallest possible tail value of an increasing subsequence of length <code>k + 1</code>. <code>tails</code> is strictly increasing.",
+    "For each incoming number x, binary search for the first element ≥ x and replace it; if none exists, append x. The final length of <code>tails</code> is the answer."
+   ],
+   "t": "Follow up: O(n log n)"
+  }
+ ],
+ "points": [
+  {
+   "body": "The condition is <code>nums[j] &lt; nums[i]</code>; equal elements cannot extend the subsequence. In the binary search version, use bisect_left accordingly.",
+   "t": "Strictly increasing"
+  },
+  {
+   "body": "The longest subsequence may end somewhere in the middle, such as in [1,2,0].",
+   "t": "The answer is max(dp)"
+  },
+  {
+   "body": "The DP approach is O(n²); the tails approach runs one binary search per element, taking O(n log n).",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Dynamic Programming O(n²)",
+   "note": null
+  },
+  {
+   "key": "tails",
+   "t": "Concise: Greedy + Binary Search O(n log n)",
+   "note": "tails[k:k+1] = [x]: when k equals the current length, this acts like append; otherwise it replaces a larger tail."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Walkthrough",
+  "legend": [
+   [
+    "a",
+    "Current nums[i] being computed"
+   ],
+   [
+    "e",
+    "Smaller elements that can be extended"
+   ],
+   [
+    "c",
+    "The one giving the longest subsequence"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "nums = [10,9,2,5,3,7,101,18]"
+   },
+   {
+    "label": "Example 2",
+    "note": "nums = [0,1,0,3,2,3]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Dynamic Programming O(n²)",
+    "note": null
+   },
+   {
+    "t": "Greedy + Binary Search",
+    "note": "Same as the concise approach: tails[k] records \"the smallest possible tail of an increasing subsequence of length k+1\". If the new number is larger than all tails, append it; otherwise use binary search to find the first tail ≥ it and replace it."
+   }
+  ]
+ }
+}

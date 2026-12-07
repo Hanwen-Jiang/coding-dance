@@ -1,0 +1,103 @@
+{
+ "id": 3,
+ "name": "Longest Substring Without Repeating Characters",
+ "topic": "Sliding Window",
+ "excerpt": "Given a string s, find the length of the longest substring without repeating characters.",
+ "statementHtml": "<p>Given a string <code>s</code>, find the length of the <strong>longest <span data-keyword=\"substring-nonempty\">substring</span></strong> without repeating characters.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<pre>\n<strong>Input:</strong> s = \"abcabcbb\"\n<strong>Output:</strong> 3\n<strong>Explanation:</strong> The answer is <code>\"abc\"</code>, with the length of 3. Note that \"bca\" and \"cab\" are also correct answers.\n</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> s = \"bbbbb\"\n<strong>Output:</strong> 1\n<strong>Explanation:</strong> The answer is <code>\"b\"</code>, with the length of 1.\n</pre>\n\n<p><strong>Example 3:</strong></p>\n\n<pre>\n<strong>Input:</strong> s = \"pwwkew\"\n<strong>Output:</strong> 3\n<strong>Explanation:</strong> The answer is <code>\"wke\"</code>, with the length of 3.\n     Notice that the answer must be a <strong>substring</strong>, <code>\"pwke\"</code> is a <em>subsequence</em> and not a substring.\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>0 &lt;= s.length &lt;= 10<sup>5</sup></code></li>\n\t<li><code>s</code> consists of English letters, digits, symbols and spaces.</li>\n</ul>",
+ "h1": "Longest Substring Without Repeating Characters: Expand Right, Shrink Left",
+ "lede": "Maintain a window containing only unique characters. Each step takes in one new character on the right; if it duplicates a character already inside, pop characters from the left until the duplicate is gone.",
+ "hints": [
+  {
+   "body": [
+    "A substring must be contiguous, so two indices <code>l</code> and <code>r</code> can represent a sliding window.",
+    "The goal is to keep all characters inside the window unique while tracking its maximum length."
+   ],
+   "t": "Substrings are contiguous"
+  },
+  {
+   "body": [
+    "Advance <code>r</code> by one slot each step to include the next character.",
+    "Track the characters currently inside the window with a set so duplicate checks take <code>O(1)</code> time."
+   ],
+   "t": "Moving the right end"
+  },
+  {
+   "body": [
+    "When the incoming character is already in the set, keep removing characters from the left and advancing <code>l</code> until it is no longer in the set.",
+    "Each character enters and leaves the window at most once, giving <code>O(n)</code> total time."
+   ],
+   "t": "Handling duplicates"
+  }
+ ],
+ "points": [
+  {
+   "body": "The duplicate character might not be at the leftmost position, so keep shrinking until that specific character is removed.",
+   "t": "Use while, not if"
+  },
+  {
+   "body": "First shrink the window until it no longer contains <code>ch</code>, then add <code>ch</code> to the set, and finally update the answer.",
+   "t": "Shrink before inserting"
+  },
+  {
+   "body": "Store each character's last seen index in a dictionary so <code>l</code> can jump straight past that index on a duplicate.",
+   "t": "Faster variant"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Sliding Window + Set",
+   "note": null
+  },
+  {
+   "key": "jump",
+   "t": "Concise: Track Last Seen Position",
+   "note": "When a duplicate lies inside the current window, jump the left boundary directly to one past its previous position instead of shrinking step by step."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "e",
+    "Characters in window"
+   ],
+   [
+    "a",
+    "Newly added character"
+   ],
+   [
+    "b",
+    "Removed character"
+   ],
+   [
+    "d",
+    "Left of window"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "s = \"abcabcbb\""
+   },
+   {
+    "label": "Example 3",
+    "note": "s = \"pwwkew\""
+   },
+   {
+    "label": "abba",
+    "note": "s = \"abba\""
+   }
+  ],
+  "methods": [
+   {
+    "t": "Set + Shrink",
+    "note": null
+   },
+   {
+    "t": "Dict + Jump",
+    "note": "Use a dictionary to record each character's last seen index. When a new character already appeared inside the window, jump the left boundary straight past its previous index instead of shrinking one character at a time."
+   }
+  ]
+ }
+}

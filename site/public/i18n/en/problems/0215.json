@@ -1,0 +1,120 @@
+{
+ "id": 215,
+ "name": "Kth Largest Element in an Array",
+ "topic": "Heaps",
+ "excerpt": "Given an integer array nums and an integer k, return the kth largest element in the array in O(n) time complexity.",
+ "statementHtml": "<p>Given an integer array <code>nums</code> and an integer <code>k</code>, return the <code><strong>k</strong></code>th largest element in the array.</p>\n\n<p>Note that it is the <code>k</code>th largest element in the sorted order, not the <code>k</code>th distinct element.</p>\n\n<p>You must design and implement an algorithm with <code>O(n)</code> time complexity to solve this problem.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<pre>\n<strong>Input:</strong> <code>[3,2,1,5,6,4],</code> k = 2\n<strong>Output:</strong> 5\n</pre>\n\n<p><strong>Example&nbsp;2:</strong></p>\n\n<pre>\n<strong>Input:</strong> <code>[3,2,3,1,2,4,5,5,6], </code>k = 4\n<strong>Output:</strong> 4</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints: </strong></p>\n\n<ul>\n\t<li><code>1 &lt;= k &lt;= nums.length &lt;= 10<sup>5</sup></code></li>\n\t<li><code>-10<sup>4</sup>&nbsp;&lt;= nums[i] &lt;= 10<sup>4</sup></code></li>\n</ul>",
+ "h1": "Kth Largest Element: How Quickselect Only Sorts Half",
+ "lede": "Borrow quicksort's partition step to split the array into three regions—less than, equal to, and greater than the pivot—then recurse only into the region containing the answer.",
+ "hints": [
+  {
+   "body": [
+    "The <code>k</code>th largest element is the element at index <code>n - k</code> once the array is sorted in <strong>ascending</strong> order.",
+    "We only care about which value ends up at that single index; whether the other positions are sorted doesn't matter."
+   ],
+   "t": "Think in terms of indices"
+  },
+  {
+   "body": [
+    "After one pass of quicksort's partition, the pivot lands in its <strong>final sorted position</strong>, with smaller elements on the left and larger elements on the right.",
+    "Compare that position against the target index <code>n - k</code>: if equal, we're done; if the target is on the left, process only the left side; if on the right, process only the right side. Discard the other half without sorting it."
+   ],
+   "t": "Borrow one step of quicksort"
+  },
+  {
+   "body": [
+    "On average, half the elements are discarded each round, so total work is roughly <code>n + n/2 + n/4 + … ≈ 2n</code>, giving average <code>O(n)</code> time.",
+    "Pitfall 1: Always picking the first element as the pivot degrades to <code>O(n²)</code> on a sorted array, since only one element is eliminated per round. Choose the pivot <strong>at random</strong>.",
+    "Pitfall 2: LeetCode has a large test case where all elements are identical, which also degrades a standard two-way partition. Use a <strong>three-way partition</strong> to group elements equal to the pivot in the middle so it finishes in one pass."
+   ],
+   "t": "Why it's O(n), plus two pitfalls"
+  }
+ ],
+ "points": [
+  {
+   "body": "Always picking the first element degrades to O(n²) on sorted arrays.",
+   "t": "Randomize the pivot"
+  },
+  {
+   "body": "Place elements equal to the pivot in the middle so all-duplicate inputs finish in one pass.",
+   "t": "Three-way partition"
+  },
+  {
+   "body": "After swapping with gt, do not advance i—the newly swapped element still needs to be compared.",
+   "t": "Swapped-in element is unexamined"
+  },
+  {
+   "body": "Average time O(n); in-place partitioning uses O(1) extra space.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Random Pivot + Three-Way Partition",
+   "note": null
+  },
+  {
+   "t": "Concise: List Comprehension Three-Way Partition",
+   "note": "Same idea as the standard solution, except each round creates new 'greater' and 'less' lists and partitions directly by kth largest without converting indices. The trade-off is O(n) average extra space."
+  },
+  {
+   "key": "heap",
+   "t": "Another Common Approach: Min-Heap of Size k",
+   "note": "Keep the k largest elements seen so far in a min-heap; the heap top is the smallest among them, which is the kth largest. Runs in O(n log k) time, is concise to write, and does not mutate the input array."
+  }
+ ],
+ "demo": {
+  "title": "Kth Largest Demo",
+  "legend": [
+   [
+    "e",
+    "Current round's range"
+   ],
+   [
+    "a",
+    "Just processed"
+   ],
+   [
+    "g",
+    "Less than pivot"
+   ],
+   [
+    "k",
+    "Equal to pivot"
+   ],
+   [
+    "w",
+    "Greater than pivot"
+   ],
+   [
+    "d",
+    "Discarded"
+   ],
+   [
+    "c",
+    "Answer"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "nums = [3,2,1,5,6,4], k = 2"
+   },
+   {
+    "label": "Example 2",
+    "note": "nums = [3,2,3,1,2,4,5,5,6], k = 4"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Quickselect",
+    "note": "Uses the same three-way partition as the standard solution, continuing only into the segment containing the target index."
+   },
+   {
+    "t": "Min-Heap",
+    "note": "Maintains the k largest elements seen so far in a heap, with the smallest of them at the top. A new element enters only if it is larger than the heap top, replacing it and showing the sift-up / sift-down adjustments step by step."
+   }
+  ]
+ }
+}

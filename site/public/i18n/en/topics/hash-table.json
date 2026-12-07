@@ -1,0 +1,130 @@
+{
+ "slug": "hash-table",
+ "name": "Hash Tables & Sets",
+ "lede": "A hash table maps each key to a slot, giving O(1) average-time insertion, lookup, and deletion. Whenever you need to track what you have seen, count frequencies, or group items by a property, it should be your first thought. A set is simply a hash table with keys only and no values.",
+ "sections": [
+  {
+   "key": "count",
+   "t": "Hash Table: Counting",
+   "body": [
+    "Count how many times each character appears: keys are characters, values are counts. Increment a character's count each time you see it, treating unseen characters as 0.",
+    "After counting, scan the string again in its original order; the first character with a count of 1 is the answer. Both passes take O(n). Many problems follow this pattern: <b>record information in a hash table first, then query it</b>.",
+    "Hash tables across languages: Python <code>dict</code> / <code>Counter</code>, Java <code>HashMap</code>, C++ <code>unordered_map</code>, Go <code>map</code>, JavaScript / TypeScript <code>Map</code>."
+   ],
+   "points": [
+    {
+     "body": "You can replace the hash table with an array of length 26 using <code>ch - 'a'</code> as the index—faster and more memory-efficient.",
+     "t": "When Keys Are Lowercase Letters Only"
+    },
+    {
+     "body": "<code>cnt.merge(ch, 1, Integer::sum)</code> increments the count in a single line.",
+     "t": "Java getOrDefault / merge"
+    }
+   ],
+   "codes": [
+    {
+     "key": "count",
+     "t": "Two-Pass Scan",
+     "note": null
+    },
+    {
+     "key": "count_counter",
+     "t": "Concise Version: Counter",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "Hash Table: Counting",
+    "legend": [
+     [
+      "a",
+      "Character being inspected"
+     ],
+     [
+      "c",
+      "Appears once"
+     ],
+     [
+      "d",
+      "Appears more than once"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example 1",
+      "note": "s = \"loveleetcode\""
+     },
+     {
+      "label": "None",
+      "note": "s = \"aabb\""
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "set",
+   "t": "Set: Membership Lookup",
+   "body": [
+    "Use a set when you only care about whether an element exists, not how many times it appears. Put nums1 into a set, then check each number in nums2 in O(1) per lookup; searching a list would take O(n) each time.",
+    "The answer must have no duplicates, so store results in a set as well. \"Two Sum\" (1) is a variation on the same idea: as you iterate, check the hash table to see whether target - x has appeared before."
+   ],
+   "points": [
+    {
+     "body": "Converting a set to a list does not preserve a fixed order, so only do this when the problem states that any order is accepted.",
+     "t": "Sets Are Unordered"
+    },
+    {
+     "body": "Python <code>set</code>, Java <code>HashSet</code>, C++ <code>unordered_set</code>, Go uses <code>map[int]bool</code>, JavaScript / TypeScript <code>Set</code>.",
+     "t": "Sets Across Languages"
+    }
+   ],
+   "codes": [
+    {
+     "key": "set",
+     "t": "Two Sets",
+     "note": null
+    },
+    {
+     "key": "set_and",
+     "t": "Concise Version: Set Intersection",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "Set: Membership Lookup",
+    "legend": [
+     [
+      "a",
+      "Number being checked"
+     ],
+     [
+      "c",
+      "In the set"
+     ],
+     [
+      "d",
+      "Not in the set"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example 2",
+      "note": "nums1 = [4,9,5], nums2 = [9,4,9,8,4]"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  }
+ ]
+}

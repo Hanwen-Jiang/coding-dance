@@ -1,0 +1,98 @@
+{
+ "id": 141,
+ "name": "Linked List Cycle",
+ "topic": "Linked Lists",
+ "excerpt": "Given head, the head of a linked list, determine if the linked list has a cycle in it.",
+ "statementHtml": "<p>Given <code>head</code>, the head of a linked list, determine if the linked list has a cycle in it.</p>\n\n<p>There is a cycle in a linked list if there is some node in the list that can be reached again by continuously following the&nbsp;<code>next</code>&nbsp;pointer. Internally, <code>pos</code>&nbsp;is used to denote the index of the node that&nbsp;tail's&nbsp;<code>next</code>&nbsp;pointer is connected to.&nbsp;<strong>Note that&nbsp;<code>pos</code>&nbsp;is not passed as a parameter</strong>.</p>\n\n<p>Return&nbsp;<code>true</code><em> if there is a cycle in the linked list</em>. Otherwise, return <code>false</code>.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<p><img alt=\"\" src=\"/api/raw/problems/images/0141/circularlinkedlist.png\" /></p>\n\n<pre>\n<strong>Input:</strong> head = [3,2,0,-4], pos = 1\n<strong>Output:</strong> true\n<strong>Explanation:</strong> There is a cycle in the linked list, where the tail connects to the 2nd node.\n</pre>\n\n<p><strong>Example&nbsp;2:</strong></p>\n\n<p><img alt=\"\" src=\"/api/raw/problems/images/0141/circularlinkedlist_test2.png\" /></p>\n\n<pre>\n<strong>Input:</strong> head = [1,2], pos = 0\n<strong>Output:</strong> true\n<strong>Explanation:</strong> There is a cycle in the linked list, where the tail connects to the 1st node.\n</pre>\n\n<p><strong>Example 3:</strong></p>\n\n<p><img alt=\"\" src=\"/api/raw/problems/images/0141/circularlinkedlist_test3.png\" /></p>\n\n<pre>\n<strong>Input:</strong> head = [1], pos = -1\n<strong>Output:</strong> false\n<strong>Explanation:</strong> There is no cycle in the linked list.\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li>The number of the nodes in the list is in the range <code>[0, 10<sup>4</sup>]</code>.</li>\n\t<li><code>-10<sup>5</sup> &lt;= Node.val &lt;= 10<sup>5</sup></code></li>\n\t<li><code>pos</code> is <code>-1</code> or a <strong>valid index</strong> in the linked-list.</li>\n</ul>\n\n<p>&nbsp;</p>\n\n<p><strong>Follow up:</strong> Can you solve it using <code>O(1)</code> (i.e. constant) memory?</p>",
+ "h1": "Linked List Cycle: The Faster Runner Catches the Slower One",
+ "lede": "Imagine two runners on a track, one fast and one slow. On a straight track, the fast runner finishes first; on a circular track, the fast runner eventually laps the slow one from behind. Moving fast and slow pointers through a linked list works the exact same way.",
+ "hints": [
+  {
+   "body": [
+    "Keep a set of visited nodes; seeing the same node twice means there is a cycle. This uses <code>O(n)</code> space."
+   ],
+   "t": "The most direct approach"
+  },
+  {
+   "body": [
+    "<code>slow</code> moves one step at a time, while <code>fast</code> moves two steps at a time.",
+    "If there is no cycle, <code>fast</code> reaches null first. If there is a cycle, both pointers enter it, and since <code>fast</code> gains one step on <code>slow</code> per iteration, the gap shrinks by 1 each step until they meet."
+   ],
+   "t": "Without extra space"
+  },
+  {
+   "body": [
+    "<code>fast</code> takes two steps, so both <code>fast</code> and <code>fast.next</code> must be non-null.",
+    "If either is null, we have reached the end of the list, meaning there is no cycle."
+   ],
+   "t": "Loop condition"
+  }
+ ],
+ "points": [
+  {
+   "body": "Use <code>is</code> to check if two pointers refer to the same node object—never compare values, since values can repeat.",
+   "t": "Compare node identity"
+  },
+  {
+   "body": "Both pointers start at head, so advance them once before checking whether they meet.",
+   "t": "Move before comparing"
+  },
+  {
+   "body": "O(n) time and O(1) space.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Fast & slow pointers",
+   "note": null
+  },
+  {
+   "key": "set",
+   "t": "Concise: Track visited nodes in a set (O(n) space)",
+   "note": "Seeing the same node a second time confirms a cycle. Easy to follow, though it doesn't meet the O(1) space follow-up."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Walkthrough",
+  "legend": [
+   [
+    "a",
+    "slow"
+   ],
+   [
+    "b",
+    "fast"
+   ],
+   [
+    "c",
+    "Meeting point"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "head = [3,2,0,-4], pos = 1"
+   },
+   {
+    "label": "Larger cycle",
+    "note": "head = [1,2,3,4,5,6,7], pos = 2"
+   },
+   {
+    "label": "No cycle",
+    "note": "head = [1,2,3,4,5], pos = -1"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Fast & slow pointers",
+    "note": null
+   },
+   {
+    "t": "Hash set",
+    "note": "Same idea as the concise solution: store visited nodes in a set, and seeing the same node twice confirms a cycle. Simple, though it takes O(n) extra space."
+   }
+  ]
+ }
+}

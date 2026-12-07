@@ -1,0 +1,112 @@
+{
+ "id": 236,
+ "name": "Lowest Common Ancestor of a Binary Tree",
+ "topic": "Binary Trees",
+ "excerpt": "Given a binary tree, find the lowest common ancestor (LCA) of two given nodes in the tree.",
+ "statementHtml": "<p>Given a binary tree, find the lowest common ancestor (LCA) of two given nodes in the tree.</p>\n\n<p>According to <a href=\"https://baike.baidu.com/item/%E6%9C%80%E8%BF%91%E5%85%AC%E5%85%B1%E7%A5%96%E5%85%88/8918834?fr=aladdin\" target=\"_blank\">Baidu Baike</a>, the lowest common ancestor is defined as: “For two nodes p and q of a rooted tree T, the lowest common ancestor is defined as a node x such that x is an ancestor of both p and q and the depth of x is as large as possible (<strong>a node can be an ancestor of itself</strong>).”</p>\n\n<p> </p>\n\n<p><strong>Example 1:</strong></p>\n<img alt=\"\" src=\"/api/raw/problems/images/0236/binarytree.png\" style=\"width: 200px; height: 190px;\" />\n<pre>\n<strong>Input:</strong> root = [3,5,1,6,2,0,8,null,null,7,4], p = 5, q = 1\n<strong>Output:</strong> 3\n<strong>Explanation:</strong> The LCA of nodes <code>5</code> and <code>1</code> is <code>3</code>.\n</pre>\n\n<p><strong>Example 2:</strong></p>\n<img alt=\"\" src=\"/api/raw/problems/images/0236/binarytree.png\" style=\"width: 200px; height: 190px;\" />\n<pre>\n<strong>Input:</strong> root = [3,5,1,6,2,0,8,null,null,7,4], p = 5, q = 4\n<strong>Output:</strong> 5\n<strong>Explanation:</strong> The LCA of nodes <code>5</code> and <code>4</code> is <code>5</code>, since a node can be an ancestor of itself according to the LCA definition.\n</pre>\n\n<p><strong>Example 3:</strong></p>\n\n<pre>\n<strong>Input:</strong> root = [1,2], p = 1, q = 2\n<strong>Output:</strong> 1\n</pre>\n\n<p> </p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li>The number of nodes in the tree is in the range <code>[2, 10<sup>5</sup>]</code>.</li>\n\t<li><code>-10<sup>9</sup> <= Node.val <= 10<sup>9</sup></code></li>\n\t<li>All <code>Node.val</code> are <code>unique</code>.</li>\n\t<li><code>p != q</code></li>\n\t<li><code>p</code> and <code>q</code> both exist in the given binary tree.</li>\n</ul>",
+ "h1": "Lowest Common Ancestor: Let the Answer Bubble Up",
+ "lede": "Each node asks its left and right subtrees one question: did you find p or q over there? If both sides say yes, the current node itself is the answer.",
+ "hints": [
+  {
+   "body": [
+    "Have <code>f(node)</code> answer: in the subtree rooted at <code>node</code>, was p or q found?",
+    "If found, pass that node back up; if neither was found, return null."
+   ],
+   "t": "Define what the recursive function returns"
+  },
+  {
+   "body": [
+    "<strong>Both non-null</strong>: p and q are in different subtrees, so the current node is the LCA—return itself.",
+    "<strong>Only one non-null</strong>: pass that side's result up as-is. It could be p or q, or it could already be the LCA found lower down.",
+    "<strong>Both null</strong>: nothing was found in this subtree—return null."
+   ],
+   "t": "What to do with the answers from both sides"
+  },
+  {
+   "body": [
+    "When we reach p, there's no need to keep searching below it. If q is under p, p itself is the answer; if q isn't under p, another branch will find q and they will meet higher up.",
+    "This relies on the problem guarantee that both p and q exist in the tree."
+   ],
+   "t": "Why we can return immediately upon hitting p"
+  }
+ ],
+ "points": [
+  {
+   "body": "Compare node references (using <code>is</code>). Values are guaranteed unique, but comparing nodes directly is safer.",
+   "t": "Compare nodes, not values"
+  },
+  {
+   "body": "It can mean either a discovered p/q or the already-determined LCA. Callers don't need to distinguish—just pass it up as-is.",
+   "t": "Return value serves two roles"
+  },
+  {
+   "body": "Each node is visited at most once, so time is O(n); recursion depth equals tree height, O(n) worst case.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Postorder Recursion",
+   "note": null
+  },
+  {
+   "t": "Concise: Four-Line Recursion",
+   "note": null
+  },
+  {
+   "key": "parent",
+   "t": "Iterative: Record Parent Pointers",
+   "note": "Traverse once to record each node's parent, add p and all its ancestors into a set, then walk upward from q—the first ancestor found in the set is the answer."
+  }
+ ],
+ "demo": {
+  "title": "Lowest Common Ancestor Demo",
+  "legend": [
+   [
+    "e",
+    "On call stack"
+   ],
+   [
+    "a",
+    "Current node"
+   ],
+   [
+    "b",
+    "p or q"
+   ],
+   [
+    "c",
+    "Returned (label below shows node passed up)"
+   ],
+   [
+    "k",
+    "Answer"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "root = [3,5,1,6,2,0,8,null,null,7,4], p = 5, q = 1"
+   },
+   {
+    "label": "Example 2",
+    "note": "Same tree, p = 5, q = 4 (q is under p)"
+   },
+   {
+    "label": "Both in left subtree",
+    "note": "Same tree, p = 7, q = 6"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Postorder Recursion",
+    "note": null
+   },
+   {
+    "t": "Record Parent Pointers",
+    "note": "Matches the non-recursive approach: first traverse to record every node's parent; then walk up from p adding p and its ancestors to a set; finally walk up from q—the first node in the set is the answer."
+   }
+  ]
+ }
+}

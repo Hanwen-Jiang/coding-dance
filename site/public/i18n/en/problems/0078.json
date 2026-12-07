@@ -1,0 +1,102 @@
+{
+ "id": 78,
+ "name": "Subsets",
+ "topic": "Backtracking",
+ "excerpt": "Given an integer array nums of unique elements, return all possible subsets (the power set) in any order without duplicates.",
+ "statementHtml": "<p>Given an integer array&nbsp;<code>nums</code> of <strong>unique</strong> elements, return <em>all possible</em> <span data-keyword=\"subset\"><em>subsets</em></span> <em>(the power set)</em>.</p>\n\n<p>The solution set <strong>must not</strong> contain duplicate subsets. Return the solution in <strong>any order</strong>.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [1,2,3]\n<strong>Output:</strong> [[],[1],[2],[1,2],[3],[1,3],[2,3],[1,2,3]]\n</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [0]\n<strong>Output:</strong> [[],[0]]\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>1 &lt;= nums.length &lt;= 10</code></li>\n\t<li><code>-10 &lt;= nums[i] &lt;= 10</code></li>\n\t<li>All the numbers of&nbsp;<code>nums</code> are <strong>unique</strong>.</li>\n</ul>",
+ "h1": "Subsets: every node is an answer",
+ "lede": "Unlike combinations or permutations, subsets don't need to wait until they are \"full\" to be collected: every node in the recursion tree is a valid subset. As long as each subsequent number is chosen from a larger index, no duplicates will occur.",
+ "hints": [
+  {
+   "body": [
+    "For n numbers, each has 2 choices (include or exclude), giving <code>2ⁿ</code> subsets in total."
+   ],
+   "t": "Include or exclude each number"
+  },
+  {
+   "body": [
+    "<code>dfs(start)</code>: first collect the current path, then pick a number from <code>start</code> onward, add it, and recurse with <code>dfs(i + 1)</code>.",
+    "Since the next index is always greater than the previous one, [1,2] and [2,1] will never both appear."
+   ],
+   "t": "Backtracking: collect upon entry"
+  },
+  {
+   "body": [
+    "Start with <code>[[]]</code>. For each incoming number x, copy every existing subset and append x to it.",
+    "Once all numbers are processed, you have all the subsets."
+   ],
+   "t": "Iterative approach without recursion"
+  }
+ ],
+ "points": [
+  {
+   "body": "Subsets don't have a \"full\" length, so collect as soon as you enter the function—even the empty set counts.",
+   "t": "Collect before the loop"
+  },
+  {
+   "body": "The next recursive call starts after the number just picked, not after the starting index of the current level.",
+   "t": "dfs(i + 1), not dfs(start + 1)"
+  },
+  {
+   "body": "There are 2ⁿ subsets with an average length of n/2, so time complexity is O(n·2ⁿ).",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Backtracking",
+   "note": null
+  },
+  {
+   "key": "iter",
+   "t": "Concise: Iterative expansion",
+   "note": "Every existing subset can optionally add x, so the number of subsets doubles with each number processed."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Walkthrough",
+  "legend": [
+   [
+    "a",
+    "Number just added"
+   ],
+   [
+    "e",
+    "Available choices / path at this level"
+   ],
+   [
+    "w",
+    "Undoing (backtracking)"
+   ],
+   [
+    "d",
+    "Already tried"
+   ],
+   [
+    "c",
+    "Subset just collected"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "nums = [1,2,3]"
+   },
+   {
+    "label": "Example 2",
+    "note": "nums = [0]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Backtracking",
+    "note": null
+   },
+   {
+    "t": "Iterative expansion",
+    "note": "Same as the concise solution: start with only the empty set. For each number x, every existing subset can also include x, doubling the total number of subsets."
+   }
+  ]
+ }
+}

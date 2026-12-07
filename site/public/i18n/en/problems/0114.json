@@ -1,0 +1,97 @@
+{
+ "id": 114,
+ "name": "Flatten Binary Tree to Linked List",
+ "topic": "Binary Trees",
+ "excerpt": "Given the root of a binary tree, flatten the tree into a linked list in-place in pre-order traversal order using right child pointers.",
+ "statementHtml": "<p>Given the <code>root</code> of a binary tree, flatten the tree into a singly linked list:</p>\n\n<ul>\n\t<li>The flattened linked list should also use <code>TreeNode</code>, where the <code>right</code> child pointer points to the next node in the list and the <code>left</code> child pointer is always <code>null</code>.</li>\n\t<li>The flattened linked list should be in the same order as a <a href=\"https://baike.baidu.com/item/%E5%85%88%E5%BA%8F%E9%81%8D%E5%8E%86/6442839?fr=aladdin\" target=\"_blank\"><strong>pre-order traversal</strong></a> of the binary tree.</li>\n</ul>\n\n<p> </p>\n\n<p><strong>Example 1:</strong></p>\n<img alt=\"\" src=\"/api/raw/problems/images/0114/flaten.jpg\" style=\"width: 500px; height: 226px;\" />\n<pre>\n<strong>Input:</strong> root = [1,2,5,3,4,null,6]\n<strong>Output:</strong> [1,null,2,null,3,null,4,null,5,null,6]\n</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> root = []\n<strong>Output:</strong> []\n</pre>\n\n<p><strong>Example 3:</strong></p>\n\n<pre>\n<strong>Input:</strong> root = [0]\n<strong>Output:</strong> [0]\n</pre>\n\n<p> </p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li>The number of nodes in the tree is in the range <code>[0, 2000]</code>.</li>\n\t<li><code>-100 <= Node.val <= 100</code></li>\n</ul>\n\n<p> </p>\n\n<p><strong>Follow up:</strong> Can you flatten the tree in-place (with <code>O(1)</code> extra space)?</p>",
+ "h1": "Flatten Binary Tree to Linked List: Move the Left Subtree to the Right",
+ "lede": "The flattened order follows a preorder traversal. For the current node: if it has a left subtree, attach the original right subtree after the rightmost node of the left subtree, then move the entire left subtree to the right. Move down along the right pointer and repeat.",
+ "hints": [
+  {
+   "body": [
+    "The flattened linked list follows preorder (root → left → right), chained entirely via <code>right</code> pointers with all <code>left</code> pointers set to null."
+   ],
+   "t": "Target Order"
+  },
+  {
+   "body": [
+    "When node <code>cur</code> has a left subtree, the last node in that subtree's preorder traversal is its rightmost node <code>pre</code>.",
+    "The original right subtree should be attached after <code>pre</code>: <code>pre.right = cur.right</code>. Then set <code>cur.right = cur.left</code> and <code>cur.left = None</code>."
+   ],
+   "t": "How to Process a Node"
+  },
+  {
+   "body": [
+    "After processing <code>cur</code>, advance to <code>cur.right</code> and repeat the same process until reaching null. The whole process uses only O(1) extra space."
+   ],
+   "t": "Moving Down"
+  }
+ ],
+ "points": [
+  {
+   "body": "If you reverse the order, the original right subtree will be lost.",
+   "t": "Attach right subtree before moving left"
+  },
+  {
+   "body": "The problem requires all left pointers to be null, so remember to set <code>cur.left = None</code> after moving it.",
+   "t": "Clear the left pointer"
+  },
+  {
+   "body": "Each node is traversed at most once as pre, giving O(n) time and O(1) space.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Move Left Subtree In-Place",
+   "note": null
+  },
+  {
+   "key": "rev",
+   "t": "Concise: Reverse Preorder",
+   "note": "Visiting in Right → Left → Root order is the exact reverse of preorder—building the list from tail to head. Just point each node to the previously visited node."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "a",
+    "Current node cur"
+   ],
+   [
+    "b",
+    "Rightmost node of left subtree pre"
+   ],
+   [
+    "e",
+    "Subtree being processed"
+   ],
+   [
+    "c",
+    "Already flattened part"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "root = [1,2,5,3,4,null,6]"
+   },
+   {
+    "label": "Full Binary Tree",
+    "note": "root = [1,2,3,4,5,6,7]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Move Left Subtree In-Place",
+    "note": null
+   },
+   {
+    "t": "Reverse Preorder",
+    "note": "Same as the concise solution: visit in Right → Left → Self order, which is the reverse of preorder—walking from the tail of the linked list to the head. At each visited node, point its right to prev, set left to null, and update prev = node."
+   }
+  ]
+ }
+}

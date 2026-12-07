@@ -13,6 +13,21 @@ export const SITE_DESCRIPTION =
   "CodingDance 交互式算法学习与在线编程平台：提供数据结构与算法动画演示、代码逐行高亮、分层提示与多语言题解，支持 15 种语言在线运行调试与 GitHub 进度同步。";
 export const OG_IMAGE_URL = "/og-cover.png";
 
+export const SITE_EN_TITLE = "CodingDance · Interactive Algorithm Visualizations & Practice";
+export const SITE_EN_DESCRIPTION =
+  "Interactive algorithm visualizations and coding practice: step-by-step code-synced animations, progressive hints, 6-language solutions, and 15-language online runner & debugger.";
+export const OG_IMAGE_EN_URL = "/og-cover-en.png";
+
+export function languageAlternates(zhPath: string): Record<string, string> {
+  const norm = zhPath.startsWith("/") ? zhPath : `/${zhPath}`;
+  const enPath = norm === "/" ? "/en/" : `/en${norm}`;
+  return {
+    "zh-CN": `${SITE_URL}${norm}`,
+    en: `${SITE_URL}${enPath}`,
+    "x-default": `${SITE_URL}${enPath}`,
+  };
+}
+
 export interface SeoProblemInfo extends ProblemSummary {
   slug: string | null;
   excerpt: string;
@@ -197,4 +212,105 @@ export function getSeoProblem(id: number): SeoProblemInfo | null {
 
 export function getSeoTopic(slug: string): TopicSummary | null {
   return getSeoTopics().find((t) => t.slug === slug) ?? null;
+}
+
+const EN_DIR = path.join(process.cwd(), "public", "i18n", "en");
+let cachedEnIndexFile: { topicsMap: Record<string, string>; topics: string[]; problems: Record<string, { name: string; topic: string }> } | null = null;
+let cachedEnIndex: IndexData | null = null;
+let cachedEnTopics: TopicSummary[] | null = null;
+const cachedEnProblems = new Map<number, SeoProblemInfo | null>();
+
+function readEnFile(relPath: string): string | null {
+  try {
+    return fs.readFileSync(path.join(EN_DIR, relPath), "utf8");
+  } catch {
+    return null;
+  }
+}
+
+function getEnIndexOverlay() {
+  if (cachedEnIndexFile) return cachedEnIndexFile;
+  const raw = readEnFile("index.json");
+  if (!raw) return null;
+  try {
+    cachedEnIndexFile = JSON.parse(raw);
+  } catch {
+    cachedEnIndexFile = null;
+  }
+  return cachedEnIndexFile;
+}
+
+export function getSeoIndexEn(): IndexData {
+  if (cachedEnIndex) return cachedEnIndex;
+  const base = getSeoIndex();
+  const overlay = getEnIndexOverlay();
+  if (!overlay) {
+    cachedEnIndex = base;
+    return cachedEnIndex;
+  }
+  cachedEnIndex = {
+    problems: base.problems.map((p) => {
+      const hit = overlay.problems[String(p.id)];
+      return {
+        ...p,
+        name: hit?.name || p.name,
+        topic: hit?.topic || overlay.topicsMap[p.topic] || p.topic,
+      };
+    }),
+    topics: overlay.topics?.length ? overlay.topics : base.topics.map((t) => overlay.topicsMap[t] || t),
+  };
+  return cachedEnIndex;
+}
+
+export function getSeoTopicsEn(): TopicSummary[] {
+  if (cachedEnTopics) return cachedEnTopics;
+  const raw = readEnFile("topics/index.json");
+  if (!raw) {
+    cachedEnTopics = getSeoTopics();
+    return cachedEnTopics;
+  }
+  try {
+    cachedEnTopics = JSON.parse(raw) as TopicSummary[];
+  } catch {
+    cachedEnTopics = getSeoTopics();
+  }
+  return cachedEnTopics;
+}
+
+export function getSeoProblemEn(id: number): SeoProblemInfo | null {
+  if (cachedEnProblems.has(id)) return cachedEnProblems.get(id) ?? null;
+  const zh = getSeoProblem(id);
+  if (!zh) {
+    cachedEnProblems.set(id, null);
+    return null;
+  }
+  const enIndex = getSeoIndexEn();
+  const enSum = enIndex.problems.find((p) => p.id === id);
+  const raw = readEnFile(`problems/${pad(id)}.json`);
+  let enName = enSum?.name || zh.name;
+  let enTopic = enSum?.topic || zh.topic;
+  let enExcerpt = zh.excerpt;
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw) as { name?: string; topic?: string; excerpt?: string };
+      if (parsed.name) enName = parsed.name;
+      if (parsed.topic) enTopic = parsed.topic;
+      if (parsed.excerpt) enExcerpt = parsed.excerpt;
+    } catch {}
+  }
+  const enTopics = getSeoTopicsEn();
+  const enTopicMap = new Map(enTopics.map((t) => [t.slug, t.name]));
+  const info: SeoProblemInfo = {
+    ...zh,
+    name: enName,
+    topic: enTopic,
+    excerpt: enExcerpt,
+    relatedTopics: zh.relatedTopics.map((t) => ({ ...t, name: enTopicMap.get(t.slug) || t.name })),
+  };
+  cachedEnProblems.set(id, info);
+  return info;
+}
+
+export function getSeoTopicEn(slug: string): TopicSummary | null {
+  return getSeoTopicsEn().find((t) => t.slug === slug) ?? null;
 }

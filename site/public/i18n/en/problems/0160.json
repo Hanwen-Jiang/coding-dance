@@ -1,0 +1,99 @@
+{
+ "id": 160,
+ "name": "Intersection of Two Linked Lists",
+ "topic": "Linked Lists",
+ "excerpt": "Given the heads of two singly linked-lists headA and headB, return the node at which the two lists intersect, or null if they do not.",
+ "statementHtml": "<p>Given the heads of two singly linked-lists&nbsp;<code>headA</code> and <code>headB</code>, return the node at which the two lists intersect. If the two linked lists have no intersection at all, return <code>null</code>.</p>\n\n<p>For example, the following two linked lists begin to intersect at node <code>c1</code><strong>:</strong></p>\n\n<p><a href=\"https://fastly.jsdelivr.net/gh/doocs/leetcode@main/solution/0100-0199/0160.Intersection%20of%20Two%20Linked%20Lists/images/160_statement.png\" target=\"_blank\"><img alt=\"\" src=\"/api/raw/problems/images/0160/160_statement.png\" style=\"height:130px; width:400px\" /></a></p>\n\n<p>The test cases are generated such that there are <strong>no cycles</strong> anywhere in the entire linked structure.</p>\n\n<p><strong>Note</strong> that the linked lists must <strong>retain their original structure</strong> after the function returns.</p>\n\n<p><strong>Custom Judge:</strong></p>\n\n<p>The inputs to the <strong>judge</strong> are given as follows (your program is <strong>not</strong> given these inputs):</p>\n\n<ul>\n\t<li><code>intersectVal</code> - The value of the node where the intersection occurs. This is <code>0</code> if there is no intersected node.</li>\n\t<li><code>listA</code> - The first linked list.</li>\n\t<li><code>listB</code> - The second linked list.</li>\n\t<li><code>skipA</code> - The number of nodes to skip ahead in <code>listA</code> (starting from the head) to get to the intersected node.</li>\n\t<li><code>skipB</code> - The number of nodes to skip ahead in <code>listB</code> (starting from the head) to get to the intersected node.</li>\n</ul>\n\n<p>The judge will then create the linked structure based on these inputs and pass the two heads, <code>headA</code> and <code>headB</code>, to your program. If you correctly return the intersected node, then your solution will be <strong>accepted</strong>.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<p><a href=\"https://assets.leetcode.com/uploads/2018/12/13/160_example_1.png\" target=\"_blank\"><img alt=\"\" src=\"/api/raw/problems/images/0160/160_example_1_1.png\" style=\"height:130px; width:400px\" /></a></p>\n\n<pre>\n<strong>Input:</strong> intersectVal = 8, listA = [4,1,8,4,5], listB = [5,6,1,8,4,5], skipA = 2, skipB = 3\n<strong>Output:</strong> Intersected at '8'\n<strong>Explanation:</strong> The intersected node's value is 8 (note that this must not be 0 if the lists intersect).\nFrom the head of A, it reads as [4,1,8,4,5]. From the head of B, it reads as [5,6,1,8,4,5].\nThere are 2 nodes before the intersected node in A; There are 3 nodes before the intersected node in B.\n— Note that the intersected node's value is not 1 because the nodes with value 1 in A and B (2nd node in A and 3rd node in B) are different node references. In other words, they point to two different locations in memory, while the nodes with value 8 in A and B (the <font size=\"1\">3rd</font> node in A and 4th node in B) point to the same location in memory.\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Example&nbsp;2:</strong></p>\n\n<p><a href=\"https://assets.leetcode.com/uploads/2018/12/13/160_example_2.png\" target=\"_blank\"><img alt=\"\" src=\"/api/raw/problems/images/0160/160_example_2.png\" style=\"height:136px; width:350px\" /></a></p>\n\n<pre>\n<strong>Input:</strong> intersectVal&nbsp;= 2, listA = [1,9,1,2,4], listB = [3,2,4], skipA = 3, skipB = 1\n<strong>Output:</strong> Intersected at '2'\n<strong>Explanation:</strong> The intersected node's value is 2 (note that this must not be 0 if the lists intersect).\nFrom the head of A, it reads as [1,9,1,2,4]. From the head of B, it reads as [3,2,4].\nThere are 3 nodes before the intersected node in A; There are 1 node before the intersected node in B.\n</pre>\n\n<p><strong>Example&nbsp;3:</strong></p>\n\n<p><a href=\"https://assets.leetcode.com/uploads/2018/12/13/160_example_3.png\" target=\"_blank\"><img alt=\"\" src=\"/api/raw/problems/images/0160/160_example_3.png\" style=\"height:126px; width:200px\" /></a></p>\n\n<pre>\n<strong>Input:</strong> intersectVal = 0, listA = [2,6,4], listB = [1,5], skipA = 3, skipB = 2\n<strong>Output:</strong> No intersection\n<strong>Explanation:</strong> From the head of A, it reads as [2,6,4]. From the head of B, it reads as [1,5].\nSince the two lists do not intersect, intersectVal must be 0, while skipA and skipB can be arbitrary values.\nThe two lists do not intersect, so return null.\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li>The number of nodes in <code>listA</code> is <code>m</code>.</li>\n\t<li>The number of nodes in <code>listB</code> is <code>n</code>.</li>\n\t<li><code>1 &lt;= m, n &lt;= 3 * 10<sup>4</sup></code></li>\n\t<li><code>1 &lt;= Node.val &lt;= 10<sup>5</sup></code></li>\n\t<li><code>0 &lt;= skipA &lt;= m</code></li>\n\t<li><code>0 &lt;= skipB &lt;= n</code></li>\n\t<li><code>intersectVal</code> is <code>0</code> if <code>listA</code> and <code>listB</code> do not intersect.</li>\n\t<li><code>intersectVal == listA[skipA] == listB[skipB]</code> if <code>listA</code> and <code>listB</code> intersect.</li>\n</ul>\n\n<p>&nbsp;</p>\n\n<p><strong>Follow-up:</strong> Could you write a solution that runs in <code>O(m + n)</code> time and use only <code>O(1)</code> memory?</p>",
+ "h1": "Linked List Intersection: Walk Your Path, Then Theirs",
+ "lede": "Two linked lists can have different lengths, so two pointers starting together won't reach the intersection at the same time. Have each pointer switch to the other list's head once it reaches the end—then both travel the exact same total distance and meet at the intersection.",
+ "hints": [
+  {
+   "body": [
+    "If both lists had the same number of nodes before the intersection, two pointers moving in step would meet there naturally.",
+    "The catch is that those prefix lengths can differ, so we need a way to cancel out the offset."
+   ],
+   "t": "Why walking straight doesn't work"
+  },
+  {
+   "body": [
+    "Let the unique prefix of A have length <code>a</code>, the unique prefix of B have length <code>b</code>, and the shared tail have length <code>c</code>.",
+    "Pointer pa walks A then B, taking <code>a + c + b</code> steps to reach the intersection. Pointer pb walks B then A, taking <code>b + c + a</code> steps. Both distances are identical."
+   ],
+   "t": "Concatenate the two paths"
+  },
+  {
+   "body": [
+    "If there is no intersection, both pointers become null after <code>(a + c) + (b + c)</code> steps at the same time, ending the loop and returning null.",
+    "That's why you must step past the tail to null before switching heads, rather than jumping at the last node."
+   ],
+   "t": "When the lists don't intersect"
+  }
+ ],
+ "points": [
+  {
+   "body": "Use <code>is</code> to check whether two references point to the exact same node. Equal values alone do not mean intersection.",
+   "t": "Compare node identity"
+  },
+  {
+   "body": "Check <code>if pa</code> rather than <code>if pa.next</code>. That way, non-intersecting lists make both pointers null simultaneously and terminate cleanly.",
+   "t": "Switch only after reaching null"
+  },
+  {
+   "body": "Time O(m + n), space O(1).",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Two pointers switching lists",
+   "note": null
+  },
+  {
+   "key": "set",
+   "t": "Concise: Hash set (O(m+n) space)",
+   "note": "Store every node from A in a set; the first node in B that appears in the set is the intersection. Compare node references, not values."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "a",
+    "pa"
+   ],
+   [
+    "b",
+    "pb"
+   ],
+   [
+    "g",
+    "Shared tail"
+   ],
+   [
+    "c",
+    "Meeting point (intersection)"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "A = [4,1,8,4,5], B = [5,6,1,8,4,5], intersecting at 8"
+   },
+   {
+    "label": "No intersection",
+    "note": "A = [2,6,4], B = [1,5], no intersection"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Two pointers switching lists",
+    "note": null
+   },
+   {
+    "t": "Hash set",
+    "note": "Matches the concise solution: put all nodes of A into a set, then walk B from its head—the first node already in the set is the intersection. Uses O(m) extra space."
+   }
+  ]
+ }
+}

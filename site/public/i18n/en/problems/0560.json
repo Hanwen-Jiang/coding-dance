@@ -1,0 +1,94 @@
+{
+ "id": 560,
+ "name": "Subarray Sum Equals K",
+ "topic": "Substrings",
+ "excerpt": "Given an integer array nums and an integer k, return the total number of subarrays whose sum equals k.",
+ "statementHtml": "<p>Given an integer array <code>nums</code> and an integer&nbsp;<code>k</code>, return <em>the total number of subarrays whose sum equals&nbsp;<code>k</code><strong>&nbsp;</strong></em>.</p>\n\n<p>A subarray is a contiguous non-empty sequence of elements within an array.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [1,1,1], k = 2\n<strong>Output:</strong> 2\n</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [1,2,3], k = 3\n<strong>Output:</strong> 2\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>1 &lt;= nums.length &lt;= 2 * 10<sup>4</sup></code></li>\n\t<li><code>-1000 &lt;= nums[i] &lt;= 1000</code></li>\n\t<li><code>-10<sup>7</sup> &lt;= k &lt;= 10<sup>7</sup></code></li>\n</ul>",
+ "h1": "Subarray Sum Equals K: Difference of Two Prefix Sums",
+ "lede": "The sum of a subarray equals the difference between two prefix sums. As you reach a position, knowing how many earlier prefix sums equal (current prefix sum − k) tells you how many subarrays ending here sum to k.",
+ "hints": [
+  {
+   "body": [
+    "Let <code>pre[i]</code> be the sum of the first i elements; then a subarray's sum is <code>pre[j] − pre[i]</code>.",
+    "Finding a subarray that sums to <code>k</code> means finding a pair (i, j) where <code>pre[j] − pre[i] = k</code>."
+   ],
+   "t": "How to express a subarray sum"
+  },
+  {
+   "body": [
+    "With the right endpoint <code>j</code> fixed, what we need is <code>pre[i] = pre[j] − k</code>.",
+    "Just like Two Sum: use a hash map to remember previously seen prefix sums."
+   ],
+   "t": "Turn it into Two Sum"
+  },
+  {
+   "body": [
+    "The same prefix sum can appear multiple times (since the array contains negative numbers and 0), and each occurrence corresponds to a different subarray, so store <strong>frequency counts</strong> in the hash map.",
+    "Initialize the map with <code>{0: 1}</code> to represent a prefix sum of 0 before taking any elements."
+   ],
+   "t": "Count occurrences, not just presence"
+  }
+ ],
+ "points": [
+  {
+   "body": "Without it, subarrays starting at index 0 (where the prefix itself equals k) will be missed.",
+   "t": "Don't forget count[0] = 1"
+  },
+  {
+   "body": "If you insert before looking up, when k = 0 the empty subarray would be counted as well.",
+   "t": "Look up before inserting"
+  },
+  {
+   "body": "Because the array can contain negative numbers, expanding the window doesn't necessarily increase the sum, breaking the monotonicity required by a sliding window.",
+   "t": "Why sliding window doesn't work"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Prefix Sum + Hash Map",
+   "note": null
+  },
+  {
+   "t": "Concise: accumulate + Counter",
+   "note": "accumulate yields each prefix sum in order, and Counter defaults to 0 for missing keys."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "a",
+    "Current number / just updated"
+   ],
+   [
+    "d",
+    "Already added to prefix sum"
+   ],
+   [
+    "k",
+    "Matched target prefix sum pre−k"
+   ],
+   [
+    "c",
+    "Newly computed prefix sum (hit)"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 2",
+    "note": "nums = [1,2,3], k = 3"
+   },
+   {
+    "label": "With negatives",
+    "note": "nums = [3,4,7,2,-3,1,4,2], k = 7"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard",
+    "note": null
+   }
+  ]
+ }
+}

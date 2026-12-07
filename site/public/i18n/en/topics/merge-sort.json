@@ -1,0 +1,124 @@
+{
+ "slug": "merge-sort",
+ "name": "Merge Sort",
+ "lede": "Merge sort splits the array in half, sorts each half separately, and merges the two sorted halves into one. Merging only scans once with two pointers, so each level takes O(n) across log n levels—a stable O(n log n) sort. You can also count inversion pairs along the way during the merge step.",
+ "sections": [
+  {
+   "key": "sort",
+   "t": "Merge Sort",
+   "body": [
+    "<b>Divide</b>: split <code>[l, r]</code> at the midpoint into <code>[l, mid]</code> and <code>[mid + 1, r]</code>, recursing until only a single element remains (a single element is naturally sorted).",
+    "<b>Merge</b>: once both halves are sorted, place two pointers <code>i</code> and <code>j</code> at the start of each half, repeatedly copy the smaller element into a temporary array, and advance its pointer. When one side runs out, append whatever remains on the other side, then copy everything back into the original array.",
+    "When two elements are equal during merging, take the one from the left half first so equal elements keep their relative order—merge sort is <b>stable</b>. The trade-off is O(n) extra temporary space."
+   ],
+   "points": [
+    {
+     "body": "Allocate a single <code>tmp</code> array of the same length as the input outside the recursion, and reuse its <code>[l, r]</code> slice during each merge instead of allocating inside every recursive call.",
+     "t": "Allocate tmp array once"
+    },
+    {
+     "body": "Merge sort is ideal for sorting linked lists (148): find the midpoint with fast/slow pointers, and merge using \"Merge Two Sorted Lists\" (21)—no extra array needed.",
+     "t": "Works on linked lists too"
+    }
+   ],
+   "codes": [
+    {
+     "key": "sort",
+     "t": "Top-down",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "Merge Sort",
+    "legend": [
+     [
+      "e",
+      "Left half"
+     ],
+     [
+      "g",
+      "Right half"
+     ],
+     [
+      "a",
+      "Elements pointed to by i / j"
+     ],
+     [
+      "c",
+      "Already merged"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example",
+      "note": "nums = [6,3,8,5,2,7,4,1]"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "count",
+   "t": "Application: Counting Inversions",
+   "body": [
+    "An inversion pair is a pair with <code>i &lt; j</code> and <code>record[i] &gt; record[j]</code>. Brute-force enumeration takes O(n²). With merge sort, any inversion lies either entirely in the left half, entirely in the right half, or across the midpoint—the first two are already counted recursively, so we only need to count cross-midpoint pairs during the merge.",
+    "During merging, both halves are sorted. Whenever <code>record[j]</code> on the right is smaller than <code>record[i]</code> on the left, all <code>mid - i + 1</code> remaining elements from i through mid on the left are greater than it, counting that many pairs in one shot."
+   ],
+   "points": [
+    {
+     "body": "Take from the left half when values are equal, and only add to the count when the right element is strictly smaller.",
+     "t": "Equal elements don't count"
+    },
+    {
+     "body": "n elements can have up to n(n−1)/2 inversions. For n = 5×10⁴ it still fits in a 32-bit int, but larger n requires a 64-bit integer (long).",
+     "t": "The answer can be huge"
+    }
+   ],
+   "codes": [
+    {
+     "key": "count",
+     "t": "Count while merging",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "Application: Counting Inversions",
+    "legend": [
+     [
+      "e",
+      "Left half"
+     ],
+     [
+      "g",
+      "Right half"
+     ],
+     [
+      "a",
+      "Elements pointed to by i / j"
+     ],
+     [
+      "w",
+      "Elements forming inversions with j"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example 1",
+      "note": "record = [9,7,5,4,6]"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  }
+ ]
+}

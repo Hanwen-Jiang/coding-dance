@@ -1,0 +1,117 @@
+{
+ "slug": "heap-sort",
+ "name": "Heap Sort and Top K",
+ "lede": "Heapify the array in place into a max-heap so the largest element is at the top; swap it with the end so that position is settled, then re-heapify the rest. Repeating n times sorts the array with no extra space. Top K flips the idea: keep only a min-heap of size k, and its top is the k-th largest element.",
+ "sections": [
+  {
+   "key": "sort",
+   "t": "Heap Sort",
+   "body": [
+    "Step 1: <b>Build the heap</b>. Treat the array as a complete binary tree (node i has children 2i+1 and 2i+2). Starting from the last non-leaf node <code>n // 2 - 1</code> and moving backward, <b>sift down</b> each node (swap with its larger child until it is no smaller than either child). Afterward, the array is a max-heap in O(n) total time.",
+    "Step 2: <b>Extract the max</b>. The top element <code>nums[0]</code> is the largest; swap it with the last element of the heap to place it in its final spot, shrink the heap size by one, and sift down the new root to restore the heap property. Repeat until only one element remains in the heap.",
+    "Time complexity is O(n log n), space complexity is O(1), and the sort is unstable. The sift-down logic is the same as in the \"Heap\" topic, just using a max-heap here."
+   ],
+   "points": [
+    {
+     "body": "Sorted elements sit at the end of the array, so sift-down must only look at <code>[0, end)</code> and never swap them back in.",
+     "t": "Pass heap size when sifting down"
+    },
+    {
+     "body": "All indices past it are leaves; a single-node subtree is already a valid heap and needs no sifting.",
+     "t": "Why start at n//2-1"
+    }
+   ],
+   "codes": [
+    {
+     "key": "sort",
+     "t": "In-place heap sort",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "Heap Sort",
+    "legend": [
+     [
+      "a",
+      "Sifting down / heap top"
+     ],
+     [
+      "b",
+      "Swap target"
+     ],
+     [
+      "c",
+      "Already sorted"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example",
+      "note": "nums = [4,10,3,5,1,8,7]"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "topk",
+   "t": "Top K: Min-Heap of Size k",
+   "body": [
+    "Elements arrive one by one, and at any moment you must answer \"what is the k-th largest element so far\". You only need to track the <b>largest k elements</b>, stored in a <b>min-heap</b>: the top of the heap is the smallest among those k, which is precisely the k-th largest.",
+    "Push each incoming element into the heap; whenever the heap size exceeds k, pop the top—it is smaller than all other k elements, so it can never be in the top k. Each step is O(log k), much faster than re-sorting every time.",
+    "Conversely, to find the k-th smallest element, use a max-heap of size k. If all data is known up front, you can also use quickselect in O(n) average time."
+   ],
+   "points": [
+    {
+     "body": "To find the \"top k largest\", use a <b>min</b>-heap: you always want to evict the smallest of the k candidates.",
+     "t": "Don't flip the heap direction"
+    },
+    {
+     "body": "Python <code>heapq</code>, Java <code>PriorityQueue</code>, C++ <code>priority_queue&lt;int, vector&lt;int&gt;, greater&lt;int&gt;&gt;</code>, Go <code>container/heap</code>; in JavaScript, implement it yourself (LeetCode provides <code>MinPriorityQueue</code>).",
+     "t": "Min-heaps across languages"
+    }
+   ],
+   "codes": [
+    {
+     "key": "topk",
+     "t": "Keep only k elements in min-heap",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "Top K: Min-Heap of Size k",
+    "legend": [
+     [
+      "a",
+      "Newly added element"
+     ],
+     [
+      "d",
+      "Popped element"
+     ],
+     [
+      "c",
+      "Heap top: k-th largest"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example",
+      "note": "k = 3, nums = [4,5,8,2], then add 3, 5, 10, 9, 4"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  }
+ ]
+}

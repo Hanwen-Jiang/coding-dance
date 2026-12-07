@@ -1,0 +1,103 @@
+{
+ "id": 198,
+ "name": "House Robber",
+ "topic": "Dynamic Programming",
+ "excerpt": "Given an integer array of money in each house, return the maximum amount you can rob in one night without robbing two adjacent houses.",
+ "statementHtml": "<p>You are a professional robber planning to rob houses along a street. Each house has a certain amount of money stashed, the only constraint stopping you from robbing each of them is that adjacent houses have security systems connected and <strong>it will automatically contact the police if two adjacent houses were broken into on the same night</strong>.</p>\n\n<p>Given an integer array representing the amount of money of each house, return the maximum amount of money you can rob tonight <strong>without alerting the police</strong>.</p>\n\n<p> </p>\n\n<p><strong>Example 1:</strong></p>\n\n<pre>\n<strong>Input:</strong> [1,2,3,1]\n<strong>Output:</strong> 4\n<strong>Explanation:</strong> Rob house 1 (money = 1) and then rob house 3 (money = 3).\n     Total amount you can rob = 1 + 3 = 4.</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> [2,7,9,3,1]\n<strong>Output:</strong> 12\n<strong>Explanation:</strong> Rob house 1 (money = 2), rob house 3 (money = 9) and rob house 5 (money = 1).\n     Total amount you can rob = 2 + 9 + 1 = 12.\n</pre>\n\n<p> </p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>1 <= nums.length <= 100</code></li>\n\t<li><code>0 <= nums[i] <= 400</code></li>\n</ul>",
+ "h1": "House Robber: Rob or Skip the i-th House",
+ "lede": "Consider the last house: if you skip it, the best total is the optimum from the first i − 1 houses; if you rob it, you must skip the previous one, giving the optimum from the first i − 2 houses plus this house's cash. Take the maximum of the two.",
+ "hints": [
+  {
+   "body": [
+    "<code>dp[i]</code>: the maximum money you can rob considering only the first <code>i</code> houses."
+   ],
+   "t": "Define the state"
+  },
+  {
+   "body": [
+    "Skip house <code>i</code>: <code>dp[i - 1]</code>.",
+    "Rob house <code>i</code> (so house <code>i - 1</code> must be skipped): <code>dp[i - 2] + nums[i - 1]</code>.",
+    "<code>dp[i] = max(dp[i - 1], dp[i - 2] + nums[i - 1])</code>."
+   ],
+   "t": "Rob or skip the last house"
+  },
+  {
+   "body": [
+    "<code>dp[0] = 0</code>, <code>dp[1] = nums[0]</code>.",
+    "Since each step only reads the previous two values, you can roll them in two variables."
+   ],
+   "t": "Base cases and space optimization"
+  }
+ ],
+ "points": [
+  {
+   "body": "Allocating dp with length n + 1 lets dp[i] represent the first i houses, and dp[0] = 0 avoids boundary checks.",
+   "t": "Extra slot in dp"
+  },
+  {
+   "body": "The optimal plan can skip two houses in a row—for example, [2,1,1,2] robs houses 1 and 4. That's why DP is needed instead of just comparing odd vs. even indices.",
+   "t": "Not strictly alternating"
+  },
+  {
+   "body": "Time O(n), and O(1) space with rolling variables.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Dynamic programming",
+   "note": null
+  },
+  {
+   "key": "roll",
+   "t": "Concise: Two rolling variables (space-optimized)",
+   "note": "prev holds dp[i-2] and cur holds dp[i-1]. Both start at 0: cur is dp[0] (no houses), and prev represents the out-of-bounds dp[-1], also treated as 0. Space O(1)."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "a",
+    "Currently computing"
+   ],
+   [
+    "e",
+    "Two prior states used"
+   ],
+   [
+    "b",
+    "i-th house"
+   ],
+   [
+    "x",
+    "Base case: given directly, no calculation needed"
+   ],
+   [
+    "c",
+    "Answer"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "nums = [1,2,3,1]"
+   },
+   {
+    "label": "Example 2",
+    "note": "nums = [2,7,9,3,1]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard",
+    "note": null
+   },
+   {
+    "t": "Two rolling variables (space-optimized)",
+    "note": "Computing dp[i] only needs dp[i − 1] and dp[i − 2], so two variables suffice: prev is dp[i − 2] and cur is dp[i − 1]. Initially cur is dp[0] = 0 (no houses), and prev is the out-of-bounds dp[−1], also treated as 0 so the first house uses the exact same formula."
+   }
+  ]
+ }
+}

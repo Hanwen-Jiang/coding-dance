@@ -1,0 +1,94 @@
+{
+ "id": 287,
+ "name": "Find the Duplicate Number",
+ "topic": "Tricks & Bit Manipulation",
+ "excerpt": "Given an array nums of n + 1 integers in [1, n], find the one repeated number without modifying nums and using only O(1) extra space.",
+ "statementHtml": "<p>Given an array of integers&nbsp;<code>nums</code> containing&nbsp;<code>n + 1</code> integers where each integer is in the range&nbsp;<code>[1, n]</code>&nbsp;inclusive, there is at least one repeated number.</p>\n\n<p>Assuming there is <strong>only one repeated number</strong> in <code>nums</code>, return&nbsp;<strong>this repeated number</strong>.</p>\n\n<p>You must solve the problem <strong>without</strong> modifying the array <code>nums</code> and using only constant extra space <code>O(1)</code>.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [1,3,4,2,2]\n<strong>Output:</strong> 2\n</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [3,1,3,4,2]\n<strong>Output:</strong> 3\n</pre>\n\n<p><strong>Example 3:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [3,3,3,3,3]\n<strong>Output:</strong> 3\n</pre>\n\n<p>&nbsp;</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>1 &lt;= n &lt;= 10<sup>5</sup></code></li>\n\t<li><code>nums.length == n + 1</code></li>\n\t<li><code>1 &lt;= nums[i] &lt;= n</code></li>\n\t<li>All the integers in <code>nums</code> appear only <strong>once</strong> except for <strong>precisely one integer</strong> which appears <strong>two or more</strong> times.</li>\n</ul>\n\n<p>&nbsp;</p>\n\n<p><b>Follow up:</b></p>\n\n<ul>\n\t<li>How can we prove that at least one duplicate number must exist in <code>nums</code>?</li>\n\t<li>Can you solve the problem in linear runtime complexity <code>O(n)</code>?</li>\n</ul>",
+ "h1": "Find the Duplicate Number: Treat the Array as a Linked List Cycle",
+ "lede": "The array has n + 1 numbers with values between 1 and n. Treat index i as a node and nums[i] as the next node it points to. Since two indices point to the same value, that value is the cycle entrance. Everything else is identical to Linked List Cycle II: once the slow and fast pointers meet, start one from the head, and where they meet again is the entrance.",
+ "hints": [
+  {
+   "body": [
+    "Start from index 0 and repeatedly follow <code>i → nums[i]</code>. Since all values are in 1..n, you will never step out of bounds and never return to 0.",
+    "With n + 1 indices and only n possible values, you are guaranteed to enter a cycle."
+   ],
+   "t": "Look at the array from a different angle"
+  },
+  {
+   "body": [
+    "The duplicate number d is pointed to by two different indices, so node d has two incoming edges—one from outside the cycle and one from inside—making it the cycle entrance."
+   ],
+   "t": "The duplicate number is the cycle entrance"
+  },
+  {
+   "body": [
+    "Move the slow pointer one step at a time and the fast pointer two steps at a time until they meet.",
+    "Then reset one pointer to index 0 and move both pointers one step at a time; the point where they meet again is the entrance. The proof is the same as in problem 142."
+   ],
+   "t": "Floyd's cycle detection"
+  }
+ ],
+ "points": [
+  {
+   "body": "Because all values are in 1..n, no index points to 0, so 0 is guaranteed to be outside the cycle—the \"head\" of the linked list.",
+   "t": "Start from index 0"
+  },
+  {
+   "body": "The problem requires not modifying the array and using O(1) space, so sorting or in-place marking is not allowed.",
+   "t": "Do not modify the array"
+  },
+  {
+   "body": "The fast-and-slow pointers approach takes O(n) time and O(1) space.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Fast & Slow Pointers for Cycle Entrance",
+   "note": null
+  },
+  {
+   "key": "bin",
+   "t": "Concise: Binary Search on Value",
+   "note": "Let d be the duplicate. The count of numbers ≤ x is at most x when x &lt; d, and exceeds x when x ≥ d. Binary search for the first x where the count exceeds x. Time O(n log n)."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Walkthrough",
+  "legend": [
+   [
+    "a",
+    "slow"
+   ],
+   [
+    "b",
+    "fast"
+   ],
+   [
+    "c",
+    "Pointers meet"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "nums = [1,3,4,2,2]"
+   },
+   {
+    "label": "Example 2",
+    "note": "nums = [3,1,3,4,2]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Fast & Slow Pointers",
+    "note": null
+   },
+   {
+    "t": "Binary Search on Value",
+    "note": "Same as the concise approach: let d be the duplicate. Count how many numbers in nums are ≤ x: when x &lt; d the count is at most x, and when x ≥ d it exceeds x. Binary search for the first x that exceeds x."
+   }
+  ]
+ }
+}

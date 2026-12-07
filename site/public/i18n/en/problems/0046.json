@@ -1,0 +1,97 @@
+{
+ "id": 46,
+ "name": "Permutations",
+ "topic": "Backtracking",
+ "excerpt": "Given an array nums of distinct integers, return all the possible permutations in any order.",
+ "statementHtml": "<p>Given an array <code>nums</code> of distinct integers, return all the possible permutations. You can return the answer in <strong>any order</strong>.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [1,2,3]\n<strong>Output:</strong> [[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]]\n</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [0,1]\n<strong>Output:</strong> [[0,1],[1,0]]\n</pre>\n\n<p><strong>Example 3:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [1]\n<strong>Output:</strong> [[1]]\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>1 &lt;= nums.length &lt;= 6</code></li>\n\t<li><code>-10 &lt;= nums[i] &lt;= 10</code></li>\n\t<li>All the integers of <code>nums</code> are <strong>unique</strong>.</li>\n</ul>",
+ "h1": "Permutations: Fill One Slot at a Time",
+ "lede": "A permutation fills n slots one after another. At each slot, pick an unused number; once a complete arrangement is built, step back and try the next choice. Use a used array to track which numbers are already taken.",
+ "hints": [
+  {
+   "body": [
+    "There are n empty slots to fill from left to right. The first slot has n choices, the second has n − 1, and so on.",
+    "Each slot needs to know which numbers have already been taken by earlier slots."
+   ],
+   "t": "Think of it as filling blanks"
+  },
+  {
+   "body": [
+    "<code>used[i]</code> records whether <code>nums[i]</code> is already in path.",
+    "Pick an unused number: mark <code>used[i] = True</code>, append to path, and recurse; undo both steps upon returning."
+   ],
+   "t": "Track state with a used array"
+  },
+  {
+   "body": [
+    "When path reaches length n, all slots are filled—collect a copy of it."
+   ],
+   "t": "When to collect"
+  }
+ ],
+ "points": [
+  {
+   "body": "<code>used[i] = True</code> and <code>path.append</code> go together; both must be undone after the recursive call returns.",
+   "t": "Undo in pairs"
+  },
+  {
+   "body": "<code>res.append(path[:])</code>, otherwise subsequent backtracking will modify the already collected result.",
+   "t": "Copy when collecting"
+  },
+  {
+   "body": "There are n! permutations of length n each, taking O(n·n!) time and O(n) recursion depth.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard solution: Backtracking + used array",
+   "note": null
+  },
+  {
+   "t": "Concise approach: Pick the first element + permute the rest",
+   "note": "Fix x as the first element, permute all remaining numbers, and prepend x to each."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "a",
+    "Number picked in this step"
+   ],
+   [
+    "e",
+    "Already in path"
+   ],
+   [
+    "d",
+    "Used / tried at this slot"
+   ],
+   [
+    "w",
+    "Undone and put back"
+   ],
+   [
+    "c",
+    "Slots filled, collected"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "nums = [1,2,3]"
+   },
+   {
+    "label": "Example 2",
+    "note": "nums = [0,1]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard solution",
+    "note": null
+   }
+  ]
+ }
+}

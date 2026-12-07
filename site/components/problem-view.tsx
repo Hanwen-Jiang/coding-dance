@@ -20,6 +20,7 @@ import { LevelPixels, PixelBullet, PixelIcon, PixelLoader, PixelText, Skel } fro
 import { SolutionCode } from "@/components/solution-code";
 import { TierChip, TopicChip } from "@/components/tags";
 import { useCompanionMode } from "@/lib/companion";
+import { apiPath, levelLabel, localePath, tierInfo, topicKindInfo, useLocale } from "@/lib/i18n";
 import { IDS } from "@/lib/ids";
 import { codeIn } from "@/lib/langs";
 import { setPracticeDocked, useCodingLayout } from "@/lib/practice/dock";
@@ -28,6 +29,7 @@ import { usePrefs } from "@/lib/prefs";
 import { useProgress } from "@/lib/progress";
 import { setupHref } from "@/lib/setup";
 import type { Attempt, AttemptResult, HistoryFile, Level, ProblemDetail, Spec, Tier, TopicLink } from "@/lib/types";
+import { fetchApi, useApi } from "@/lib/use-api";
 
 export interface SeoProblemFallback {
   id: number;
@@ -39,32 +41,21 @@ export interface SeoProblemFallback {
   slug: string | null;
   relatedTopics: TopicLink[];
 }
-import { TIER_INFO, TOPIC_KIND } from "@/lib/types";
-import { fetchApi, useApi } from "@/lib/use-api";
 
 type NavDir = "prev" | "next";
 type ProblemNav = { go: (to: number, dir: NavDir) => void; link: (to: number, dir: NavDir) => Pick<React.ComponentProps<typeof NextLink>, "prefetch" | "onClick" | "onFocus" | "onPointerEnter"> };
 /** 上一页换题时往哪边走：新的一页挂上时读一次，用来决定从哪边滑进来（浏览器前进后退、别的链接进来的没有方向，照旧淡入） */
 let enterFrom: NavDir | null = null;
 /** 提前读好一道题：题目数据和练习数据都进内存，换过去时直接出来，不用看骨架 */
-function prefetchProblem(id: number) {
-  fetchApi(`/api/problem/${id}`).catch(() => { /* 真打开时再报错 */ });
+function prefetchProblem(id: number, locale: "zh" | "en") {
+  fetchApi(apiPath(`/api/problem/${id}`, locale)).catch(() => { /* 真打开时再报错 */ });
   prefetchPractice(id);
 }
 
 const sleep = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 
-/**
- * 上一题、下一题（面包屑旁边的按钮、快捷键 [ ]、页面最下面的两张卡片）：
- * 这一页往反方向挪一点、变淡（practice.css 的 data-leaving），同时读下一题的数据（最多等 0.4 秒），然后原地换成下一题，
- * 新的一页从前进的方向滑进来。题目数据提前读好了就直接出内容，没读好照常先出骨架。
- * 鼠标移到链接上、键盘聚焦时就开始读，页面闲下来也会把前后两题读好。
- *
- * 不走 Next 的换页：题目页的内容全是运行时从 /api/problem 读的，Next 换页还要先去读一份页面数据（线上几百毫秒到一两秒，
- * 提前读的那份它换页时也不用）。这里用 history.pushState 改地址——Next 会接管这条记录（usePathname 跟着变，前进后退照常），
- * ProblemView 按地址里的题号换题（见文件末尾）。刷新、新标签页打开还是各自的静态页面。
- */
 function useProblemNav(d: ProblemDetail | null): ProblemNav & { leaving: NavDir | null } {
+  const locale = useLocale();
   const [leaving, setLeaving] = useState<NavDir | null>(null);
   const busy = useRef(false);
   const id = d?.summary.id;
@@ -77,21 +68,21 @@ function useProblemNav(d: ProblemDetail | null): ProblemNav & { leaving: NavDir 
   const prevId = d?.prev?.id, nextId = d?.next?.id;
   useEffect(() => {
     if (!id) return;
-    const run = () => { for (const to of [nextId, prevId]) if (to) prefetchProblem(to); };
+    const run = () => { for (const to of [nextId, prevId]) if (to) prefetchProblem(to, locale); };
     const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
     const t = window.setTimeout(() => { if (w.requestIdleCallback) w.requestIdleCallback(run, { timeout: 2000 }); else run(); }, 1200);
     return () => window.clearTimeout(t);
-  }, [id, prevId, nextId]);
+  }, [id, prevId, nextId, locale]);
   const go = useCallback((to: number, dir: NavDir) => {
     if (busy.current) return; // 已经在换了，连按不再排一次
     busy.current = true;
     enterFrom = dir;
     setLeaving(dir);
-    prefetchProblem(to);
+    prefetchProblem(to, locale);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const data = Promise.race([fetchApi(`/api/problem/${to}`).catch(() => undefined), sleep(400)]);
-    void Promise.all([data, sleep(reduced ? 0 : 150)]).then(() => window.history.pushState(null, "", `/p/${to}/`));
-  }, []);
+    const data = Promise.race([fetchApi(apiPath(`/api/problem/${to}`, locale)).catch(() => undefined), sleep(400)]);
+    void Promise.all([data, sleep(reduced ? 0 : 150)]).then(() => window.history.pushState(null, "", localePath(`/p/${to}/`, locale)));
+  }, [locale]);
   const link = useCallback<ProblemNav["link"]>((to, dir) => ({
     prefetch: false, // 用不着 Next 的换页数据
     onClick: (e) => {
@@ -100,9 +91,9 @@ function useProblemNav(d: ProblemDetail | null): ProblemNav & { leaving: NavDir 
       e.preventDefault();
       go(to, dir);
     },
-    onFocus: () => prefetchProblem(to),
-    onPointerEnter: () => prefetchProblem(to),
-  }), [go]);
+    onFocus: () => prefetchProblem(to, locale),
+    onPointerEnter: () => prefetchProblem(to, locale),
+  }), [go, locale]);
   return { go, link, leaving };
 }
 
@@ -111,6 +102,8 @@ function useProblemNav(d: ProblemDetail | null): ProblemNav & { leaving: NavDir 
  * 快捷键 [ 和 ]；光标在编辑器、输入框里时不管。手机上只留箭头。页面最下面的两张卡片照旧留着。
  */
 function ProblemPager({ d, nav }: { d: ProblemDetail; nav: ProblemNav }) {
+  const locale = useLocale();
+  const isEn = locale === "en";
   const { prev, next } = d;
   const { go, link } = nav;
   useEffect(() => {
@@ -128,32 +121,32 @@ function ProblemPager({ d, nav }: { d: ProblemDetail; nav: ProblemNav }) {
   }, [prev, next, go]);
   const btn = "inline-flex h-7 items-center gap-1 rounded-lg px-2 text-xs text-muted no-underline outline-none transition-colors hover:bg-surface-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent";
   return (
-    <nav aria-label="按重要程度的上一题、下一题" className="flex shrink-0 items-center gap-0.5" data-testid="problem-pager">
+    <nav aria-label={isEn ? "Previous and next problem by priority" : "按重要程度的上一题、下一题"} className="flex shrink-0 items-center gap-0.5" data-testid="problem-pager">
       {prev ? (
-        <NextLink aria-label={`上一题：${prev.id}. ${prev.name}（快捷键 [）`} className={btn} href={`/p/${prev.id}/`} title={`${prev.id}. ${prev.name}（[）`} {...link(prev.id, "prev")}>
+        <NextLink aria-label={isEn ? `Previous: ${prev.id}. ${prev.name} ([)` : `上一题：${prev.id}. ${prev.name}（快捷键 [）`} className={btn} href={localePath(`/p/${prev.id}/`, locale)} title={`${prev.id}. ${prev.name} ([)`} {...link(prev.id, "prev")}>
           <ChevronLeft height={14} width={14} />
-          <span className="max-sm:hidden">上一题</span>
+          <span className="max-sm:hidden">{isEn ? "Prev" : "上一题"}</span>
         </NextLink>
-      ) : <span aria-hidden className={clsx(btn, "pointer-events-none opacity-40")}><ChevronLeft height={14} width={14} /><span className="max-sm:hidden">上一题</span></span>}
-      <span className="px-1 font-mono text-[11px] tabular-nums text-muted" title="在 100 题里按重要程度排第几">{d.summary.order} / 100</span>
+      ) : <span aria-hidden className={clsx(btn, "pointer-events-none opacity-40")}><ChevronLeft height={14} width={14} /><span className="max-sm:hidden">{isEn ? "Prev" : "上一题"}</span></span>}
+      <span className="px-1 font-mono text-[11px] tabular-nums text-muted" title={isEn ? "Priority rank out of 100" : "在 100 题里按重要程度排第几"}>{d.summary.order} / 100</span>
       {next ? (
-        <NextLink aria-label={`下一题：${next.id}. ${next.name}（快捷键 ]）`} className={btn} href={`/p/${next.id}/`} title={`${next.id}. ${next.name}（]）`} {...link(next.id, "next")}>
-          <span className="max-sm:hidden">下一题</span>
+        <NextLink aria-label={isEn ? `Next: ${next.id}. ${next.name} (])` : `下一题：${next.id}. ${next.name}（快捷键 ]）`} className={btn} href={localePath(`/p/${next.id}/`, locale)} title={`${next.id}. ${next.name} (])`} {...link(next.id, "next")}>
+          <span className="max-sm:hidden">{isEn ? "Next" : "下一题"}</span>
           <ChevronRight height={14} width={14} />
         </NextLink>
-      ) : <span aria-hidden className={clsx(btn, "pointer-events-none opacity-40")}><span className="max-sm:hidden">下一题</span><ChevronRight height={14} width={14} /></span>}
+      ) : <span aria-hidden className={clsx(btn, "pointer-events-none opacity-40")}><span className="max-sm:hidden">{isEn ? "Next" : "下一题"}</span><ChevronRight height={14} width={14} /></span>}
     </nav>
   );
 }
 
 const SECTIONS = [
-  { id: "statement", label: "题目描述", en: "PROBLEM" },
-  { id: "hints", label: "分层提示", en: "HINTS" },
-  { id: "demo", label: "动画演示", en: "DEMO" },
-  { id: "solution", label: "题解", en: "SOLUTION" },
-  { id: "history", label: "我的历史题解", en: "MY CODE" },
-  { id: "attempts", label: "尝试记录", en: "ATTEMPTS" },
-  { id: "points", label: "写代码时注意", en: "NOTES" },
+  { id: "statement", label: "题目描述", enLabel: "Description", en: "PROBLEM" },
+  { id: "hints", label: "分层提示", enLabel: "Progressive Hints", en: "HINTS" },
+  { id: "demo", label: "动画演示", enLabel: "Visualization", en: "DEMO" },
+  { id: "solution", label: "题解", enLabel: "Solutions", en: "SOLUTION" },
+  { id: "history", label: "我的历史题解", enLabel: "My Solutions", en: "MY CODE" },
+  { id: "attempts", label: "尝试记录", enLabel: "Attempts", en: "ATTEMPTS" },
+  { id: "points", label: "写代码时注意", enLabel: "Key Takeaways", en: "NOTES" },
 ];
 
 function SectionTitle({ id, children, extra }: { id: string; children: React.ReactNode; extra?: React.ReactNode }) {
@@ -174,13 +167,14 @@ function SectionTitle({ id, children, extra }: { id: string; children: React.Rea
 }
 
 function Hints({ spec }: { spec: Spec }) {
+  const isEn = useLocale() === "en";
   return (
     <Accordion allowsMultipleExpanded className="w-full" variant="surface">
       {spec.hints.map((h, i) => (
         <Accordion.Item key={i} id={`hint-${i}`}>
           <Accordion.Heading>
             <Accordion.Trigger>
-              <span className="me-3 shrink-0 rounded-full bg-accent/10 px-2 py-0.5 font-mono text-xs font-semibold text-accent">提示 {i + 1}</span>
+              <span className="me-3 shrink-0 rounded-full bg-accent/10 px-2 py-0.5 font-mono text-xs font-semibold text-accent">{isEn ? `Hint ${i + 1}` : `提示 ${i + 1}`}</span>
               <span className="text-left">{h.t}</span>
               <Accordion.Indicator>
                 <ChevronDown />
@@ -204,18 +198,19 @@ function Hints({ spec }: { spec: Spec }) {
 
 /** revealed 由题目页统一管：点开题解或者点开演示旁边的代码，两处一起显示 */
 function Solutions({ spec, revealed, onReveal }: { spec: Spec; revealed: boolean; onReveal: () => void }) {
+  const isEn = useLocale() === "en";
   const { langs: prefs } = usePrefs();
   const { problem, mode, applySolutionCode } = usePractice();
   const [tab, setTab] = useState<string | null>(null);
   const elegantIdx = spec.codes.findIndex((c) => c.kind === "elegant");
   const same = elegantIdx === 0;
   const all = [
-    ...(elegantIdx >= 0 ? [{ id: "elegant", label: same ? "简洁 · 标准" : "优雅简洁", code: spec.codes[elegantIdx] }] : []),
-    ...(!same ? [{ id: "standard", label: "标准题解", code: spec.codes[0] }] : []),
+    ...(elegantIdx >= 0 ? [{ id: "elegant", label: isEn ? (same ? "Clean · Standard" : "Concise") : (same ? "简洁 · 标准" : "优雅简洁"), code: spec.codes[elegantIdx] }] : []),
+    ...(!same ? [{ id: "standard", label: isEn ? "Standard" : "标准题解", code: spec.codes[0] }] : []),
     ...spec.codes
       .map((c, i) => ({ c, i }))
       .filter(({ i }) => i !== 0 && i !== elegantIdx)
-      .map(({ c, i }) => ({ id: `alt-${i}`, label: c.t.split("：")[0] || "其他写法", code: c })),
+      .map(({ c, i }) => ({ id: `alt-${i}`, label: c.t.split(/[：:]/)[0] || (isEn ? "Alternative" : "其他写法"), code: c })),
   ];
   // 有用户默认语言的写法排在前面：比如默认 Java 时，先显示有 Java 版本的标准题解，而不是只有 Python 的简洁写法
   const mine = (t: (typeof all)[number]) => (codeIn(t.code, prefs[0]) ? 0 : 1);
@@ -232,7 +227,7 @@ function Solutions({ spec, revealed, onReveal }: { spec: Spec; revealed: boolean
           <span className="font-pixel text-[11px] tracking-widest text-muted">SPOILER</span>
           <Button onPress={onReveal}>
             <EyeIcon />
-            查看题解
+            {isEn ? "Reveal Solutions" : "查看题解"}
           </Button>
         </div>
       </Card>
@@ -242,13 +237,13 @@ function Solutions({ spec, revealed, onReveal }: { spec: Spec; revealed: boolean
   return (
     <div className="flex flex-col gap-4">
       <Card className="gap-2 p-5">
-        <div className="text-xs font-medium uppercase tracking-wider text-accent">思路</div>
+        <div className="text-xs font-medium uppercase tracking-wider text-accent">{isEn ? "Approach" : "思路"}</div>
         <div className="text-base font-semibold">{spec.h1}</div>
         <p className="text-[15px] leading-7 text-muted">{spec.lede}</p>
       </Card>
       <Tabs className="w-full" selectedKey={current} onSelectionChange={(k) => setTab(String(k))}>
         <Tabs.ListContainer>
-          <Tabs.List aria-label="题解写法">
+          <Tabs.List aria-label={isEn ? "Solution approaches" : "题解写法"}>
             {tabs.map((t) => (
               <Tabs.Tab key={t.id} id={t.id}>
                 {t.label}
@@ -261,7 +256,11 @@ function Solutions({ spec, revealed, onReveal }: { spec: Spec; revealed: boolean
           <Tabs.Panel key={t.id} className="flex flex-col gap-3 pt-4" id={t.id}>
             <div className="flex flex-col gap-1">
               <div className="font-semibold">{t.code.t}</div>
-              {same && t.id === "elegant" && <p className="text-sm text-muted">标准解法本身已经足够简洁，两者是同一份代码。</p>}
+              {same && t.id === "elegant" && (
+                <p className="text-sm text-muted">
+                  {isEn ? "The standard approach is already concise — both tabs share the same code." : "标准解法本身已经足够简洁，两者是同一份代码。"}
+                </p>
+              )}
               {t.code.note && <p className="hint-text text-sm leading-6 text-muted" dangerouslySetInnerHTML={{ __html: t.code.note }} />}
             </div>
             <SolutionCode
@@ -333,6 +332,7 @@ type Mine = ReturnType<typeof useMine>;
 
 /** 没登录、没开通、读取中、出错时两节共用的占位；返回 null 表示数据可用 */
 function MineGate({ mine, what }: { mine: Mine; what: string }) {
+  const isEn = useLocale() === "en";
   const { loading, session, loginHref, state, ready } = mine;
   if (loading) return <Skel className="h-24 w-full rounded-3xl" />;
   if (!session?.user) {
@@ -343,33 +343,34 @@ function MineGate({ mine, what }: { mine: Mine; what: string }) {
             <a className="no-underline" href={loginHref()}>
               <Button size="sm" variant="outline">
                 <PixelIcon cell={1.75} name="cat" />
-                GitHub 登录
+                {isEn ? "Sign in with GitHub" : "GitHub 登录"}
               </Button>
             </a>
           ) : undefined
         }
-        desc={`登录 GitHub 后，这里显示你自己的进度仓里这道题的${what}。`}
-        title={`登录后显示你的${what}`}
+        desc={isEn ? `Sign in with GitHub to view your ${what} stored in your progress repo.` : `登录 GitHub 后，这里显示你自己的进度仓里这道题的${what}。`}
+        title={isEn ? `Sign in to view your ${what}` : `登录后显示你的${what}`}
       />
     );
   }
   if (!session.repo?.exists || !session.repo.accessible) {
     return (
       <HistoryEmpty
-        action={<NextLink className="no-underline" href={setupHref()}><Button size="sm" variant="outline">去开通</Button></NextLink>}
-        desc={`开通你的进度仓之后，存进去的${what}会出现在这里。`}
-        title="还没开通进度仓"
+        action={<NextLink className="no-underline" href={setupHref()}><Button size="sm" variant="outline">{isEn ? "Set up" : "去开通"}</Button></NextLink>}
+        desc={isEn ? `Once your progress repo is ready, saved ${what} will appear here.` : `开通你的进度仓之后，存进去的${what}会出现在这里。`}
+        title={isEn ? "Progress repo not set up" : "还没开通进度仓"}
       />
     );
   }
   if (!ready) return <Skel className="h-24 w-full rounded-3xl" />;
-  if (state.error) return <HistoryEmpty desc={state.error} title={`没能读到你的${what}`} />;
+  if (state.error) return <HistoryEmpty desc={state.error} title={isEn ? `Failed to load your ${what}` : `没能读到你的${what}`} />;
   return null;
 }
 
 /** 我的历史题解：solutions/ 里整理好的写法 */
 function History({ d, mine }: { d: ProblemDetail; mine: Mine }) {
-  const gate = MineGate({ mine, what: "题解" });
+  const isEn = useLocale() === "en";
+  const gate = MineGate({ mine, what: isEn ? "solutions" : "题解" });
   if (gate) return gate;
   const { id, session, state } = mine;
   const history = state.history ?? [];
@@ -377,11 +378,15 @@ function History({ d, mine }: { d: ProblemDetail; mine: Mine }) {
     return (
       <HistoryEmpty
         desc={
-          <>
-            在 <span className="font-mono">{session!.repo!.name}</span> 里按 <span className="font-mono">solutions/&lt;语言&gt;/{String(id).padStart(4, "0")}.{d.summary.name}.&lt;后缀&gt;</span> 存一份代码，这里会自动出现。
-          </>
+          isEn ? (
+            <>Save a solution under <span className="font-mono">solutions/&lt;lang&gt;/{String(id).padStart(4, "0")}.*.&lt;ext&gt;</span> in <span className="font-mono">{session!.repo!.name}</span> or click Save in the editor.</>
+          ) : (
+            <>
+              在 <span className="font-mono">{session!.repo!.name}</span> 里按 <span className="font-mono">solutions/&lt;语言&gt;/{String(id).padStart(4, "0")}.{d.summary.name}.&lt;后缀&gt;</span> 存一份代码，这里会自动出现。
+            </>
+          )
         }
-        title="这道题还没有你的提交"
+        title={isEn ? "No saved solutions yet" : "这道题还没有你的提交"}
       />
     );
   }
@@ -424,7 +429,8 @@ const LANG_NAME: Record<string, string> = {
 
 /** 尝试记录：attempts/ 里每一次提交，按时间排成一条线 */
 function Attempts({ d, mine }: { d: ProblemDetail; mine: Mine }) {
-  const gate = MineGate({ mine, what: "尝试记录" });
+  const isEn = useLocale() === "en";
+  const gate = MineGate({ mine, what: isEn ? "attempts" : "尝试记录" });
   if (gate) return gate;
   const { id, session, state } = mine;
   const attempts = state.attempts ?? [];
@@ -432,13 +438,17 @@ function Attempts({ d, mine }: { d: ProblemDetail; mine: Mine }) {
     return (
       <HistoryEmpty
         desc={
-          <>
-            每次提交（包括没通过的）在 <span className="font-mono">{session!.repo!.name}</span> 里按{" "}
-            <span className="font-mono">attempts/{String(id).padStart(4, "0")}.{d.summary.name}/&lt;日期&gt;.&lt;序号&gt;.&lt;结果&gt;.md</span> 记一份，这里会按时间排出来。格式见进度仓 README。
-            也可以用 <NextLink href="/sync/">「同步力扣」书签</NextLink> 把力扣上的提交记录直接导进来。
-          </>
+          isEn ? (
+            <>Run full tests in the editor or sync via <NextLink href="/sync/">LeetCode Sync</NextLink> to record attempts in <span className="font-mono">{session!.repo!.name}</span>.</>
+          ) : (
+            <>
+              每次提交（包括没通过的）在 <span className="font-mono">{session!.repo!.name}</span> 里按{" "}
+              <span className="font-mono">attempts/{String(id).padStart(4, "0")}.{d.summary.name}/&lt;日期&gt;.&lt;序号&gt;.&lt;结果&gt;.md</span> 记一份，这里会按时间排出来。格式见进度仓 README。
+              也可以用 <NextLink href="/sync/">「同步力扣」书签</NextLink> 把力扣上的提交记录直接导进来。
+            </>
+          )
         }
-        title="这道题还没有尝试记录"
+        title={isEn ? "No attempts recorded yet" : "这道题还没有尝试记录"}
       />
     );
   }
@@ -554,10 +564,12 @@ function AttemptList({ attempts, slug, topic }: { attempts: Attempt[]; slug: str
 }
 
 function ProblemFallbackHeader({ fallback }: { fallback: SeoProblemFallback }) {
+  const locale = useLocale();
+  const isEn = locale === "en";
   return (
     <div className="flex items-center gap-5">
       <div className="hidden shrink-0 rounded-2xl border border-border bg-surface p-2 shadow-surface sm:block">
-        <PixelText className="block h-16 w-auto" label={`第 ${fallback.id} 题`} pad={1} text={String(fallback.id)} tone={fallback.level === "简单" ? "success" : fallback.level === "中等" ? "warning" : "danger"} />
+        <PixelText className="block h-16 w-auto" label={isEn ? `Problem ${fallback.id}` : `第 ${fallback.id} 题`} pad={1} text={String(fallback.id)} tone={fallback.level === "简单" ? "success" : fallback.level === "中等" ? "warning" : "danger"} />
       </div>
       <div className="flex flex-col gap-3">
         <h1 className="text-balance text-2xl font-extrabold tracking-tight sm:text-4xl">
@@ -575,18 +587,22 @@ function ProblemFallbackHeader({ fallback }: { fallback: SeoProblemFallback }) {
 }
 
 function ProblemFallbackCard({ fallback }: { fallback: SeoProblemFallback }) {
+  const locale = useLocale();
+  const isEn = locale === "en";
   return (
     <Card className="gap-3 p-5 sm:p-7">
       <div className="flex flex-col gap-3">
         {fallback.excerpt && <p className="text-[15px] leading-7 text-foreground/90">{fallback.excerpt}</p>}
         <p className="text-xs leading-6 text-muted">
-          包含分层提示、逐步代码高亮动画与 Python / Java / C++ / Go / JavaScript / TypeScript 六语言标准题解，支持浏览器及云端 15 语言在线运行调试。
+          {isEn
+            ? "Includes progressive hints, step-by-step code-synced animation, solutions in Python / Java / C++ / Go / JavaScript / TypeScript, and an online 15-language runner & debugger."
+            : "包含分层提示、逐步代码高亮动画与 Python / Java / C++ / Go / JavaScript / TypeScript 六语言标准题解，支持浏览器及云端 15 语言在线运行调试。"}
         </p>
         <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-muted">
-          <NextLink className="no-underline hover:text-accent" href="/">返回热题 100 列表</NextLink>
-          <NextLink className="no-underline hover:text-accent" href="/learn/">数据结构与算法基础</NextLink>
+          <NextLink className="no-underline hover:text-accent" href={localePath("/", locale)}>{isEn ? "All Problems" : "返回热题 100 列表"}</NextLink>
+          <NextLink className="no-underline hover:text-accent" href={localePath("/learn/", locale)}>{isEn ? "Data Structures & Algorithms" : "数据结构与算法基础"}</NextLink>
           {fallback.relatedTopics.map((t) => (
-            <NextLink key={t.slug} className="no-underline hover:text-accent" href={`/learn/${t.slug}/`}>
+            <NextLink key={t.slug} className="no-underline hover:text-accent" href={localePath(`/learn/${t.slug}/`, locale)}>
               {t.name}
             </NextLink>
           ))}
@@ -602,16 +618,18 @@ function ProblemFallbackCard({ fallback }: { fallback: SeoProblemFallback }) {
  * 都放进来，按 <html data-practice> 和屏幕宽度用 CSS 决定显示哪些（practice.css 的 problem-skel-*），和真实页面的规则一样。
  */
 function Loading({ fallback }: { fallback?: SeoProblemFallback }) {
+  const locale = useLocale();
+  const isEn = locale === "en";
   return (
     <div className="problem-page-layout" aria-busy>
       <div className="problem-skeleton flex flex-col gap-8 pt-8">
         <div className="flex flex-col gap-4">
           <div className="flex min-h-7 items-center justify-between gap-3">
             {fallback ? (
-              <nav aria-label="面包屑" className="flex items-center gap-2 text-xs text-muted">
-                <NextLink className="no-underline hover:text-foreground" href="/">题目列表</NextLink>
+              <nav aria-label={isEn ? "Breadcrumb" : "面包屑"} className="flex items-center gap-2 text-xs text-muted">
+                <NextLink className="no-underline hover:text-foreground" href={localePath("/", locale)}>{isEn ? "Problems" : "题目列表"}</NextLink>
                 <span>/</span>
-                <span>{TIER_INFO[fallback.tier].label}</span>
+                <span>{tierInfo(fallback.tier, locale).label}</span>
               </nav>
             ) : (
               <Skel className="h-4 w-36" />
@@ -750,16 +768,18 @@ function HandwrittenDemo({ src }: { src: string }) {
 
 /** 相关基础：这道题用到的数据结构和算法专题（专题的 related 里有这道题）。vertical：侧栏里的竖排列表 */
 function LearnLinks({ learn, vertical = false }: { learn: NonNullable<ProblemDetail["learn"]>; vertical?: boolean }) {
+  const locale = useLocale();
+  const isEn = locale === "en";
   if (vertical) {
     return (
-      <nav aria-label="相关基础" className="flex flex-col gap-1">
-        <span className="mb-2 text-xs font-medium uppercase tracking-wider text-muted">相关基础</span>
+      <nav aria-label={isEn ? "Related topics" : "相关基础"} className="flex flex-col gap-1">
+        <span className="mb-2 text-xs font-medium uppercase tracking-wider text-muted">{isEn ? "Related Basics" : "相关基础"}</span>
         {learn.map((t) => (
           <NextLink
             key={t.slug}
             className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm text-muted no-underline transition-colors hover:bg-surface-secondary hover:text-foreground"
-            href={`/learn/${t.slug}/`}
-            title={`${TOPIC_KIND[t.kind].label}专题：${t.name}`}
+            href={localePath(`/learn/${t.slug}/`, locale)}
+            title={`${topicKindInfo(t.kind, locale).label}: ${t.name}`}
           >
             <span aria-hidden className={clsx("size-1.5 shrink-0 rounded-[2px]", t.kind === "ds" ? "bg-accent" : "bg-warning")} />
             {t.name}
@@ -770,13 +790,13 @@ function LearnLinks({ learn, vertical = false }: { learn: NonNullable<ProblemDet
   }
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="text-xs text-muted">相关基础</span>
+      <span className="text-xs text-muted">{isEn ? "Related Basics" : "相关基础"}</span>
       {learn.map((t) => (
         <NextLink
           key={t.slug}
           className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-0.5 text-xs no-underline transition-colors hover:border-accent hover:text-accent"
-          href={`/learn/${t.slug}/`}
-          title={`${TOPIC_KIND[t.kind].label}专题：${t.name}`}
+          href={localePath(`/learn/${t.slug}/`, locale)}
+          title={`${topicKindInfo(t.kind, locale).label}: ${t.name}`}
         >
           <span aria-hidden className={clsx("size-1.5 rounded-[2px]", t.kind === "ds" ? "bg-accent" : "bg-warning")} />
           {t.name}
@@ -787,39 +807,35 @@ function LearnLinks({ learn, vertical = false }: { learn: NonNullable<ProblemDet
 }
 
 function DemoSection({ d, revealed, onReveal }: { d: ProblemDetail; revealed: boolean; onReveal: () => void }) {
+  const isEn = useLocale() === "en";
   if (d.spec?.demo) return <DemoPlayer codeRevealed={revealed} codes={d.spec.codes} demo={d.spec.demo} onRevealCode={onReveal} />;
   if (d.illustrationUrl) return <HandwrittenDemo src={d.illustrationUrl} />;
-  return <p className="text-sm text-muted">这道题还没有动画演示。</p>;
+  return <p className="text-sm text-muted">{isEn ? "No visualization available yet." : "这道题还没有动画演示。"}</p>;
 }
 
-/*
- * 「写代码」的布局（桌面上练习区展开时）：一切为写代码服务。
- * 题面一直在；提示、动画、题解、易错点、我的题解、尝试记录都收成题面上方一排入口（滚动时停在顶栏下面），
- * 用到时点一下，从入口下面弹出一个气泡（StudyBubble），编辑器始终看得见；再点入口、点 ✕ 或 Esc 关掉。
- * 练习区收起、或者手机上，回到从上往下读的布局。
- */
 type StudyKey = "hints" | "demo" | "solution" | "points" | "history" | "attempts";
 type StudyEntry = { key: StudyKey; label: string; title: string; icon: (p: React.SVGProps<SVGSVGElement>) => React.ReactNode; count?: number; mine?: boolean };
 
-function studyEntries(d: ProblemDetail, mine: Mine): StudyEntry[] {
+function studyEntries(d: ProblemDetail, mine: Mine, isEn: boolean): StudyEntry[] {
   const counted = (n: number | undefined) => (mine.ready ? n : undefined);
   return [
-    { key: "hints", label: "提示", title: "分层提示", icon: BulbIcon, count: d.spec?.hints?.length || undefined },
-    { key: "demo", label: "动画", title: "动画演示", icon: PlayIcon },
-    { key: "solution", label: "题解", title: "题解", icon: EyeIcon },
-    ...(d.spec?.points?.length ? [{ key: "points" as const, label: "易错点", title: "写代码时注意", icon: AlertIcon, count: d.spec.points.length }] : []),
-    { key: "history", label: "我的题解", title: "我的历史题解", icon: CodeIcon, mine: true, count: counted(mine.state.history?.length) },
-    { key: "attempts", label: "尝试记录", title: "尝试记录", icon: HistoryIcon, mine: true, count: counted(mine.state.attempts?.length) },
+    { key: "hints", label: isEn ? "Hints" : "提示", title: isEn ? "Progressive Hints" : "分层提示", icon: BulbIcon, count: d.spec?.hints?.length || undefined },
+    { key: "demo", label: isEn ? "Demo" : "动画", title: isEn ? "Visualization" : "动画演示", icon: PlayIcon },
+    { key: "solution", label: isEn ? "Solutions" : "题解", title: isEn ? "Solutions" : "题解", icon: EyeIcon },
+    ...(d.spec?.points?.length ? [{ key: "points" as const, label: isEn ? "Notes" : "易错点", title: isEn ? "Key Takeaways" : "写代码时注意", icon: AlertIcon, count: d.spec.points.length }] : []),
+    { key: "history", label: isEn ? "My Code" : "我的题解", title: isEn ? "My Solutions" : "我的历史题解", icon: CodeIcon, mine: true, count: counted(mine.state.history?.length) },
+    { key: "attempts", label: isEn ? "Attempts" : "尝试记录", title: isEn ? "Attempts" : "尝试记录", icon: HistoryIcon, mine: true, count: counted(mine.state.attempts?.length) },
   ];
 }
 
 /** 一排入口：点一下弹出对应的面板，再点一下（或点面板的关闭）收起 */
 function StudyBar({ entries, open, onOpen, label = true }: { entries: StudyEntry[]; open: StudyKey | null; onOpen: (key: StudyKey | null) => void; label?: boolean }) {
+  const isEn = useLocale() === "en";
   const { openCompanion } = usePractice();
   const [companionMode] = useCompanionMode();
   return (
-    <div aria-label="提示、演示、题解和我的记录" className="problem-study-entries" role="toolbar">
-      {label && <span className="me-1 shrink-0 text-xs text-muted">卡住了？</span>}
+    <div aria-label={isEn ? "Hints, demo, solutions and my records" : "提示、演示、题解和我的记录"} className="problem-study-entries" role="toolbar">
+      {label && <span className="me-1 shrink-0 text-xs text-muted">{isEn ? "Stuck?" : "卡住了？"}</span>}
       {entries.map((e, i) => (
         <Button
           aria-pressed={open === e.key}
@@ -845,18 +861,15 @@ function StudyBar({ entries, open, onOpen, label = true }: { entries: StudyEntry
           variant="ghost"
         >
           <BulbIcon aria-hidden />
-          AI 助教
+          {isEn ? "AI Coach" : "AI 助教"}
         </Button>
       )}
     </div>
   );
 }
 
-/**
- * 提示一层一层给：先只给第一层，「再给一点提示」才往下。
- * 新给的一层只在自己所在的滚动框（气泡）里滚到看得见，不动整个页面。
- */
 function HintSteps({ spec }: { spec: Spec }) {
+  const isEn = useLocale() === "en";
   const [shown, setShown] = useState(1);
   const hints = spec.hints;
   const newest = useRef<HTMLDivElement>(null);
@@ -872,7 +885,7 @@ function HintSteps({ spec }: { spec: Spec }) {
       {hints.slice(0, shown).map((h, i) => (
         <div className="flex flex-col gap-1.5 rounded-xl bg-surface-secondary px-3.5 py-3" key={i} ref={i === shown - 1 ? newest : undefined}>
           <div className="flex items-center gap-2">
-            <span className="shrink-0 rounded-full bg-accent/10 px-2 py-0.5 font-mono text-xs font-semibold text-accent">提示 {i + 1}</span>
+            <span className="shrink-0 rounded-full bg-accent/10 px-2 py-0.5 font-mono text-xs font-semibold text-accent">{isEn ? `Hint ${i + 1}` : `提示 ${i + 1}`}</span>
             <span className="text-sm font-semibold">{h.t}</span>
           </div>
           <div className="hint-text flex flex-col gap-2 text-sm leading-6 text-muted">
@@ -882,10 +895,10 @@ function HintSteps({ spec }: { spec: Spec }) {
       ))}
       {shown < hints.length ? (
         <Button className="self-start" onPress={() => setShown(shown + 1)} size="sm" variant="secondary">
-          <BulbIcon />再给一点提示（{shown + 1} / {hints.length}）
+          <BulbIcon />{isEn ? `Next hint (${shown + 1} / ${hints.length})` : `再给一点提示（${shown + 1} / ${hints.length}）`}
         </Button>
       ) : (
-        <p className="text-xs text-muted">提示就这些了；还卡着可以看看动画演示。</p>
+        <p className="text-xs text-muted">{isEn ? "All hints shown — try watching the step-by-step animation if you're still stuck." : "提示就这些了；还卡着可以看看动画演示。"}</p>
       )}
     </div>
   );
@@ -903,6 +916,7 @@ const WIDE_KEYS: StudyKey[] = ["demo", "solution", "history", "attempts"];
 function StudyBubble({ d, mine, entries, open, onOpen, revealed, onReveal }: {
   d: ProblemDetail; mine: Mine; entries: StudyEntry[]; open: StudyKey | null; onOpen: (key: StudyKey | null) => void; revealed: boolean; onReveal: () => void;
 }) {
+  const isEn = useLocale() === "en";
   const key = open;
   const wide = !!key && WIDE_KEYS.includes(key);
   const box = useRef<HTMLDivElement>(null);
@@ -941,14 +955,14 @@ function StudyBubble({ d, mine, entries, open, onOpen, revealed, onReveal }: {
   const current = entries.find((e) => e.key === key);
   const body = (k: StudyKey) => {
     switch (k) {
-      case "hints": return d.spec?.hints?.length ? <HintSteps key={d.summary.id} spec={d.spec} /> : <p className="text-sm text-muted">这道题还没有提示。</p>;
+      case "hints": return d.spec?.hints?.length ? <HintSteps key={d.summary.id} spec={d.spec} /> : <p className="text-sm text-muted">{isEn ? "No hints yet." : "这道题还没有提示。"}</p>;
       case "demo": return (
         <div className="flex flex-col gap-3">
-          {d.illustrationUrl && d.spec?.demo ? <a className="self-end text-xs text-muted no-underline hover:text-accent" href={d.illustrationUrl} rel="noopener" target="_blank">单独打开 ↗</a> : null}
+          {d.illustrationUrl && d.spec?.demo ? <a className="self-end text-xs text-muted no-underline hover:text-accent" href={d.illustrationUrl} rel="noopener" target="_blank">{isEn ? "Open standalone ↗" : "单独打开 ↗"}</a> : null}
           <DemoSection d={d} onReveal={onReveal} revealed={revealed} />
         </div>
       );
-      case "solution": return d.spec?.codes?.length ? <Solutions key={d.summary.id} onReveal={onReveal} revealed={revealed} spec={d.spec} /> : <p className="text-sm text-muted">这道题还没有题解。</p>;
+      case "solution": return d.spec?.codes?.length ? <Solutions key={d.summary.id} onReveal={onReveal} revealed={revealed} spec={d.spec} /> : <p className="text-sm text-muted">{isEn ? "No solutions yet." : "这道题还没有题解。"}</p>;
       case "points": return d.spec?.points?.length ? (
         <ul className="flex flex-col gap-2.5">
           {d.spec.points.map((p, i) => (
@@ -994,13 +1008,15 @@ function CloseIcon() {
  */
 export function ProblemView({ id, seoFallback }: { id: number; seoFallback?: SeoProblemFallback }) {
   const pathname = usePathname();
-  const m = pathname?.match(/^\/p\/(\d+)\/?$/);
+  const m = pathname?.match(/^(?:\/en)?\/p\/(\d+)\/?$/);
   const current = m && IDS.includes(Number(m[1])) ? Number(m[1]) : id;
   return <ProblemPage id={current} key={current} seoFallback={current === id ? seoFallback : undefined} />;
 }
 
 function ProblemPage({ id, seoFallback }: { id: number; seoFallback?: SeoProblemFallback }) {
-  const { data: d, error, loading } = useApi<ProblemDetail>(`/api/problem/${id}`);
+  const locale = useLocale();
+  const isEn = locale === "en";
+  const { data: d, error, loading } = useApi<ProblemDetail>(apiPath(`/api/problem/${id}`, locale));
   const mine = useMine(id);
   // 题解默认盖着；演示旁边「这一步的代码」跟它共用这个开关，换一道题重新盖上
   const [revealed, setRevealed] = useState(false);
@@ -1024,8 +1040,12 @@ function ProblemPage({ id, seoFallback }: { id: number; seoFallback?: SeoProblem
   }, []);
 
   useEffect(() => {
-    if (d) document.title = `${d.summary.id}. ${d.summary.name}（${d.summary.level}）- 动画图解与六语言题解 · CodingDance`;
-  }, [d]);
+    if (d) {
+      document.title = isEn
+        ? `${d.summary.id}. ${d.summary.name} (${levelLabel(d.summary.level, "en")}) - Algorithm Visualization & Solutions · CodingDance`
+        : `${d.summary.id}. ${d.summary.name}（${d.summary.level}）- 动画图解与六语言题解 · CodingDance`;
+    }
+  }, [d, isEn]);
 
   if (loading && !d) return <Loading fallback={seoFallback} />;
   if (!d) {
@@ -1033,22 +1053,22 @@ function ProblemPage({ id, seoFallback }: { id: number; seoFallback?: SeoProblem
       return (
         <div className="flex flex-col gap-8 pt-8">
           <div className="flex flex-col gap-4">
-            <nav aria-label="面包屑" className="flex items-center gap-2 text-xs text-muted">
-              <NextLink className="no-underline hover:text-foreground" href="/">题目列表</NextLink>
+            <nav aria-label={isEn ? "Breadcrumb" : "面包屑"} className="flex items-center gap-2 text-xs text-muted">
+              <NextLink className="no-underline hover:text-foreground" href={localePath("/", locale)}>{isEn ? "Problems" : "题目列表"}</NextLink>
               <span>/</span>
-              <span>{TIER_INFO[seoFallback.tier].label}</span>
+              <span>{tierInfo(seoFallback.tier, locale).label}</span>
             </nav>
             <ProblemFallbackHeader fallback={seoFallback} />
           </div>
           <ProblemFallbackCard fallback={seoFallback} />
           <EmptyState className="rounded-3xl border border-dashed border-border">
             <EmptyState.Header>
-              <EmptyState.Title>完整题解与在线练习数据加载未完成</EmptyState.Title>
+              <EmptyState.Title>{isEn ? "Full solutions and interactive practice failed to load" : "完整题解与在线练习数据加载未完成"}</EmptyState.Title>
               <EmptyState.Description>{error}</EmptyState.Description>
             </EmptyState.Header>
             <EmptyState.Content>
-              <NextLink className="text-sm text-accent" href="/">
-                回到题目列表
+              <NextLink className="text-sm text-accent" href={localePath("/", locale)}>
+                {isEn ? "Back to problem list" : "回到题目列表"}
               </NextLink>
             </EmptyState.Content>
           </EmptyState>
@@ -1058,12 +1078,12 @@ function ProblemPage({ id, seoFallback }: { id: number; seoFallback?: SeoProblem
     return (
       <EmptyState className="mt-16 rounded-3xl border border-dashed border-border">
         <EmptyState.Header>
-          <EmptyState.Title>没能读到这道题</EmptyState.Title>
+          <EmptyState.Title>{isEn ? "Failed to load problem" : "没能读到这道题"}</EmptyState.Title>
           <EmptyState.Description>{error}</EmptyState.Description>
         </EmptyState.Header>
         <EmptyState.Content>
-          <NextLink className="text-sm text-accent" href="/">
-            回到题目列表
+          <NextLink className="text-sm text-accent" href={localePath("/", locale)}>
+            {isEn ? "Back to problem list" : "回到题目列表"}
           </NextLink>
         </EmptyState.Content>
       </EmptyState>
@@ -1080,10 +1100,10 @@ function ProblemPage({ id, seoFallback }: { id: number; seoFallback?: SeoProblem
       <div className="flex flex-col gap-4">
         <div className="flex min-h-7 items-center justify-between gap-3">
           <Breadcrumbs>
-            <Breadcrumbs.Item className="no-underline" href="/">
-              题目列表
+            <Breadcrumbs.Item className="no-underline" href={localePath("/", locale)}>
+              {isEn ? "Problems" : "题目列表"}
             </Breadcrumbs.Item>
-            <Breadcrumbs.Item>{TIER_INFO[s.tier].label}</Breadcrumbs.Item>
+            <Breadcrumbs.Item>{tierInfo(s.tier, locale).label}</Breadcrumbs.Item>
           </Breadcrumbs>
           <div className="flex shrink-0 items-center gap-1.5">
             <ProblemDrawer currentId={s.id} onSelectProblem={nav.go} />
@@ -1093,7 +1113,7 @@ function ProblemPage({ id, seoFallback }: { id: number; seoFallback?: SeoProblem
         <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div className="flex items-center gap-5">
             <div className="pixel-hover hidden shrink-0 rounded-2xl border border-border bg-surface p-2 shadow-surface sm:block">
-              <PixelText className="block h-16 w-auto" label={`第 ${s.id} 题`} pad={1} text={String(s.id)} tone={s.level === "简单" ? "success" : s.level === "中等" ? "warning" : "danger"} />
+              <PixelText className="block h-16 w-auto" label={isEn ? `Problem ${s.id}` : `第 ${s.id} 题`} pad={1} text={String(s.id)} tone={s.level === "简单" ? "success" : s.level === "中等" ? "warning" : "danger"} />
             </div>
             <div className="flex flex-col gap-3">
               <h1 className="text-balance text-2xl font-extrabold tracking-tight sm:text-4xl">
@@ -1118,26 +1138,26 @@ function ProblemPage({ id, seoFallback }: { id: number; seoFallback?: SeoProblem
                 variant="primary"
               >
                 <CodeIcon />
-                写代码
+                {isEn ? "Code" : "写代码"}
               </Button>
             )}
             {coding ? (
               <Button onPress={() => openSheet("demo")} size="sm" variant="secondary">
                 <PlayIcon />
-                看动画
+                {isEn ? "Watch Demo" : "看动画"}
               </Button>
             ) : (
               <a className="no-underline" href="#demo">
                 <Button size="sm" variant="secondary">
                   <PlayIcon />
-                  看动画
+                  {isEn ? "Watch Demo" : "看动画"}
                 </Button>
               </a>
             )}
             {d.slug && (
-              <a className="no-underline" href={`https://leetcode.cn/problems/${d.slug}/`} rel="noopener noreferrer" target="_blank">
+              <a className="no-underline" href={`https://${isEn ? "leetcode.com" : "leetcode.cn"}/problems/${d.slug}/`} rel="noopener noreferrer" target="_blank">
                 <Button size="sm" variant="outline">
-                  力扣原题
+                  {isEn ? "Original on LeetCode" : "力扣原题"}
                   <ExternalIcon />
                 </Button>
               </a>
@@ -1149,15 +1169,15 @@ function ProblemPage({ id, seoFallback }: { id: number; seoFallback?: SeoProblem
       {/* 写代码的布局：一排入口停在顶栏下面，用到时弹出面板 */}
       {coding && (
         <div className="problem-study-bar">
-          <StudyBar entries={studyEntries(d, mine)} onOpen={openSheet} open={sheet} />
-          <StudyBubble d={d} entries={studyEntries(d, mine)} mine={mine} onOpen={openSheet} onReveal={reveal} open={sheet} revealed={revealed} />
+          <StudyBar entries={studyEntries(d, mine, isEn)} onOpen={openSheet} open={sheet} />
+          <StudyBubble d={d} entries={studyEntries(d, mine, isEn)} mine={mine} onOpen={openSheet} onReveal={reveal} open={sheet} revealed={revealed} />
         </div>
       )}
 
       <div className="problem-original-sections">
         <div className={clsx("flex min-w-0 flex-col", coding ? "gap-8" : "gap-12")}>
           <section className="flex flex-col gap-4">
-            <SectionTitle extra={<PracticeModeSwitch showGuide />} id="statement">题目描述</SectionTitle>
+            <SectionTitle extra={<PracticeModeSwitch showGuide />} id="statement">{isEn ? "Problem Description" : "题目描述"}</SectionTitle>
             <Card className="p-5 sm:p-7">
               <PracticeStatement />
             </Card>
@@ -1168,10 +1188,10 @@ function ProblemPage({ id, seoFallback }: { id: number; seoFallback?: SeoProblem
           {/* 从上往下读的布局（练习区收起、手机）：各节依次排下来 */}
           {!coding && <>
           <section className="flex flex-col gap-4">
-            <SectionTitle extra={<span className="text-xs text-muted">卡住了再点开下一层</span>} id="hints">
-              分层提示
+            <SectionTitle extra={<span className="text-xs text-muted">{isEn ? "Reveal step by step when stuck" : "卡住了再点开下一层"}</span>} id="hints">
+              {isEn ? "Progressive Hints" : "分层提示"}
             </SectionTitle>
-            {d.spec?.hints?.length ? <Hints spec={d.spec} /> : <p className="text-sm text-muted">这道题还没有提示。</p>}
+            {d.spec?.hints?.length ? <Hints spec={d.spec} /> : <p className="text-sm text-muted">{isEn ? "No hints yet." : "这道题还没有提示。"}</p>}
           </section>
 
           <section className="flex flex-col gap-4">
@@ -1179,35 +1199,35 @@ function ProblemPage({ id, seoFallback }: { id: number; seoFallback?: SeoProblem
               extra={
                 d.illustrationUrl && d.spec?.demo ? (
                   <a className="text-xs text-muted no-underline hover:text-accent" href={d.illustrationUrl} rel="noopener" target="_blank">
-                    单独打开 ↗
+                    {isEn ? "Open standalone ↗" : "单独打开 ↗"}
                   </a>
                 ) : null
               }
               id="demo"
             >
-              动画演示
+              {isEn ? "Step-by-Step Animation" : "动画演示"}
             </SectionTitle>
             <DemoSection d={d} revealed={revealed} onReveal={reveal} />
           </section>
 
           <section className="flex flex-col gap-4">
-            <SectionTitle id="solution">题解</SectionTitle>
-            {d.spec?.codes?.length ? <Solutions key={s.id} revealed={revealed} spec={d.spec} onReveal={reveal} /> : <p className="text-sm text-muted">这道题还没有题解。</p>}
+            <SectionTitle id="solution">{isEn ? "Solutions" : "题解"}</SectionTitle>
+            {d.spec?.codes?.length ? <Solutions key={s.id} revealed={revealed} spec={d.spec} onReveal={reveal} /> : <p className="text-sm text-muted">{isEn ? "No solutions yet." : "这道题还没有题解。"}</p>}
           </section>
 
           <section className="flex flex-col gap-4">
-            <SectionTitle id="history">我的历史题解</SectionTitle>
+            <SectionTitle id="history">{isEn ? "My Solutions" : "我的历史题解"}</SectionTitle>
             <History d={d} mine={mine} />
           </section>
 
           <section className="flex flex-col gap-4">
-            <SectionTitle id="attempts">尝试记录</SectionTitle>
+            <SectionTitle id="attempts">{isEn ? "Attempts" : "尝试记录"}</SectionTitle>
             <Attempts d={d} mine={mine} />
           </section>
 
           {d.spec?.points?.length ? (
             <section className="flex flex-col gap-4">
-              <SectionTitle id="points">写代码时注意</SectionTitle>
+              <SectionTitle id="points">{isEn ? "Key Takeaways" : "写代码时注意"}</SectionTitle>
               <div className="grid gap-3 sm:grid-cols-2">
                 {d.spec.points.map((p, i) => (
                   <Card key={i} className="gap-1.5 p-4">
@@ -1222,10 +1242,10 @@ function ProblemPage({ id, seoFallback }: { id: number; seoFallback?: SeoProblem
 
           <nav className="grid gap-3 border-t border-separator pt-6 sm:grid-cols-2">
             {d.prev ? (
-              <NextLink className="group flex flex-col gap-1 rounded-2xl border border-border p-4 no-underline transition hover:border-accent" href={`/p/${d.prev.id}/`} {...nav.link(d.prev.id, "prev")}>
+              <NextLink className="group flex flex-col gap-1 rounded-2xl border border-border p-4 no-underline transition hover:border-accent" href={localePath(`/p/${d.prev.id}/`, locale)} {...nav.link(d.prev.id, "prev")}>
                 <span className="flex items-center gap-1 text-xs text-muted">
                   <ChevronLeft height={12} width={12} />
-                  上一题（按重要程度）
+                  {isEn ? "Previous (by priority)" : "上一题（按重要程度）"}
                 </span>
                 <span className="font-semibold group-hover:text-accent">
                   {d.prev.id}. {d.prev.name}
@@ -1235,9 +1255,9 @@ function ProblemPage({ id, seoFallback }: { id: number; seoFallback?: SeoProblem
               <span />
             )}
             {d.next && (
-              <NextLink className="group flex flex-col items-end gap-1 rounded-2xl border border-border p-4 text-right no-underline transition hover:border-accent" href={`/p/${d.next.id}/`} {...nav.link(d.next.id, "next")}>
+              <NextLink className="group flex flex-col items-end gap-1 rounded-2xl border border-border p-4 text-right no-underline transition hover:border-accent" href={localePath(`/p/${d.next.id}/`, locale)} {...nav.link(d.next.id, "next")}>
                 <span className="flex items-center gap-1 text-xs text-muted">
-                  下一题（按重要程度）
+                  {isEn ? "Next (by priority)" : "下一题（按重要程度）"}
                   <ChevronRight height={12} width={12} />
                 </span>
                 <span className="font-semibold group-hover:text-accent">
@@ -1250,11 +1270,11 @@ function ProblemPage({ id, seoFallback }: { id: number; seoFallback?: SeoProblem
 
         <aside className="problem-toc">
           <div className="sticky top-24 flex flex-col gap-6">
-            <nav aria-label="本页" className="flex flex-col gap-1">
-              <span className="mb-2 text-xs font-medium uppercase tracking-wider text-muted">本页</span>
+            <nav aria-label={isEn ? "On this page" : "本页"} className="flex flex-col gap-1">
+              <span className="mb-2 text-xs font-medium uppercase tracking-wider text-muted">{isEn ? "On this page" : "本页"}</span>
               {sections.map((x) => (
                 <a key={x.id} className="rounded-lg px-3 py-1.5 text-sm text-muted no-underline transition-colors hover:bg-surface-secondary hover:text-foreground" href={`#${x.id}`}>
-                  {x.label}
+                  {isEn ? x.enLabel : x.label}
                 </a>
               ))}
             </nav>

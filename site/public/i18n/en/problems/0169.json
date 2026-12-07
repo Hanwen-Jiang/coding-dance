@@ -1,0 +1,93 @@
+{
+ "id": 169,
+ "name": "Majority Element",
+ "topic": "Tricks & Bit Manipulation",
+ "excerpt": "Given an array nums of size n, return the majority element that appears more than ⌊n / 2⌋ times.",
+ "statementHtml": "<p>Given an array <code>nums</code> of size <code>n</code><em> </em>, return the majority element. The majority element is the element that appears <strong>more than</strong>&nbsp;<code>⌊ n/2 ⌋</code>&nbsp;times.</p>\n\n<p>You may assume that the array is non-empty and the majority element always exists in the array.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example&nbsp;1:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [3,2,3]\n<strong>Output:</strong> 3</pre>\n\n<p><strong>Example&nbsp;2:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [2,2,1,1,1,2,2]\n<strong>Output:</strong> 2\n</pre>\n\n<p>&nbsp;</p>\n<strong>Constraints:</strong>\n\n<ul>\n\t<li><code>n == nums.length</code></li>\n\t<li><code>1 &lt;= n &lt;= 5 * 10<sup>4</sup></code></li>\n\t<li><code>-10<sup>9</sup> &lt;= nums[i] &lt;= 10<sup>9</sup></code></li>\n\t<li>The input is generated such that a majority element will exist in the array.</li>\n</ul>\n\n<p>&nbsp;</p>\n\n<p><strong>Follow-up:</strong> Could you solve the problem in linear time and in O(1) space?</p>",
+ "h1": "Majority Element: Boyer-Moore Voting & Pairwise Cancellation",
+ "lede": "The majority element appears more than half the time. Cancel out pairs of distinct elements—each time you discard one majority element alongside one other value, the majority element is guaranteed to be the last one standing. All you need is one candidate and a vote counter.",
+ "hints": [
+  {
+   "body": [
+    "Removing any two different numbers from the array leaves the majority element as the majority of the remaining elements.",
+    "Keep canceling pairs until only one value remains—that value must be the answer."
+   ],
+   "t": "Intuition behind cancellation"
+  },
+  {
+   "body": [
+    "<code>cand</code> tracks the current candidate, and <code>count</code> tracks its net votes.",
+    "Increment <code>count</code> if the next number equals <code>cand</code>, or decrement it otherwise (canceling a pair). Whenever <code>count</code> hits 0, adopt the next number as the new candidate."
+   ],
+   "t": "Candidate and vote count"
+  },
+  {
+   "body": [
+    "The majority element has more occurrences than all other elements combined, so it can never be completely canceled out."
+   ],
+   "t": "Why it's guaranteed to be right"
+  }
+ ],
+ "points": [
+  {
+   "body": "Check count == 0 to update the candidate first, then increment or decrement based on whether the current element matches.",
+   "t": "Reset candidate when count is 0"
+  },
+  {
+   "body": "Because the problem guarantees a majority element exists, no second pass is needed. Otherwise, you would count the candidate's occurrences at the end to verify.",
+   "t": "Guaranteed to exist"
+  },
+  {
+   "body": "Boyer-Moore voting runs in O(n) time and O(1) space.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Boyer-Moore voting",
+   "note": null
+  },
+  {
+   "t": "Concise: Sort and take the middle",
+   "note": "Since the majority element appears more than half the time, after sorting it must cover the middle index regardless of where its block lies. Time O(n log n)."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "a",
+    "Current element"
+   ],
+   [
+    "k",
+    "Seen elements matching current candidate"
+   ],
+   [
+    "d",
+    "Other seen elements"
+   ],
+   [
+    "c",
+    "Winning majority element"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 2",
+    "note": "nums = [2,2,1,1,1,2,2]"
+   },
+   {
+    "label": "Example 1",
+    "note": "nums = [3,2,3]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard",
+    "note": null
+   }
+  ]
+ }
+}

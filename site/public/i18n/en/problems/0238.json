@@ -1,0 +1,90 @@
+{
+ "id": 238,
+ "name": "Product of Array Except Self",
+ "topic": "Arrays",
+ "excerpt": "Given an integer array nums, return an array answer such that answer[i] equals the product of all elements except nums[i], without division.",
+ "statementHtml": "<p>Given an integer array&nbsp;<code>nums</code>, return an array&nbsp;<code>answer</code>&nbsp;such that&nbsp;<code>answer[i]</code>&nbsp;is equal to the product of all the elements of&nbsp;<code>nums</code>&nbsp;except&nbsp;<code>nums[i]</code>.</p>\n\n<p>The product of any prefix or suffix of&nbsp;<code>nums</code>&nbsp;is <strong>guaranteed</strong> to fit in a <strong>32-bit</strong> integer.</p>\n\n<p>You must write an algorithm that runs in&nbsp;<code>O(n)</code>&nbsp;time and without using the division operation.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = <code>[1,2,3,4]</code>\n<strong>Output:</strong> <code>[24,12,8,6]</code>\n</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [-1,1,0,-3,3]\n<strong>Output:</strong> [0,0,9,0,0]\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>2 &lt;= nums.length &lt;= 10<sup>5</sup></code></li>\n\t<li><code>-30 &lt;= nums[i] &lt;= 30</code></li>\n\t<li>The input is <strong>guaranteed</strong> such that&nbsp;<code>answer[i]</code>&nbsp;fits in a <strong>32-bit</strong> integer.</li>\n</ul>\n\n<p>&nbsp;</p>\n\n<p><strong>Follow up:</strong> Can you solve the problem in <code>O(1)</code>&nbsp;extra space complexity? (The output array <strong>does not count as</strong> extra space for space complexity analysis.)</p>",
+ "h1": "Product of Array Except Self: Multiply Left, Then Right",
+ "lede": "Division is not allowed. Each position's answer equals the product of all elements to its left multiplied by the product of all elements to its right. Scan left-to-right to compute the left products, then scan right-to-left to multiply in the right products.",
+ "hints": [
+  {
+   "body": [
+    "<code>answer[i] = (product of all numbers left of i) × (product of all numbers right of i)</code>.",
+    "These two parts can be computed separately."
+   ],
+   "t": "Split the Answer in Two"
+  },
+  {
+   "body": [
+    "Scan from left to right, storing the product of all numbers to the left of i in <code>answer[i]</code>.",
+    "<code>answer[0] = 1</code> (no numbers to the left), then <code>answer[i] = answer[i-1] × nums[i-1]</code>."
+   ],
+   "t": "Left Product"
+  },
+  {
+   "body": [
+    "Next, scan from right to left using a variable <code>right</code> to track the product of all numbers to the right of the current position.",
+    "At each position, do <code>answer[i] *= right</code>, then <code>right *= nums[i]</code>. This avoids needing a second array."
+   ],
+   "t": "Right Product"
+  }
+ ],
+ "points": [
+  {
+   "body": "It is prohibited by the problem. Also, dividing the total product by 0 when the array contains a 0 would fail.",
+   "t": "Why Not Use Division"
+  },
+  {
+   "body": "<code>answer[i] *= right</code> must happen before <code>right *= nums[i]</code>, otherwise the element itself would be included in the product.",
+   "t": "Multiply Before Updating right"
+  },
+  {
+   "body": "Two passes take O(n) time. Excluding the output array, extra space is O(1).",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Prefix Product × Suffix Product",
+   "note": null
+  },
+  {
+   "t": "Concise: Prefix & Suffix Products with accumulate",
+   "note": "pre[i] is the product of all numbers left of i, and suf[i] is the product of all numbers right of i; multiply them together."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "a",
+    "Current position"
+   ],
+   [
+    "e",
+    "Has left product"
+   ],
+   [
+    "c",
+    "Both left and right multiplied"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "nums = [1,2,3,4]"
+   },
+   {
+    "label": "With 0",
+    "note": "nums = [-1,1,0,-3,3]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard",
+    "note": null
+   }
+  ]
+ }
+}

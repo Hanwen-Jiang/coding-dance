@@ -1,0 +1,103 @@
+{
+ "id": 416,
+ "name": "Partition Equal Subset Sum",
+ "topic": "Dynamic Programming",
+ "excerpt": "Given a non-empty integer array nums containing only positive integers, determine if it can be partitioned into two subsets with equal sums.",
+ "statementHtml": "<p>Given a <strong>non-empty</strong> array <code>nums</code> containing <strong>only positive integers</strong>, determine if the array can be partitioned into two subsets such that the sum of the elements in both subsets is equal.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [1,5,11,5]\n<strong>Output:</strong> true\n<strong>Explanation:</strong> The array can be partitioned as [1, 5, 5] and [11].</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [1,2,3,5]\n<strong>Output:</strong> false\n<strong>Explanation:</strong> The array cannot be partitioned into two equal-sum subsets.\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>1 <= nums.length <= 200</code></li>\n\t<li><code>1 <= nums[i] <= 100</code></li>\n</ul>",
+ "h1": "Partition Equal Subset Sum: Can We Reach Half the Total?",
+ "lede": "Splitting into two equal-sum subsets is equivalent to picking some numbers whose sum is exactly half the total. This is 0-1 knapsack: for each number, choose whether to take it or skip it, and check if target can be formed.",
+ "hints": [
+  {
+   "body": [
+    "If the total sum is odd, return False immediately.",
+    "Otherwise set <code>target = total // 2</code> and ask: can we choose a subset of numbers that sums to <code>target</code>?"
+   ],
+   "t": "Reframe the Problem"
+  },
+  {
+   "body": [
+    "<code>dp[j]</code>: whether a sum of <code>j</code> can be formed using the numbers processed so far. Initialize <code>dp[0] = True</code>.",
+    "For each new number <code>x</code>: <code>dp[j] = dp[j] or dp[j - x]</code> (skip x or take x)."
+   ],
+   "t": "Define the DP State"
+  },
+  {
+   "body": [
+    "In a 1D array, updating <code>j</code> from high to low ensures <code>dp[j - x]</code> still holds the value from before x was considered, so x is used at most once.",
+    "Iterating forward would allow x to be reused multiple times, turning it into unbounded knapsack."
+   ],
+   "t": "Why Iterate Backwards"
+  }
+ ],
+ "points": [
+  {
+   "body": "Return False right away when the total sum is odd to skip all remaining computation.",
+   "t": "Check Parity First"
+  },
+  {
+   "body": "<code>range(target, x - 1, -1)</code>. This is the key detail for the 1D 0-1 knapsack optimization.",
+   "t": "Reverse Inner Loop"
+  },
+  {
+   "body": "Time O(n × target), Space O(target).",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard Approach: 0-1 Knapsack",
+   "note": null
+  },
+  {
+   "key": "bits",
+   "t": "Concise Approach: Bitmask",
+   "note": "Bit j of bits is 1 iff sum j is reachable. Adding x shifts all reachable sums up by x: bits | (bits << x)."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Walkthrough",
+  "legend": [
+   [
+    "k",
+    "Reachable sum"
+   ],
+   [
+    "c",
+    "Newly reachable this round"
+   ],
+   [
+    "e",
+    "Target sum"
+   ],
+   [
+    "x",
+    "Boundary"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "nums = [1,5,11,5]"
+   },
+   {
+    "label": "Unreachable",
+    "note": "nums = [1,2,5]"
+   },
+   {
+    "label": "Odd Total",
+    "note": "nums = [1,2,3,5]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "0-1 Knapsack",
+    "note": null
+   },
+   {
+    "t": "Bitmask",
+    "note": "Same as the concise approach: compress the dp array into an integer bitmask bits, where bit j is 1 if sum j is reachable. Adding x adds x to every reachable sum: bits | (bits << x)."
+   }
+  ]
+ }
+}

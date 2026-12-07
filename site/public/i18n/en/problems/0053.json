@@ -1,0 +1,90 @@
+{
+ "id": 53,
+ "name": "Maximum Subarray",
+ "topic": "Arrays",
+ "excerpt": "Given an integer array nums, find the contiguous subarray with the largest sum, and return its sum.",
+ "statementHtml": "<p>Given an integer array <code>nums</code>, find the contiguous subarray (containing at least one number) which has the largest sum, and return its sum.</p>\n\n<p>A <strong><span data-keyword=\"subarray-nonempty\">subarray</span></strong> is a contiguous part of an array.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [-2,1,-3,4,-1,2,1,-5,4]\n<strong>Output:</strong> 6\n<strong>Explanation:</strong> The contiguous subarray [4,-1,2,1] has the largest sum 6.\n</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [1]\n<strong>Output:</strong> 1\n</pre>\n\n<p><strong>Example 3:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [5,4,-1,7,8]\n<strong>Output:</strong> 23\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>1 &lt;= nums.length &lt;= 10<sup>5</sup></code></li>\n\t<li><code>-10<sup>4</sup> &lt;= nums[i] &lt;= 10<sup>4</sup></code></li>\n</ul>\n\n<p>&nbsp;</p>\n\n<p><strong>Follow up:</strong> If you have figured out the <code>O(n)</code> solution, try coding another solution using the <strong>divide and conquer</strong> approach, which is more subtle.</p>",
+ "h1": "Maximum Subarray: Drop Any Prefix That Weighs You Down",
+ "lede": "At each number, you make just one choice: extend the previous subarray or start fresh from the current element. If the running sum before it is negative, it only drags the total down—so start fresh.",
+ "hints": [
+  {
+   "body": [
+    "Let <code>cur</code> be the maximum sum of a subarray ending at the current element.",
+    "The answer is simply the maximum <code>cur</code> across all positions."
+   ],
+   "t": "Think in terms of ending here"
+  },
+  {
+   "body": [
+    "A subarray ending at <code>x</code> is either <code>x</code> alone, or the best subarray ending at the previous position extended with <code>x</code>.",
+    "Thus <code>cur = max(x, cur + x)</code>."
+   ],
+   "t": "Only two choices"
+  },
+  {
+   "body": [
+    "If the previous sum <code>cur</code> is negative, adding it only shrinks the total, so discard it and restart from <code>x</code>.",
+    "This is Kadane's algorithm."
+   ],
+   "t": "Put another way"
+  }
+ ],
+ "points": [
+  {
+   "body": "Do not initialize to 0. When all elements are negative, the answer is the largest negative number, so starting at 0 fails.",
+   "t": "Initialize with nums[0]"
+  },
+  {
+   "body": "The problem requires at least one element, so \"starting fresh\" means starting at the current number, not an empty subarray.",
+   "t": "Subarray must be non-empty"
+  },
+  {
+   "body": "Time O(n), space O(1).",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Dynamic Programming (Kadane)",
+   "note": null
+  },
+  {
+   "t": "Concise: In-Place Accumulation",
+   "note": "nums[i] becomes the maximum subarray sum ending at i: drop the previous sum whenever it is negative. Modifies the input array."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Walkthrough",
+  "legend": [
+   [
+    "e",
+    "Current subarray"
+   ],
+   [
+    "a",
+    "Current element"
+   ],
+   [
+    "c",
+    "Best subarray so far"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "nums = [-2,1,-3,4,-1,2,1,-5,4]"
+   },
+   {
+    "label": "All Negative",
+    "note": "nums = [-3,-1,-2]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard",
+    "note": null
+   }
+  ]
+ }
+}

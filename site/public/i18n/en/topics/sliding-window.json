@@ -1,0 +1,119 @@
+{
+ "slug": "sliding-window",
+ "name": "Sliding Window",
+ "lede": "A sliding window is a form of same-direction two pointers: [left, right] represents a contiguous subarray (or substring), where the right end expands step by step and the left end shrinks when needed. Each element enters and leaves the window at most once, giving O(n) time. The key is knowing what to maintain inside the window and when to shrink the left end.",
+ "sections": [
+  {
+   "key": "variable",
+   "t": "Variable-Length Window: Minimum Size Subarray Sum",
+   "body": [
+    "When all numbers are positive, a longer window always has a larger sum. Each time a number enters on the right, check whether the window sum reaches target: if it <b>does</b>, record the length, then try dropping the left element to see if the sum is still enough—if so, you get an even shorter window; if not, keep expanding right.",
+    "Why does left only move right without ever backing up? As right increases, the leftmost valid left for a window ending at right only shifts right, never left. That monotonicity is why sliding window runs in O(n)."
+   ],
+   "points": [
+    {
+     "body": "After a large number enters on the right, you may need to drop several elements from the left before the sum falls below target, so shrink with while.",
+     "t": "Use while, not if"
+    },
+    {
+     "body": "With negative numbers, \"longer window means larger sum\" breaks down and sliding window fails—you need prefix sums plus another technique.",
+     "t": "Numbers must be positive"
+    }
+   ],
+   "codes": [
+    {
+     "key": "variable",
+     "t": "Expand right, shrink left",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "Variable-Length Window: Minimum Size Subarray Sum",
+    "legend": [
+     [
+      "e",
+      "Elements in window"
+     ],
+     [
+      "a",
+      "Just entered / just left"
+     ],
+     [
+      "c",
+      "Shortest window so far"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example 1",
+      "note": "target = 7, nums = [2,3,1,2,4,3]"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "fixed",
+   "t": "Fixed-Length Window: Maximum Number of Vowels in a Substring of Given Length",
+   "body": [
+    "A fixed window of length k is even simpler: compute the first window, then on each single-step shift right, <b>one enters and one leaves</b>—update only the change from those two characters instead of recounting the whole window.",
+    "That takes O(1) per step and O(n) total, whereas recounting each window from scratch would take O(n·k)."
+   ],
+   "points": [
+    {
+     "body": "The entering character is <code>s[i]</code>, and the leaving character is <code>s[i - k]</code>.",
+     "t": "Which character leaves"
+    },
+    {
+     "body": "Once you count k vowels, you cannot beat k, so you can return immediately.",
+     "t": "Early exit"
+    }
+   ],
+   "codes": [
+    {
+     "key": "fixed",
+     "t": "One in, one out",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "Fixed-Length Window: Maximum Number of Vowels in a Substring of Given Length",
+    "legend": [
+     [
+      "e",
+      "Window"
+     ],
+     [
+      "a",
+      "Entering character"
+     ],
+     [
+      "d",
+      "Leaving character"
+     ],
+     [
+      "g",
+      "Vowel"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example 1",
+      "note": "s = \"abciiidef\", k = 3"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  }
+ ]
+}

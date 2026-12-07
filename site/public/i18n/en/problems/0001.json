@@ -1,0 +1,90 @@
+{
+ "id": 1,
+ "name": "Two Sum",
+ "topic": "Hashing",
+ "excerpt": "Given an array of integers nums and an integer target, return the indices of the two numbers that add up to target.",
+ "statementHtml": "<p>Given an array of integers <code>nums</code>&nbsp;and an integer <code>target</code>, return indices of the <strong>two</strong> numbers such that they <strong>add up to </strong><em><code>target</code></em>.</p>\n\n<p>You may assume that each input would have exactly one solution, and you may not use the same element twice.</p>\n\n<p>You can return the answer in any order.</p>\n\n<p>&nbsp;</p>\n\n<p><strong class=\"example\">Example 1:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [2,7,11,15], target = 9\n<strong>Output:</strong> [0,1]\n<strong>Explanation:</strong> Because nums[0] + nums[1] == 9, we return [0, 1].\n</pre>\n\n<p><strong class=\"example\">Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [3,2,4], target = 6\n<strong>Output:</strong> [1,2]\n</pre>\n\n<p><strong class=\"example\">Example 3:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [3,3], target = 6\n<strong>Output:</strong> [0,1]\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>2 &lt;= nums.length &lt;= 10<sup>4</sup></code></li>\n\t<li><code>-10<sup>9</sup> &lt;= nums[i] &lt;= 10<sup>9</sup></code></li>\n\t<li><code>-10<sup>9</sup> &lt;= target &lt;= 10<sup>9</sup></code></li>\n\t<li><strong>Only one valid answer exists.</strong></li>\n</ul>\n\n<p>&nbsp;</p>\n\n<p><strong>Follow-up:</strong> Can you come up with an algorithm that is less than <code>O(n<sup>2</sup>)</code> time complexity?</p>",
+ "h1": "Two Sum: Remember as You Go",
+ "lede": "The brute-force approach uses two nested loops to find a pair. Reframe the question: when visiting a number x, you only need to know whether target − x has appeared before. Record seen numbers in a hash map, and a single pass is enough.",
+ "hints": [
+  {
+   "body": [
+    "Fix the current number <code>x</code>, and the other number you need is determined: <code>target - x</code>.",
+    "The question becomes: has this number appeared earlier, and at which index?"
+   ],
+   "t": "Turn finding a pair into finding one number"
+  },
+  {
+   "body": [
+    "A hash table (Python's <code>dict</code>) checks whether a value exists in <code>O(1)</code> time.",
+    "Store the number as the key and its index as the value, because the problem asks for indices."
+   ],
+   "t": "What gives the fastest lookup"
+  },
+  {
+   "body": [
+    "For each number, <strong>check first</strong> whether <code>target - x</code> is in the hash table; if not, <strong>then insert the current number</strong>.",
+    "If you reverse the order—say <code>target = 6</code> and the current number is 3—you would find the 3 you just inserted and reuse the same element twice."
+   ],
+   "t": "Look up before inserting"
+  }
+ ],
+ "points": [
+  {
+   "body": "Checking first guarantees you only match against earlier numbers and never pair an element with itself.",
+   "t": "Look up before inserting"
+  },
+  {
+   "body": "That is why the hash table stores indices as values. It is also why you cannot sort first and use two pointers—sorting scrambles the indices.",
+   "t": "Return indices, not values"
+  },
+  {
+   "body": "Time O(n), space O(n). Extra space replaces the inner loop of the brute-force solution.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: One-Pass Hash Table",
+   "note": null
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "a",
+    "Current number / just inserted"
+   ],
+   [
+    "d",
+    "Already in hash table"
+   ],
+   [
+    "c",
+    "Matching pair found"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "nums = [2,7,11,15], target = 9"
+   },
+   {
+    "label": "Example 2",
+    "note": "nums = [3,2,4], target = 6"
+   },
+   {
+    "label": "Pair near the end",
+    "note": "nums = [1,5,8,3,9,4], target = 13"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard",
+    "note": null
+   }
+  ]
+ }
+}

@@ -1,0 +1,100 @@
+{
+ "id": 153,
+ "name": "Find Minimum in Rotated Sorted Array",
+ "topic": "Binary Search",
+ "excerpt": "Given a sorted rotated array nums of unique elements, return the minimum element of this array in O(log n) time.",
+ "statementHtml": "Suppose an array of length <code>n</code> sorted in ascending order is <strong>rotated</strong> between <code>1</code> and <code>n</code> times. For example, the array <code>nums = [0,1,2,4,5,6,7]</code> might become:\n<ul>\n\t<li><code>[4,5,6,7,0,1,2]</code> if it was rotated <code>4</code> times.</li>\n\t<li><code>[0,1,2,4,5,6,7]</code> if it was rotated <code>7</code> times.</li>\n</ul>\n\n<p>Notice that <strong>rotating</strong> an array <code>[a[0], a[1], a[2], ..., a[n-1]]</code> <strong>1 time</strong> results in the array <code>[a[n-1], a[0], a[1], a[2], ..., a[n-2]]</code>.</p>\n\n<p>Given the sorted rotated array <code>nums</code> of <strong>unique</strong> elements, return <em>the minimum element of this array</em>.</p>\n\n<p>You must write an algorithm that runs in&nbsp;<code>O(log n)</code> time.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [3,4,5,1,2]\n<strong>Output:</strong> 1\n<strong>Explanation:</strong> The original array was [1,2,3,4,5], rotated 3 times to produce the input array.\n</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [4,5,6,7,0,1,2]\n<strong>Output:</strong> 0\n<strong>Explanation:</strong> The original array was [0,1,2,4,5,6,7], rotated 4 times to produce the input array.\n</pre>\n\n<p><strong>Example 3:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [11,13,15,17]\n<strong>Output:</strong> 11\n<strong>Explanation:</strong> The original array was [11,13,15,17], rotated 4 times to produce the input array.\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>n == nums.length</code></li>\n\t<li><code>1 &lt;= n &lt;= 5000</code></li>\n\t<li><code>-5000 &lt;= nums[i] &lt;= 5000</code></li>\n\t<li>All the integers of <code>nums</code> are <strong>unique</strong>.</li>\n\t<li><code>nums</code> is sorted and rotated between <code>1</code> and <code>n</code> times.</li>\n</ul>",
+ "h1": "Minimum in Rotated Sorted Array: Compare with the Rightmost Element",
+ "lede": "A rotated array splits into two ascending halves: every element in the first half is greater than the last element, while every element in the second half is at most the last element. The minimum is the start of the second half. Compare nums[mid] with nums[hi] to tell which half mid is in.",
+ "hints": [
+  {
+   "body": [
+    "Take <code>[4,5,6,7,0,1,2]</code>: the first half is <code>4..7</code> and the second half is <code>0..2</code>. The minimum is at the start of the second half."
+   ],
+   "t": "What the array looks like"
+  },
+  {
+   "body": [
+    "If <code>nums[mid] &gt; nums[hi]</code>, mid is in the first half, so the minimum lies to its right: <code>lo = mid + 1</code>.",
+    "Otherwise, mid is in the second half and could itself be the minimum, so set <code>hi = mid</code>."
+   ],
+   "t": "What to compare against"
+  },
+  {
+   "body": [
+    "When the array isn't effectively rotated (strictly ascending), <code>nums[mid] &gt; nums[lo]</code> still holds, yet the minimum is on the left—reversing the logic. Comparing with the right end avoids this."
+   ],
+   "t": "Why not compare with nums[lo]"
+  }
+ ],
+ "points": [
+  {
+   "body": "When the search space shrinks to a single element, that element is the answer—no further comparison needed.",
+   "t": "Loop condition lo < hi"
+  },
+  {
+   "body": "When mid is in the second half, it might be the minimum itself, so you cannot skip it.",
+   "t": "Set hi = mid without subtracting 1"
+  },
+  {
+   "body": "Time O(log n), Space O(1).",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Binary search comparing with the right end",
+   "note": null
+  },
+  {
+   "t": "Concise: bisect for the first value ≤ the last element",
+   "note": "The condition \"nums[i] ≤ nums[-1]\" is False across the first half and True across the second half. The first True position is the minimum."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "e",
+    "Still in search range"
+   ],
+   [
+    "a",
+    "mid"
+   ],
+   [
+    "b",
+    "nums[hi]"
+   ],
+   [
+    "d",
+    "Eliminated"
+   ],
+   [
+    "c",
+    "Minimum"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 2",
+    "note": "nums = [4,5,6,7,0,1,2]"
+   },
+   {
+    "label": "Example 1",
+    "note": "nums = [3,4,5,1,2]"
+   },
+   {
+    "label": "Not rotated",
+    "note": "nums = [11,13,15,17]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard solution",
+    "note": null
+   }
+  ]
+ }
+}

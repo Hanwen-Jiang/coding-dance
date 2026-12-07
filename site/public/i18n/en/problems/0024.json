@@ -1,0 +1,98 @@
+{
+ "id": 24,
+ "name": "Swap Nodes in Pairs",
+ "topic": "Linked Lists",
+ "excerpt": "Given a linked list, swap every two adjacent nodes and return its head without modifying the values in the list's nodes.",
+ "statementHtml": "<p>Given a linked list, swap every two adjacent nodes and return its head. You must solve the problem without modifying the values in the list's nodes (i.e., only nodes themselves may be changed.)</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n<img alt=\"\" src=\"/api/raw/problems/images/0024/swap_ex1.jpg\" style=\"width: 422px; height: 222px;\" />\n<pre>\n<strong>Input: </strong>head = [1,2,3,4]\n<strong>Output: </strong>[2,1,4,3]\n</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<strong>Input: </strong>head = []\n<strong>Output: </strong>[]\n</pre>\n\n<p><strong>Example 3:</strong></p>\n\n<pre>\n<strong>Input: </strong>head = [1]\n<strong>Output: </strong>[1]\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li>The number of nodes in the list is in the range <code>[0, 100]</code>.</li>\n\t<li><code>0 &lt;= Node.val &lt;= 100</code></li>\n</ul>",
+ "h1": "Swap nodes in pairs by rewiring three pointers each time",
+ "lede": "Process one pair of adjacent nodes at a time. Stand at the node right before the pair, rewire three pointers to swap them, then step forward before the next pair. A dummy node gives the first pair a preceding node too.",
+ "hints": [
+  {
+   "body": [
+    "To swap <code>a</code> and <code>b</code>, having just those two isn't enough—you also need the node before <code>a</code>, <code>prev</code>, because <code>prev.next</code> must change from <code>a</code> to <code>b</code>."
+   ],
+   "t": "What you need to swap a pair"
+  },
+  {
+   "body": [
+    "Before: <code>prev → a → b → rest</code>. Target: <code>prev → b → a → rest</code>.",
+    "<code>prev.next = b</code>; <code>a.next = b.next</code>; <code>b.next = a</code>."
+   ],
+   "t": "Three pointers"
+  },
+  {
+   "body": [
+    "After the swap, <code>a</code> sits at the back of this pair, which makes it the exact node before the next pair, so <code>prev = a</code>.",
+    "Stop when fewer than two nodes remain."
+   ],
+   "t": "Where the next pair starts"
+  }
+ ],
+ "points": [
+  {
+   "body": "When writing three separate statements, save or use <code>b.next</code> before overwriting it. Python's tuple assignment evaluates the right-hand side first, so it fits on one line.",
+   "t": "Order of pointer updates"
+  },
+  {
+   "body": "<code>prev.next and prev.next.next</code>: only swap when at least two nodes follow.",
+   "t": "Loop condition"
+  },
+  {
+   "body": "The problem requires swapping the actual nodes, not merely changing their stored values.",
+   "t": "Don't just swap values"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Dummy Node + Iteration",
+   "note": null
+  },
+  {
+   "key": "rec",
+   "t": "Concise: Recursive",
+   "note": "Swap the first two nodes, then link the first node's next pointer to the pairwise-swapped result starting from the third node."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "g",
+    "prev"
+   ],
+   [
+    "a",
+    "a"
+   ],
+   [
+    "b",
+    "b"
+   ],
+   [
+    "k",
+    "Already swapped"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "head = [1,2,3,4]"
+   },
+   {
+    "label": "Odd length",
+    "note": "head = [1,2,3,4,5]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Iterative",
+    "note": null
+   },
+   {
+    "t": "Recursive",
+    "note": "Same as the concise solution: each call handles the front pair. First recursively swap the sublist starting at the third node, then link the first node to that result and point the second node back to the first."
+   }
+  ]
+ }
+}

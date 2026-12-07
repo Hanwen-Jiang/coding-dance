@@ -1,0 +1,101 @@
+{
+ "id": 35,
+ "name": "Search Insert Position",
+ "topic": "Binary Search",
+ "excerpt": "Given a sorted array of distinct integers and a target, return its index if found, or the index where it would be inserted in O(log n) time.",
+ "statementHtml": "<p>Given a sorted array of distinct integers and a target value, return the index if the target is found. If not, return the index where it would be if it were inserted in order.</p>\n\n<p>You must&nbsp;write an algorithm with&nbsp;<code>O(log n)</code> runtime complexity.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [1,3,5,6], target = 5\n<strong>Output:</strong> 2\n</pre>\n\n<p><strong>Example&nbsp;2:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [1,3,5,6], target = 2\n<strong>Output:</strong> 1\n</pre>\n\n<p><strong>Example 3:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [1,3,5,6], target = 7\n<strong>Output:</strong> 4\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>1 &lt;= nums.length &lt;= 10<sup>4</sup></code></li>\n\t<li><code>-10<sup>4</sup> &lt;= nums[i] &lt;= 10<sup>4</sup></code></li>\n\t<li><code>nums</code> contains <strong>distinct</strong> values sorted in <strong>ascending</strong> order</li>\n\t<li><code>-10<sup>4</sup> &lt;= target &lt;= 10<sup>4</sup></code></li>\n</ul>",
+ "h1": "Search Insert Position: Find the First Element ≥ target",
+ "lede": "Whether or not target is in the array, the answer is always the first index with value ≥ target. If found, that is its index; if not, that is exactly where it should be inserted.",
+ "hints": [
+  {
+   "body": [
+    "If target exists, return its index; if not, return the index where it would be inserted.",
+    "Both are the first index whose value is <code>≥ target</code>."
+   ],
+   "t": "Both cases are actually the same"
+  },
+  {
+   "body": [
+    "Use a half-open interval <code>[lo, hi)</code> with <code>hi</code> starting at <code>n</code>, because target might be greater than every element and belong at the end."
+   ],
+   "t": "How to set the search interval"
+  },
+  {
+   "body": [
+    "The loop maintains the invariant that everything left of <code>lo</code> is <code>&lt; target</code>, and everything from <code>hi</code> rightward is <code>≥ target</code>.",
+    "When the loop ends, <code>lo == hi</code>, which sits right on that boundary."
+   ],
+   "t": "Why return lo at the end"
+  }
+ ],
+ "points": [
+  {
+   "body": "When target is larger than all elements, the answer is n. Starting hi at n-1 would miss that case.",
+   "t": "Start hi at n"
+  },
+  {
+   "body": "When equal, taking the <code>hi = mid</code> branch naturally stops at the first position equal to target.",
+   "t": "No separate equality branch needed"
+  },
+  {
+   "body": "O(log n) time, O(1) space.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard Solution: Binary Search",
+   "note": null
+  },
+  {
+   "t": "Concise Version: bisect_left",
+   "note": null
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Walkthrough",
+  "legend": [
+   [
+    "e",
+    "Undecided range"
+   ],
+   [
+    "a",
+    "mid"
+   ],
+   [
+    "d",
+    "Confirmed < target"
+   ],
+   [
+    "k",
+    "Confirmed ≥ target"
+   ],
+   [
+    "c",
+    "Answer"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "nums = [1,3,5,6], target = 5"
+   },
+   {
+    "label": "Example 2",
+    "note": "nums = [1,3,5,6], target = 2"
+   },
+   {
+    "label": "Insert at end",
+    "note": "nums = [1,3,5,6], target = 7"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard Solution",
+    "note": null
+   }
+  ]
+ }
+}

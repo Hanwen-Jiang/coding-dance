@@ -1,0 +1,107 @@
+{
+ "id": 5,
+ "name": "Longest Palindromic Substring",
+ "topic": "Multi-Dimensional DP",
+ "excerpt": "Given a string s, return the longest palindromic substring in s.",
+ "statementHtml": "<p>Given a string <code>s</code>, return the longest <span data-keyword=\"palindromic-string\">palindromic</span> <span data-keyword=\"substring-nonempty\">substring</span> in <code>s</code>.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<pre>\n<strong>Input:</strong> s = \"babad\"\n<strong>Output:</strong> \"bab\"\n<strong>Explanation:</strong> \"aba\" is also a valid answer.\n</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> s = \"cbbd\"\n<strong>Output:</strong> \"bb\"\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>1 &lt;= s.length &lt;= 1000</code></li>\n\t<li><code>s</code> consist of only digits and English letters.</li>\n</ul>",
+ "h1": "Longest Palindromic Substring: Expand Around Every Center",
+ "lede": "A palindrome is symmetric around its middle, so you can look outward from the center: as long as the outer characters match, the palindrome keeps growing. Try every position as a center and track the longest span you reach.",
+ "hints": [
+  {
+   "body": [
+    "If <code>s[l..r]</code> is a palindrome and <code>s[l−1] == s[r+1]</code>, then <code>s[l−1..r+1]</code> is also a palindrome.",
+    "So starting from a center, keep comparing the two outer characters and expand as far as possible."
+   ],
+   "t": "Think from the center outward"
+  },
+  {
+   "body": [
+    "Odd-length palindromes (like <code>aba</code>) have a single character as their center.",
+    "Even-length palindromes (like <code>abba</code>) have the gap between two characters as their center. Try both, giving <code>2n − 1</code> centers in total."
+   ],
+   "t": "Two kinds of centers"
+  },
+  {
+   "body": [
+    "Dynamic programming uses <code>dp[l][r] = (s[l] == s[r]) and dp[l+1][r−1]</code> to check whether each substring is a palindrome.",
+    "Expanding around centers follows the exact same recurrence without storing the full table, reducing space from <code>O(n²)</code> to <code>O(1)</code>."
+   ],
+   "t": "Connection to dynamic programming"
+  }
+ ],
+ "points": [
+  {
+   "body": "Only calling <code>expand(i, i)</code> misses even-length palindromes like <code>bb</code>.",
+   "t": "Do not forget even centers"
+  },
+  {
+   "body": "When the loop stops, <code>l</code> and <code>r</code> have gone one step too far, so the valid palindrome spans <code>l + 1</code> to <code>r − 1</code>.",
+   "t": "Step back when expand finishes"
+  },
+  {
+   "body": "With 2n − 1 centers and up to n expansion steps each, time is O(n²) and space is O(1).",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Expand Around Center",
+   "note": null
+  },
+  {
+   "key": "dp",
+   "t": "Dynamic Programming",
+   "note": "dp[l][r] indicates whether s[l..r] is a palindrome. Fill the table in increasing order of substring length."
+  },
+  {
+   "t": "Concise: Expand All Centers and Take the Longest",
+   "note": "Each index i gives two centers: (i, i) for odd lengths and (i, i+1) for even lengths."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "a",
+    "Center"
+   ],
+   [
+    "e",
+    "Palindrome expanded from center"
+   ],
+   [
+    "b",
+    "Mismatch; expansion stops"
+   ],
+   [
+    "c",
+    "Longest palindrome so far"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "s = \"babad\""
+   },
+   {
+    "label": "Example 2",
+    "note": "s = \"cbbd\""
+   },
+   {
+    "label": "Longer string",
+    "note": "s = \"xabacabay\""
+   }
+  ],
+  "methods": [
+   {
+    "t": "Expand Around Center",
+    "note": null
+   },
+   {
+    "t": "Dynamic Programming",
+    "note": "dp[l][r] indicates whether s[l..r] is a palindrome. Fill the table from shorter to longer substrings: a span is a palindrome if its endpoints match and the inner substring is also a palindrome."
+   }
+  ]
+ }
+}

@@ -1,0 +1,116 @@
+{
+ "slug": "trie",
+ "name": "Trie (Prefix Tree)",
+ "lede": "A trie merges a collection of words by their shared prefixes into a tree: starting from the root, each edge is a character and each path represents a prefix. All words starting with \"app\" hang under the same node, so checking \"does this prefix exist\" or \"how many words start with it\" only requires walking the characters once, independent of the total number of words.",
+ "sections": [
+  {
+   "key": "basic",
+   "t": "Insert, Search, and Count Prefixes",
+   "body": [
+    "Each node holds a map of children (character → child node). To insert a word, start at the root, step along one character at a time, and create a new node whenever a path doesn't exist; after the last character, mark that node with an \"end of word\" flag.",
+    "Searching for a word also walks character by character—if you hit a missing edge, the word isn't there; once you finish walking, you still have to check the end-of-word flag, because having inserted \"apple\" doesn't mean \"app\" is a stored word.",
+    "Store an extra <code>pass</code> counter on each node: the number of words that pass through it during insertion. Then \"how many words start with prefix\" is simply walking to the node for the last character of prefix and reading its pass count."
+   ],
+   "points": [
+    {
+     "body": "When only lowercase letters appear, an array of length 26 indexed by <code>ch - 'a'</code> is fastest; when the character set is large or unknown, use a hash table. In Python, a dict is customary.",
+     "t": "Array vs. hash table for children"
+    },
+    {
+     "body": "Both insert and search take O(word length) time. Space is the total number of characters across all words (shared prefixes are stored only once).",
+     "t": "Complexity"
+    }
+   ],
+   "codes": [
+    {
+     "key": "basic",
+     "t": "Trie with Prefix Counts",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "Insert, Search, and Count Prefixes",
+    "legend": [
+     [
+      "a",
+      "Node currently traversed"
+     ],
+     [
+      "w",
+      "Newly created / dead end"
+     ],
+     [
+      "c",
+      "A word ends here"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example",
+      "note": "insert(\"app\") insert(\"apple\") insert(\"bat\") search(\"ap\") search(\"app\") countPrefix(\"ap\") countPrefix(\"b\")"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "replace",
+   "t": "Application: Replace with Shortest Root",
+   "body": [
+    "Given a set of roots, replace every word in a sentence with its shortest matching root (leave the word unchanged if no root matches). Insert all roots into a trie, then walk each word down from the root: the first time you reach a node marked \"a root ends here\", the prefix walked so far is the shortest root; if the path breaks, no root is a prefix of that word.",
+    "Comparing against each root one by one forces every word to be checked against all roots; a trie walks each word only once."
+   ],
+   "points": [
+    {
+     "body": "We want the <b>shortest</b> root, so stop immediately upon hitting the first end marker—there is no need to walk further.",
+     "t": "Stop as soon as you find one"
+    },
+    {
+     "body": "In Python you can use nested dicts directly as nodes, using a special key (such as <code>\"#\"</code>) to mark the end of a root.",
+     "t": "Implementing with dicts"
+    }
+   ],
+   "codes": [
+    {
+     "key": "replace",
+     "t": "Trie + Word-by-Word Lookup",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "Application: Replace with Shortest Root",
+    "legend": [
+     [
+      "a",
+      "Current word / traversed node"
+     ],
+     [
+      "c",
+      "A root ends here"
+     ],
+     [
+      "w",
+      "Character where path breaks"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example 1",
+      "note": "dictionary = [\"cat\",\"bat\",\"rat\",\"ca\"], sentence = \"the cattle was rattled by the battery\""
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  }
+ ]
+}

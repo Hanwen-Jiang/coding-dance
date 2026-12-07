@@ -1,0 +1,129 @@
+{
+ "slug": "graph",
+ "name": "Graph Representation",
+ "lede": "A graph consists of vertices and edges. Problems usually give you an edge list, and the first step is almost always converting it into an adjacency list: each vertex records the vertices connected to it, so \"which vertices can be reached from u\" is an instant lookup. A grid is a special kind of graph: each cell connects to its four neighbors (up, down, left, right), so a directions array finds neighbors directly without actually building a graph.",
+ "sections": [
+  {
+   "key": "adj",
+   "t": "Adjacency List",
+   "body": [
+    "When n vertices are numbered 0 to n−1, an adjacency list is a list of length n where <code>graph[u]</code> holds all neighbors of u. An undirected edge <code>(u, v)</code> must be added in both directions; a directed edge only adds <code>u → v</code>. Building the list takes O(n + m) time, where m is the number of edges.",
+    "With an adjacency list, you can start from the source and traverse all reachable vertices using DFS or BFS to check whether a path exists between two vertices. A <code>seen</code> array tracks visited vertices so you don't loop endlessly around cycles.",
+    "Another representation is an adjacency matrix <code>g[u][v]</code>, which suits dense graphs with few vertices and many edges; when there are many vertices, n² space won't fit, so problems mostly use adjacency lists."
+   ],
+   "points": [
+    {
+     "body": "Set <code>seen</code> at the same time you push onto the stack or queue, so the same vertex is never added twice.",
+     "t": "Mark as soon as it enters the stack"
+    },
+    {
+     "body": "In some problems vertices are numbered 1 to n; either allocate <code>n + 1</code> slots for the adjacency list or subtract 1 from every vertex ID.",
+     "t": "1-indexed vertices"
+    }
+   ],
+   "codes": [
+    {
+     "key": "adj",
+     "t": "Adjacency List + DFS",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "Adjacency List",
+    "legend": [
+     [
+      "a",
+      "Just popped vertex"
+     ],
+     [
+      "e",
+      "On the stack"
+     ],
+     [
+      "c",
+      "Visited"
+     ],
+     [
+      "w",
+      "Destination"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Reachable",
+      "note": "n = 6, edges = [[0,1],[0,2],[2,3],[3,5],[1,4]], source = 0, destination = 5"
+     },
+     {
+      "label": "Unreachable",
+      "note": "n = 6, edges = [[0,1],[0,2],[3,5],[5,4],[4,3]], source = 0, destination = 5"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "grid",
+   "t": "Grid: Directions Array",
+   "body": [
+    "In grid problems, the neighbors of cell <code>(i, j)</code> are the four adjacent cells: up, down, left, and right. Putting the four offsets into an array <code>[(-1, 0), (1, 0), (0, -1), (0, 1)]</code> lets a single loop iterate over all neighbors instead of writing four nearly identical blocks of code.",
+    "A neighbor might be out of bounds, so check <code>0 &lt;= a &lt; m</code> and <code>0 &lt;= b &lt; n</code> first. This problem takes advantage of out-of-bounds checks: whenever an edge of a land cell borders water or the grid boundary, that edge contributes to the perimeter.",
+    "When diagonal movement is allowed, use eight directions; DFS / BFS on grids (such as Number of Islands or Rotting Oranges) follow this exact same pattern."
+   ],
+   "points": [
+    {
+     "body": "In <code>grid[i][j]</code>, i is the row and j is the column. <code>m = len(grid)</code>, <code>n = len(grid[0])</code>.",
+     "t": "m rows by n columns"
+    },
+    {
+     "body": "Perimeter = 4 × land cells − 2 × adjacent land pairs, which computes it without a directions array.",
+     "t": "Or count adjacent land pairs"
+    }
+   ],
+   "codes": [
+    {
+     "key": "grid",
+     "t": "Directions Array",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "Grid: Directions Array",
+    "legend": [
+     [
+      "a",
+      "Land cell currently inspected"
+     ],
+     [
+      "w",
+      "Direction bordering water or edge"
+     ],
+     [
+      "e",
+      "Land"
+     ],
+     [
+      "c",
+      "Counted"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example 1",
+      "note": "grid = [[0,1,0,0],[1,1,1,0],[0,1,0,0],[1,1,0,0]]"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  }
+ ]
+}

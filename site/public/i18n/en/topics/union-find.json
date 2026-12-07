@@ -1,0 +1,116 @@
+{
+ "slug": "union-find",
+ "name": "Union-Find (Disjoint Set Union)",
+ "lede": "Union-Find tracks \"which elements are already connected together\": each set is a tree, and its root represents the entire set. Merging two sets means attaching one root under the other; checking whether two elements are connected just checks if they share the same root. With path compression and union by size, each operation runs in nearly O(1) time.",
+ "sections": [
+  {
+   "key": "basic",
+   "t": "Find and Union",
+   "body": [
+    "Only one array <code>parent</code> is needed: <code>parent[x]</code> is x's parent, and a root's parent is itself. Initially, every element forms its own singleton set.",
+    "<b>Find</b> <code>find(x)</code>: follow parent pointers upward until reaching the root. <b>Union</b> <code>unite(a, b)</code>: find both roots first; if they are equal, the elements are already in the same set; otherwise, point one root's parent to the other root.",
+    "Two optimizations keep the trees very flat: <b>path compression</b>—during find, make nodes point directly to higher ancestors (here implemented iteratively via \"path halving\", without recursion); and <b>union by size</b>—attach the smaller tree under the larger tree."
+   ],
+   "points": [
+    {
+     "body": "Returning \"whether a merge actually happened\" is very useful: returning false means the two elements were already connected, so adding this edge would create a cycle.",
+     "t": "unite returns a boolean"
+    },
+    {
+     "body": "Start with n sets and decrement by 1 on each successful merge—no need to recount connected components.",
+     "t": "Number of sets"
+    }
+   ],
+   "codes": [
+    {
+     "key": "basic",
+     "t": "Path Compression + Union by Size",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "Find and Union",
+    "legend": [
+     [
+      "a",
+      "Node being found"
+     ],
+     [
+      "b",
+      "Root"
+     ],
+     [
+      "c",
+      "Two trees merged in this step"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example",
+      "note": "n = 6: unite(0, 1) unite(2, 3) unite(1, 3) unite(4, 5) connected(0, 2) connected(0, 4) unite(2, 0) count()"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "redundant",
+   "t": "Application: Find Redundant Connection",
+   "body": [
+    "A tree with one extra edge added becomes a graph with a single cycle; find that redundant edge (if multiple qualify, return the one that appears last). Add the edges one by one into Union-Find: if both endpoints of an edge are <b>already connected</b>, connecting them closes a cycle, so that edge is the answer.",
+    "This is much faster than running DFS to check connectivity after every edge: total time is O(n·α(n)), where α is the extremely slow-growing inverse Ackermann function, practically a constant."
+   ],
+   "points": [
+    {
+     "body": "Allocate n + 1 slots for parent and leave index 0 unused.",
+     "t": "1-indexed vertices"
+    },
+    {
+     "body": "Adding edges in order, the first edge that connects two already-connected vertices is the answer. Since the problem guarantees only one extra edge, it is also the last edge of the cycle to appear.",
+     "t": "Why is it the last one in the input"
+    }
+   ],
+   "codes": [
+    {
+     "key": "redundant",
+     "t": "Union-Find",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "Application: Find Redundant Connection",
+    "legend": [
+     [
+      "a",
+      "Endpoints of this edge"
+     ],
+     [
+      "c",
+      "Already connected vertices"
+     ],
+     [
+      "w",
+      "Redundant edge (forms cycle)"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example 2",
+      "note": "edges = [[1,2],[2,3],[3,4],[1,4],[1,5]]"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  }
+ ]
+}

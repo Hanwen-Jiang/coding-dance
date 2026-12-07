@@ -1,0 +1,141 @@
+{
+ "slug": "bfs",
+ "name": "Breadth-First Search (BFS)",
+ "lede": "BFS expands outward from the starting point layer by layer: first visiting all nodes 1 step away, then 2 steps away, and so on—a queue guarantees this order. Therefore, on an unweighted graph where every step costs the same, the first time BFS reaches a node is guaranteed to be via the shortest path.",
+ "sections": [
+  {
+   "key": "shortest",
+   "t": "Shortest Number of Steps",
+   "body": [
+    "Each move in a maze counts as one step, and we want the minimum steps to reach an exit. Enqueue the entrance; in each step, dequeue the front cell, enqueue all unvisited empty neighbors at the back, and increment the step count by one.",
+    "Because a queue is FIFO, cells are dequeued in non-decreasing order of distance: no cell at distance d + 1 can be dequeued before all cells at distance d are processed. Thus, the <b>first</b> time we reach an exit, the step count is minimal and we can return immediately.",
+    "<b>Mark cells as visited upon enqueuing</b> (here by turning the cell into a wall) so no cell enters the queue twice and each cell is processed at most once, taking O(m·n) time."
+   ],
+   "points": [
+    {
+     "body": "DFS follows one path all the way to the end, so the first exit it finds isn't necessarily the closest; you'd have to explore every path to know the shortest.",
+     "t": "Why not use DFS"
+    },
+    {
+     "body": "Store <code>(row, col, steps)</code> in the queue; alternatively, process one full layer per iteration and track the level count in a variable.",
+     "t": "Track steps with each cell"
+    }
+   ],
+   "codes": [
+    {
+     "key": "shortest",
+     "t": "Queue + mark on enqueue",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "Shortest Number of Steps",
+    "legend": [
+     [
+      "a",
+      "Just dequeued cell"
+     ],
+     [
+      "e",
+      "In the queue"
+     ],
+     [
+      "k",
+      "Visited"
+     ],
+     [
+      "w",
+      "Border empty cell: exit"
+     ],
+     [
+      "d",
+      "Wall"
+     ],
+     [
+      "c",
+      "Found exit"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example 1",
+      "note": "maze = [[\"+\",\"+\",\".\",\"+\"],[\".\",\".\",\".\",\"+\"],[\"+\",\"+\",\"+\",\".\"]], entrance = [1,2]"
+     },
+     {
+      "label": "Detour",
+      "note": "Entrance at (3, 1), only exit at (3, 4)"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "multi",
+   "t": "Multi-Source BFS",
+   "body": [
+    "Find the distance from every cell to its <b>nearest 0</b>. Running a separate BFS from every 1 would take O((m·n)²). Think in reverse: enqueue <b>all 0s simultaneously</b> as starting points and expand outward together.",
+    "It's like dropping a dot of ink on every 0 at once: cells reached in wave 1 have distance 1, wave 2 has distance 2, and so on—the first wave to reach a cell comes from whichever 0 is closest to it. The entire grid is traversed just once in O(m·n).",
+    "\"Rotting Oranges\" (994) works the same way: all rotten oranges start in the queue together and spread outward layer by layer."
+   ],
+   "points": [
+    {
+     "body": "Initialize distances to -1 to mean unvisited, and write the distance directly when reached so you don't need a separate visited array.",
+     "t": "Distance array doubles as visited"
+    },
+    {
+     "body": "<code>dist[a][b] = dist[i][j] + 1</code>: each layer is 1 farther than the previous layer.",
+     "t": "Distance comes from neighbor"
+    }
+   ],
+   "codes": [
+    {
+     "key": "multi",
+     "t": "Enqueue all sources together",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "Multi-Source BFS",
+    "legend": [
+     [
+      "c",
+      "0: source"
+     ],
+     [
+      "e",
+      "Current wave sources"
+     ],
+     [
+      "a",
+      "Cells with distance just computed"
+     ],
+     [
+      "k",
+      "Already computed"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example 2",
+      "note": "mat = [[0,0,0],[0,1,0],[1,1,1]]"
+     },
+     {
+      "label": "Single 0",
+      "note": "mat = [[1,1,1,1],[1,1,1,1],[1,0,1,1],[1,1,1,1]]"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,93 @@
+{
+ "id": 230,
+ "name": "Kth Smallest Element in a BST",
+ "topic": "Binary Trees",
+ "excerpt": "Given the root of a binary search tree and an integer k, return the kth smallest value (1-indexed) in the tree.",
+ "statementHtml": "<p>Given the <code>root</code> of a binary search tree, and an integer <code>k</code>, please design an algorithm to find the&nbsp;<code>k</code><strong>&nbsp;</strong>th smallest element in it (<code>k</code> is 1-indexed).</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n<img alt=\"\" src=\"/api/raw/problems/images/0230/kthtree1.jpg\" style=\"width: 212px; height: 301px;\" />\n<pre>\n<strong>Input:</strong> root = [3,1,4,null,2], k = 1\n<strong>Output:</strong> 1\n</pre>\n\n<p><strong>Example 2:</strong></p>\n<img alt=\"\" src=\"/api/raw/problems/images/0230/kthtree2.jpg\" style=\"width: 382px; height: 302px;\" />\n<pre>\n<strong>Input:</strong> root = [5,3,6,2,4,null,null,1], k = 3\n<strong>Output:</strong> 3\n</pre>\n\n<p>&nbsp;</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li>The number of nodes in the tree is <code>n</code>.</li>\n\t<li><code>1 &lt;= k &lt;= n &lt;= 10<sup>4</sup></code></li>\n\t<li><code>0 &lt;= Node.val &lt;= 10<sup>4</sup></code></li>\n</ul>\n\n<p>&nbsp;</p>\n\n<p><strong>Follow up:</strong> If the binary search tree is modified often (insert/delete operations) and you need to find the <code>k</code>th smallest value frequently, how would you optimize the algorithm?</p>",
+ "h1": "Kth Smallest in a BST: Stop at the kth Node in Inorder Traversal",
+ "lede": "Inorder traversal of a binary search tree (left → root → right) visits values in ascending order. So we just run inorder traversal and stop as soon as we reach the kth node, without traversing the entire tree.",
+ "hints": [
+  {
+   "body": [
+    "Running an inorder traversal on a BST visits node values in strictly increasing order.",
+    "The kth smallest element is simply the kth node visited during inorder traversal."
+   ],
+   "t": "BST inorder traversal is sorted"
+  },
+  {
+   "body": [
+    "Each time you visit a node, do <code>k -= 1</code>. When <code>k</code> reaches 0, the current node is the answer.",
+    "With an iterative solution (using a stack), you can return directly without needing a global variable."
+   ],
+   "t": "Stop once you hit k"
+  },
+  {
+   "body": [
+    "If the tree undergoes frequent insertions/deletions and frequent kth-smallest queries, store each node's subtree size to answer queries in O(tree height) time."
+   ],
+   "t": "Follow-up: frequent modifications"
+  }
+ ],
+ "points": [
+  {
+   "body": "The 1st smallest is the very first node visited inorder. Either decrement first then check 0, or check 1 then decrement—don't mix them up.",
+   "t": "k is 1-indexed"
+  },
+  {
+   "body": "Recursion needs an external variable to store the answer and stop recursing once found; iteration can simply return cleanly.",
+   "t": "Early exit"
+  },
+  {
+   "body": "Time O(H + k), where H is the tree height. Space O(H).",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Iterative Inorder Traversal",
+   "note": null
+  },
+  {
+   "t": "Concise: Generator + islice",
+   "note": "Generators are lazy, so traversal stops as soon as the kth item is pulled."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "e",
+    "In stack"
+   ],
+   [
+    "a",
+    "Current node"
+   ],
+   [
+    "c",
+    "Already counted"
+   ],
+   [
+    "k",
+    "Answer"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "root = [3,1,4,null,2], k = 1"
+   },
+   {
+    "label": "Example 2",
+    "note": "root = [5,3,6,2,4,null,null,1], k = 3"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard",
+    "note": null
+   }
+  ]
+ }
+}

@@ -7,15 +7,16 @@ import NextLink from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { HistoryIcon, PlayIcon, SearchOffIcon } from "@/components/icons";
-import { LevelPixels, PixelTitle, ProgressMatrix, Skel, StatusPixel, TYPING_WORDS, TypingPixels } from "@/components/pixel";
+import { LevelPixels, PixelTitle, ProgressMatrix, Skel, StatusPixel, TYPING_WORDS, TYPING_WORDS_EN, TypingPixels } from "@/components/pixel";
 import { BuddyAvatar } from "@/components/practice/companion";
 import { TierChip, TopicChip, langShort } from "@/components/tags";
 import { LoginHint } from "@/components/account";
 import { SetupReminder } from "@/components/onboarding";
 import { useMatrixPreview } from "@/components/matrix-preview";
+import { apiPath, localePath, statusLabel, tierInfo, useLocale } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
-import type { IndexData, Problem, Status } from "@/lib/types";
-import { LEVEL_ORDER, TIER_INFO, TIER_ORDER, byImportance } from "@/lib/types";
+import type { IndexData, Problem, Status, Tier } from "@/lib/types";
+import { LEVEL_ORDER, TIER_ORDER, byImportance } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
 /** 和 Pro 的 KPI（KPI.Header / Title / Content / Value）渲染出一样的结构和类名，样式还是 Pro 的 kpi.css。
@@ -69,10 +70,12 @@ function usePersisted<T extends string>(key: string, initial: T): [T, (v: T) => 
 }
 
 function ProblemCard({ p, groupBy, i }: { p: Problem; groupBy: GroupBy; i: number }) {
+  const locale = useLocale();
+  const isEn = locale === "en";
   return (
     <NextLink
       className="reveal-item group block h-full rounded-3xl no-underline outline-none focus-visible:ring-2 focus-visible:ring-accent"
-      href={`/p/${p.id}/`}
+      href={localePath(`/p/${p.id}/`, locale)}
       style={{ "--i": i } as React.CSSProperties}
     >
       <Card className="h-full min-h-[118px] gap-3 p-4 transition duration-200 group-hover:-translate-y-0.5 group-hover:shadow-lg">
@@ -87,13 +90,13 @@ function ProblemCard({ p, groupBy, i }: { p: Problem; groupBy: GroupBy; i: numbe
           {groupBy !== "tier" && <TierChip tier={p.tier} />}
           <span className="ml-auto flex items-center gap-2 text-[11px] text-muted">
             {p.langs.length > 0 && (
-              <span className="inline-flex items-center gap-1" title="有我的历史题解">
+              <span className="inline-flex items-center gap-1" title={isEn ? "My solutions" : "有我的历史题解"}>
                 <HistoryIcon height={12} width={12} />
                 {p.langs.map(langShort).join(" · ")}
               </span>
             )}
             {p.hasIllustration && (
-              <span className="inline-flex items-center" title="有交互图解">
+              <span className="inline-flex items-center" title={isEn ? "Interactive visualization" : "有交互图解"}>
                 <PlayIcon height={12} width={12} />
               </span>
             )}
@@ -107,11 +110,12 @@ function ProblemCard({ p, groupBy, i }: { p: Problem; groupBy: GroupBy; i: numbe
 /** 首页右侧的打字机：不加卡片，直接落在点阵底纹上；下面一行跟着当前的词换 */
 function HeroTyping() {
   const [i, setI] = useState(0);
+  const words = useLocale() === "en" ? TYPING_WORDS_EN : TYPING_WORDS;
   return (
     <div className="pixel-hover flex flex-col gap-3">
       <TypingPixels className="block h-auto w-full" onWord={setI} />
       <div key={i} className="dm-fade-in truncate font-mono text-xs text-muted">
-        {TYPING_WORDS[i].note}
+        {words[i].note}
       </div>
     </div>
   );
@@ -145,7 +149,9 @@ function LoadingGrid() {
 }
 
 export function ProblemList({ initialData }: { initialData?: IndexData } = {}) {
-  const { data, error, loading } = useApi<IndexData>("/api/problems", initialData);
+  const locale = useLocale();
+  const isEn = locale === "en";
+  const { data, error, loading } = useApi<IndexData>(apiPath("/api/problems", locale), initialData);
   const [groupBy, setGroupBy] = usePersisted<GroupBy>("lc.groupBy", "tier");
   const [filter, setFilter] = usePersisted<StatusFilter>("lc.status", "all");
   const [query, setQuery] = useState("");
@@ -187,7 +193,7 @@ export function ProblemList({ initialData }: { initialData?: IndexData } = {}) {
     const q = query.trim().toLowerCase();
     const shown = problems
       .filter((p) => filter === "all" || p.status === filter)
-      .filter((p) => !q || String(p.id) === q || p.name.toLowerCase().includes(q) || p.topic.includes(q));
+      .filter((p) => !q || String(p.id) === q || p.name.toLowerCase().includes(q) || p.topic.toLowerCase().includes(q));
     const make = (keys: string[], key: (p: Problem) => string, sort: (a: Problem, b: Problem) => number) =>
       keys
         .map((k) => ({ key: k, items: shown.filter((p) => key(p) === k).sort(sort) }))
@@ -198,13 +204,21 @@ export function ProblemList({ initialData }: { initialData?: IndexData } = {}) {
   }, [problems, data, groupBy, filter, query]);
 
   // 顶部统计：宽屏用 title，手机用 short（只有状态名，色块和进度矩阵一致）
-  const stats: { title: string; short: string; value: number; status?: Status }[] = [
-    { title: "已通过", short: "已通过", value: counts.已通过, status: "已通过" },
-    { title: "曾通过 · 待复习", short: "曾通过", value: counts.曾通过, status: "曾通过" },
-    { title: "尝试过 · 未通过", short: "尝试过", value: counts.尝试过, status: "尝试过" },
-    { title: "未开始", short: "未开始", value: counts.未开始, status: "未开始" },
-    { title: "有我的题解", short: "我的题解", value: counts.history },
-  ];
+  const stats: { title: string; short: string; value: number; status?: Status }[] = isEn
+    ? [
+        { title: "Solved", short: "Solved", value: counts.已通过, status: "已通过" },
+        { title: "Revisit", short: "Revisit", value: counts.曾通过, status: "曾通过" },
+        { title: "Attempted", short: "Tried", value: counts.尝试过, status: "尝试过" },
+        { title: "Todo", short: "Todo", value: counts.未开始, status: "未开始" },
+        { title: "My Solutions", short: "Mine", value: counts.history },
+      ]
+    : [
+        { title: "已通过", short: "已通过", value: counts.已通过, status: "已通过" },
+        { title: "曾通过 · 待复习", short: "曾通过", value: counts.曾通过, status: "曾通过" },
+        { title: "尝试过 · 未通过", short: "尝试过", value: counts.尝试过, status: "尝试过" },
+        { title: "未开始", short: "未开始", value: counts.未开始, status: "未开始" },
+        { title: "有我的题解", short: "我的题解", value: counts.history },
+      ];
   const total = problems.length || 100;
   const shownCount = groups.reduce((s, g) => s + g.items.length, 0);
 
@@ -217,23 +231,40 @@ export function ProblemList({ initialData }: { initialData?: IndexData } = {}) {
     const pool = tried.length ? tried : todo.length ? todo : revisit;
     if (!pool.length) return null;
     const item = pool[pickSeed % Math.min(pool.length, 6)];
-    const reason =
-      item.status === "尝试过"
+    const reason = isEn
+      ? item.status === "尝试过"
+        ? "Attempted before — give it another shot and solve it today"
+        : item.status === "曾通过"
+          ? `Previously solved (${item.tier}) — great time for a quick review`
+          : `${item.tier} priority · Classic ${item.topic} problem to tackle next`
+      : item.status === "尝试过"
         ? "上次试过还没完全通过，今天一鼓作气拿下它"
         : item.status === "曾通过"
           ? `曾通过的 ${item.tier} 重点题，适合再复习一遍加深肌肉记忆`
           : `${item.tier} 优先级 · ${item.topic}经典题，最适合作为下一站`;
     return { item, reason };
-  }, [ready, problems, pickSeed]);
+  }, [ready, problems, pickSeed, isEn]);
+
+  const groupOptions = isEn
+    ? [
+        { id: "tier" as GroupBy, label: "Priority" },
+        { id: "level" as GroupBy, label: "Difficulty" },
+        { id: "topic" as GroupBy, label: "Topic" },
+      ]
+    : GROUPS;
+  const filterOptions = FILTERS.map((f) => ({
+    id: f.id,
+    label: f.id === "all" ? (isEn ? "All" : "全部") : statusLabel(f.id, locale),
+  }));
 
   return (
     <div className="flex flex-col gap-10">
       <section className="pt-10 sm:pt-14">
         <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
           <div className="flex flex-col gap-4">
-            <span className="font-pixel text-[11px] tracking-[0.2em] text-accent">LEETCODE · TOP 100 LIKED</span>
-            <PixelTitle as="h1" cell={4} px={16} text="热题 100 题解手册" weight={700} />
-            <PixelTitle as="p" cell={2.5} className="text-muted" px={12} text="提示 · 动画 · 题解 · 我的提交" weight={500} />
+            <span className="font-pixel text-[11px] tracking-[0.2em] text-accent">CODINGDANCE · INTERACTIVE ALGORITHMS</span>
+            <PixelTitle as="h1" cell={4} px={16} text={isEn ? "Interactive Algorithm Guide" : "热题 100 题解手册"} weight={700} />
+            <PixelTitle as="p" cell={2.5} className="text-muted" px={12} text={isEn ? "Hints · Animations · Multi-Lang · Practice" : "提示 · 动画 · 题解 · 我的提交"} weight={500} />
           </div>
           <HeroTyping />
         </div>
@@ -255,7 +286,7 @@ export function ProblemList({ initialData }: { initialData?: IndexData } = {}) {
             ])}
           </KPIGroup>
           {/* 手机：一张卡片里五列，数字在上、短标签在下；色块同时当下面进度矩阵的图例 */}
-          <Card aria-label="进度统计" className="grid grid-cols-5 gap-0 p-0 md:hidden">
+          <Card aria-label={isEn ? "Progress stats" : "进度统计"} className="grid grid-cols-5 gap-0 p-0 md:hidden">
             {stats.map((s, i) => (
               <div key={s.title} className={clsx("flex min-w-0 flex-col items-center gap-1 px-0.5 py-3.5", i === stats.length - 1 && "border-l border-separator")}>
                 {ready ? <span className="text-xl leading-7 font-semibold tabular-nums">{s.value}</span> : <Skel className="h-7 w-8" />}
@@ -288,7 +319,7 @@ export function ProblemList({ initialData }: { initialData?: IndexData } = {}) {
                 <div className="flex min-w-0 flex-col gap-0.5">
                   <div className="flex flex-wrap items-center gap-2 text-sm">
                     <span className="font-pixel text-[10px] tracking-wider text-accent">NEXT STEP</span>
-                    <NextLink className="font-semibold text-foreground no-underline hover:text-accent" href={`/p/${recommendation.item.id}/`}>
+                    <NextLink className="font-semibold text-foreground no-underline hover:text-accent" href={localePath(`/p/${recommendation.item.id}/`, locale)}>
                       {recommendation.item.id}. {recommendation.item.name}
                     </NextLink>
                     <TierChip tier={recommendation.item.tier} />
@@ -302,13 +333,13 @@ export function ProblemList({ initialData }: { initialData?: IndexData } = {}) {
                   onClick={() => setPickSeed((s) => s + 1)}
                   type="button"
                 >
-                  换一道
+                  {isEn ? "Shuffle" : "换一道"}
                 </button>
                 <NextLink
                   className="inline-flex h-7 items-center gap-1 rounded-lg bg-accent/12 px-3 text-xs font-medium text-accent no-underline transition-colors hover:bg-accent/20"
-                  href={`/p/${recommendation.item.id}/`}
+                  href={localePath(`/p/${recommendation.item.id}/`, locale)}
                 >
-                  去挑战 →
+                  {isEn ? "Solve →" : "去挑战 →"}
                 </NextLink>
               </div>
             </Card>
@@ -321,7 +352,9 @@ export function ProblemList({ initialData }: { initialData?: IndexData } = {}) {
             <NextLink className="group flex items-center justify-between gap-3 rounded-2xl border border-dashed border-border px-4 py-3 text-sm text-muted no-underline hover:text-foreground" href="/sync/">
               <span>
                 <span className="font-pixel me-2 text-[10px] tracking-wider text-accent">SYNC</span>
-                把力扣上的提交记录同步进你的进度仓：拖一个书签就行，不用装东西
+                {isEn
+                  ? "Sync your LeetCode submissions to your progress repo using a bookmarklet"
+                  : "把力扣上的提交记录同步进你的进度仓：拖一个书签就行，不用装东西"}
               </span>
               <span aria-hidden className="font-pixel text-[11px] transition-transform group-hover:translate-x-0.5">→</span>
             </NextLink>
@@ -332,15 +365,15 @@ export function ProblemList({ initialData }: { initialData?: IndexData } = {}) {
       <section className="flex flex-col gap-6">
         <div className="z-30 -mx-4 flex flex-col gap-3 border-b border-separator bg-background/85 px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6 md:sticky md:top-14 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-wrap items-center gap-3">
-            <Segment aria-label="分组方式" selectedKey={groupBy} onSelectionChange={(k) => setGroupBy(k as GroupBy)}>
-              {GROUPS.map((g) => (
+            <Segment aria-label={isEn ? "Group by" : "分组方式"} selectedKey={groupBy} onSelectionChange={(k) => setGroupBy(k as GroupBy)}>
+              {groupOptions.map((g) => (
                 <Segment.Item key={g.id} id={g.id}>
                   {g.label}
                 </Segment.Item>
               ))}
             </Segment>
-            <Segment aria-label="状态筛选" selectedKey={filter} size="sm" variant="ghost" onSelectionChange={(k) => setFilter(k as StatusFilter)}>
-              {FILTERS.map((f) => (
+            <Segment aria-label={isEn ? "Filter by status" : "状态筛选"} selectedKey={filter} size="sm" variant="ghost" onSelectionChange={(k) => setFilter(k as StatusFilter)}>
+              {filterOptions.map((f) => (
                 <Segment.Item key={f.id} id={f.id}>
                   {f.label}
                 </Segment.Item>
@@ -348,10 +381,10 @@ export function ProblemList({ initialData }: { initialData?: IndexData } = {}) {
             </Segment>
           </div>
           <div className="md:w-64" ref={searchBoxRef}>
-            <SearchField aria-label="搜索题目" className="w-full" value={query} onChange={setQuery}>
+            <SearchField aria-label={isEn ? "Search problems" : "搜索题目"} className="w-full" value={query} onChange={setQuery}>
               <SearchField.Group>
                 <SearchField.SearchIcon />
-                <SearchField.Input placeholder="题号、题名或题型（按 / 搜索）" />
+                <SearchField.Input placeholder={isEn ? "ID, title, or topic (press /)" : "题号、题名或题型（按 / 搜索）"} />
                 <SearchField.ClearButton />
               </SearchField.Group>
             </SearchField>
@@ -361,7 +394,7 @@ export function ProblemList({ initialData }: { initialData?: IndexData } = {}) {
         {error && !data ? (
           <EmptyState className="rounded-3xl border border-dashed border-border">
             <EmptyState.Header>
-              <EmptyState.Title>没能读到题目数据</EmptyState.Title>
+              <EmptyState.Title>{isEn ? "Failed to load problems" : "没能读到题目数据"}</EmptyState.Title>
               <EmptyState.Description>{error}</EmptyState.Description>
             </EmptyState.Header>
           </EmptyState>
@@ -373,27 +406,31 @@ export function ProblemList({ initialData }: { initialData?: IndexData } = {}) {
               <EmptyState.Media variant="icon">
                 <SearchOffIcon />
               </EmptyState.Media>
-              <EmptyState.Title>没有符合条件的题目</EmptyState.Title>
-              <EmptyState.Description>换个关键词，或者把状态筛选改回「全部」。</EmptyState.Description>
+              <EmptyState.Title>{isEn ? "No matching problems" : "没有符合条件的题目"}</EmptyState.Title>
+              <EmptyState.Description>{isEn ? "Try another keyword or reset status filter to All." : "换个关键词，或者把状态筛选改回「全部」。"}</EmptyState.Description>
             </EmptyState.Header>
           </EmptyState>
         ) : (
-          groups.map((g) => (
-            <div key={g.key} className="flex flex-col gap-3">
-              <div className="flex items-baseline gap-3">
-                <h2 className="text-lg font-bold">{groupBy === "tier" ? TIER_INFO[g.key as keyof typeof TIER_INFO].label : g.key}</h2>
-                <Chip size="sm" variant="secondary">
-                  {g.items.length}
-                </Chip>
-                {groupBy === "tier" && <span className="hidden text-sm text-muted sm:inline">{TIER_INFO[g.key as keyof typeof TIER_INFO].desc}</span>}
+          groups.map((g) => {
+            const tierMeta = groupBy === "tier" ? tierInfo(g.key as Tier, locale) : null;
+            const levelTitle = groupBy === "level" ? (isEn ? ({ 简单: "Easy", 中等: "Medium", 困难: "Hard" }[g.key] ?? g.key) : g.key) : g.key;
+            return (
+              <div key={g.key} className="flex flex-col gap-3">
+                <div className="flex items-baseline gap-3">
+                  <h2 className="text-lg font-bold">{tierMeta ? tierMeta.label : levelTitle}</h2>
+                  <Chip size="sm" variant="secondary">
+                    {g.items.length}
+                  </Chip>
+                  {tierMeta && <span className="hidden text-sm text-muted sm:inline">{tierMeta.desc}</span>}
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {g.items.map((p, i) => (
+                    <ProblemCard key={p.id} groupBy={groupBy} i={i} p={p} />
+                  ))}
+                </div>
               </div>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {g.items.map((p, i) => (
-                  <ProblemCard key={p.id} groupBy={groupBy} i={i} p={p} />
-                ))}
-              </div>
-            </div>
-          ))
+            );
+          })
         )}
       </section>
     </div>

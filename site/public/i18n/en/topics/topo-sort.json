@@ -1,0 +1,127 @@
+{
+ "slug": "topo-sort",
+ "name": "Topological Sort",
+ "lede": "In a directed graph, an edge u → v means \"u must come before v\" (prerequisites, task dependencies). Topological sort orders all vertices so every edge points from an earlier vertex to a later one. Only acyclic graphs (DAGs) have a valid ordering, making this the standard way to detect cycles in a directed graph.",
+ "sections": [
+  {
+   "key": "kahn",
+   "t": "BFS: Repeatedly Pop In-Degree 0 Nodes (Kahn's Algorithm)",
+   "body": [
+    "A node's <b>in-degree</b> is the number of edges pointing into it—in other words, \"how many prerequisites remain.\" Courses with in-degree 0 can be taken right away. Push them into a queue; each time you finish course u, decrement the in-degree of each dependent course v, and once v's in-degree reaches 0, push v into the queue.",
+    "When the queue is empty, if the number of completed courses equals the total, the order taken is a valid topological order; if fewer were completed, the remaining courses are stuck waiting on each other, meaning a cycle exists—return an empty list."
+   ],
+   "points": [
+    {
+     "body": "<code>[a, b]</code> means you must take b before taking a, so the edge is <code>b → a</code> and a's in-degree increases by 1.",
+     "t": "Edge Direction"
+    },
+    {
+     "body": "When multiple courses have in-degree 0 at the same time, any of them can go first. Here we enqueue them in ascending order of index.",
+     "t": "Non-Unique Order"
+    }
+   ],
+   "codes": [
+    {
+     "key": "kahn",
+     "t": "In-Degree + Queue",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "BFS: Repeatedly Pop In-Degree 0 Nodes (Kahn's Algorithm)",
+    "legend": [
+     [
+      "a",
+      "Just completed"
+     ],
+     [
+      "e",
+      "In queue (ready to take)"
+     ],
+     [
+      "c",
+      "Completed"
+     ],
+     [
+      "w",
+      "In a cycle (unreachable)"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example 2",
+      "note": "numCourses = 4, prerequisites = [[1,0],[2,0],[3,1],[3,2]]"
+     },
+     {
+      "label": "With cycle",
+      "note": "numCourses = 4, prerequisites = [[1,0],[2,1],[3,2],[1,3]]"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "color",
+   "t": "DFS: Three-Color Cycle Detection",
+   "body": [
+    "Use DFS to detect cycles with three states per node: <b>0 (unvisited)</b>, <b>1 (visiting</b>, still on the recursion stack), and <b>2 (done and safe)</b>. Encountering a node in state 1 means an edge led back to an unfinished ancestor—so there is a cycle.",
+    "This problem asks which nodes are \"safe\": every path starting from them eventually terminates without entering any cycle. A node is safe if and only if all nodes it points to are safe. During DFS, if any neighbor is unsafe, the node itself is unsafe and stays in state 1; only when all neighbors are safe is it marked 2."
+   ],
+   "points": [
+    {
+     "body": "Unsafe nodes are never reset back to 0: if visited again later, state 1 immediately tells us \"this node can reach a cycle.\"",
+     "t": "Keeping State 1"
+    },
+    {
+     "body": "Reversing the order in which DFS finishes nodes (marks them 2) produces a valid topological ordering.",
+     "t": "Reverse Post-Order"
+    }
+   ],
+   "codes": [
+    {
+     "key": "color",
+     "t": "Three-Color DFS",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "DFS: Three-Color Cycle Detection",
+    "legend": [
+     [
+      "e",
+      "1: Visiting (on recursion stack)"
+     ],
+     [
+      "c",
+      "2: Safe"
+     ],
+     [
+      "w",
+      "Can reach a cycle: unsafe"
+     ],
+     [
+      "a",
+      "Current node"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example 1",
+      "note": "graph = [[1,2],[2,3],[5],[0],[5],[],[]]"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  }
+ ]
+}

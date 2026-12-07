@@ -1,0 +1,109 @@
+{
+ "slug": "stack-queue",
+ "name": "Stacks & Queues",
+ "lede": "A stack is Last-In, First-Out (LIFO): you push and pop from the same end, like a stack of plates. A queue is First-In, First-Out (FIFO): items enter at one end and leave from the other, like waiting in line. Use a stack for matching brackets, expression evaluation, and undo operations; use a queue for level-order traversal and processing tasks in order.",
+ "sections": [
+  {
+   "key": "stack",
+   "t": "Stack: Reverse Polish Notation",
+   "body": [
+    "Reverse Polish Notation places each operator after its two operands: <code>2 1 + 3 *</code> means <code>(2 + 1) * 3</code>. Read left to right: push numbers onto the stack; when you see an operator, the top two values on the stack are its operands—pop them, compute the result, and push it back.",
+    "Watch the pop order: <b>the first value popped is the right-hand operand</b>. Subtraction and division are not commutative, so in <code>a - b</code>, a is the second value popped.",
+    "Stacks across languages: in Python use <code>list</code> with <code>append</code> / <code>pop</code>; in Java use <code>ArrayDeque</code> with <code>push</code> / <code>pop</code> (avoid the legacy <code>Stack</code> class); in C++ use <code>stack</code>; in Go and JavaScript use the end of a slice or array."
+   ],
+   "points": [
+    {
+     "body": "The problem requires truncation toward zero. Python's <code>//</code> floors toward negative infinity (<code>-7 // 2 = -4</code>), so write <code>int(a / b)</code>; in JavaScript use <code>Math.trunc</code>.",
+     "t": "Truncate Division Toward Zero"
+    },
+    {
+     "body": "<code>\"-11\"</code> is a number, not a minus operator. Check the entire token string when testing for operators, not just its first character.",
+     "t": "Negative Numbers Are Operands"
+    }
+   ],
+   "codes": [
+    {
+     "key": "stack",
+     "t": "Evaluating with a Stack",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "Stack: Reverse Polish Notation",
+    "legend": [
+     [
+      "a",
+      "Token being read"
+     ],
+     [
+      "d",
+      "Already processed"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example 1",
+      "note": "tokens = [\"2\",\"1\",\"+\",\"3\",\"*\"]"
+     },
+     {
+      "label": "Example 2",
+      "note": "tokens = [\"4\",\"13\",\"5\",\"/\",\"+\"]"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "queue",
+   "t": "Queue: Implement Using Two Stacks",
+   "body": [
+    "Two stacks can build a queue: push every new element onto <code>inbox</code>, and pop from <code>outbox</code> when dequeuing. Whenever outbox is empty, pour everything from inbox into outbox—reversing the order so the earliest item lands on top.",
+    "Each element enters and leaves both stacks at most once, so even though a single pop may occasionally transfer many items, the <b>average</b> cost per operation is still O(1) (amortized complexity).",
+    "When you need a real queue: Python <code>collections.deque</code> (<code>append</code> / <code>popleft</code>), Java <code>ArrayDeque</code> (<code>offer</code> / <code>poll</code>), C++ <code>queue</code>, and in Go or JavaScript use a slice/array paired with a head index."
+   ],
+   "points": [
+    {
+     "body": "If you pour while outbox still has elements, newer items get stacked on top of older ones and scramble the order.",
+     "t": "Only Pour When outbox Is Empty"
+    },
+    {
+     "body": "Removing from the front of a Python list is O(n), and JavaScript's <code>shift()</code> can also be O(n). For BFS, use a deque or a head pointer index.",
+     "t": "Avoid list.pop(0)"
+    }
+   ],
+   "codes": [
+    {
+     "key": "queue",
+     "t": "Two Stacks",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "Queue: Implement Using Two Stacks",
+    "legend": [
+     [
+      "a",
+      "Most recently moved element"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example",
+      "note": "push(1) push(2) push(3) pop() push(4) pop() peek() pop() empty()"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  }
+ ]
+}

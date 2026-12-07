@@ -1,0 +1,94 @@
+{
+ "id": 41,
+ "name": "First Missing Positive",
+ "topic": "Arrays",
+ "excerpt": "Given an unsorted integer array nums, return the smallest positive integer that is not present in nums, in O(n) time and O(1) extra space.",
+ "statementHtml": "<p>Given an unsorted integer array <code>nums</code>, return the <em>smallest positive integer</em> that is <em>not present</em> in <code>nums</code>.</p>\nYou must implement an algorithm that runs in <code>O(n)</code> time and uses <code>O(1)</code> auxiliary space.\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [1,2,0]\n<strong>Output:</strong> 3\n<strong>Explanation:</strong> The numbers in the range [1,2] are all in the array.</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [3,4,-1,1]\n<strong>Output:</strong> 2\n<strong>Explanation:</strong> 1 is in the array but 2 is missing.</pre>\n\n<p><strong>Example 3:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [7,8,9,11,12]\n<strong>Output:</strong> 1\n<strong>Explanation:</strong> The smallest positive integer 1 is missing.</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>1 &lt;= nums.length &lt;= 10<sup>5</sup></code></li>\n\t<li><code>-2<sup>31</sup> &lt;= nums[i] &lt;= 2<sup>31</sup> - 1</code></li>\n</ul>",
+ "h1": "First Missing Positive: Put Every Number in Its Own Seat",
+ "lede": "For an array of length n, the answer must lie between 1 and n + 1. Treat the array itself as a seating chart: number x belongs at index x − 1. Seat every eligible number in place, then scan left to right for the first mismatched seat.",
+ "hints": [
+  {
+   "body": [
+    "The array has n numbers. In the best case, they are exactly 1 through n, making the answer n + 1.",
+    "Otherwise, some number in 1 through n must be missing. Thus the answer can only be in <code>1 … n+1</code>; negative numbers, 0, and numbers greater than n can all be ignored."
+   ],
+   "t": "Range of the answer"
+  },
+  {
+   "body": [
+    "The problem requires O(1) extra space, so we cannot allocate a separate hash table.",
+    "Define that number <code>x</code> belongs at index <code>x − 1</code>. If every position satisfies <code>nums[i] == i + 1</code>, then none are missing."
+   ],
+   "t": "Use the array itself as a hash table"
+  },
+  {
+   "body": [
+    "For each position: if its number <code>x</code> is between 1 and n, and the target seat does not already hold <code>x</code>, swap it into place.",
+    "The number swapped back hasn't been checked yet, so use a <code>while</code> loop to keep inspecting the current index."
+   ],
+   "t": "How to place them in their seats"
+  }
+ ],
+ "points": [
+  {
+   "body": "Check <code>nums[nums[i] - 1] != nums[i]</code> rather than <code>nums[i] != i + 1</code>. With duplicate numbers, the latter causes an infinite loop.",
+   "t": "The second condition of while"
+  },
+  {
+   "body": "In Python, save <code>j = nums[i] - 1</code> before swapping. Writing it on one line changes the index on the left side during assignment.",
+   "t": "How to write the swap"
+  },
+  {
+   "body": "Each swap places one number into its final seat, at most n swaps total: O(n) time and O(1) space.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard solution: In-place cyclic placement",
+   "note": null
+  },
+  {
+   "t": "Concise approach: Hash set (violates O(1) space)",
+   "note": "The answer must be between 1 and n + 1. Put all elements in a set and check sequentially in O(n) time and O(n) space. Mention this first in an interview, then present the in-place approach."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "a",
+    "Current position"
+   ],
+   [
+    "b",
+    "Target position to swap with"
+   ],
+   [
+    "c",
+    "Seated correctly: nums[i] = i + 1"
+   ],
+   [
+    "w",
+    "First mismatched position"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 2",
+    "note": "nums = [3,4,-1,1]"
+   },
+   {
+    "label": "With duplicates",
+    "note": "nums = [2,1,2,6,4,1]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard solution",
+    "note": null
+   }
+  ]
+ }
+}

@@ -1,0 +1,89 @@
+{
+ "id": 138,
+ "name": "Copy List with Random Pointer",
+ "topic": "Linked Lists",
+ "excerpt": "Construct a deep copy of a linked list of length n where each node has an additional random pointer to any node in the list or null.",
+ "statementHtml": "<p>A linked list of length <code>n</code> is given such that each node contains an additional random pointer, which could point to any node in the list, or <code>null</code>.</p>\n\n<p>Construct a&nbsp;<strong><a href=\"https://en.wikipedia.org/wiki/Object_copying#Deep_copy\" target=\"_blank\">deep copy</a></strong> of the list.&nbsp;The deep copy should consist of exactly <code>n</code> <strong>brand new</strong> nodes, where each new node has its value set to the value of its corresponding original node. Both the <code>next</code> and <code>random</code> pointer of the new nodes should point to new nodes in the copied list such that the pointers in the original list and copied list represent the same list state. <strong>None of the pointers in the new list should point to nodes in the original list.</strong></p>\n\n<p>For example, if there are two nodes <code>X</code> and <code>Y</code> in the original list, where <code>X.random --&gt; Y</code>, then for the corresponding two nodes <code>x</code> and <code>y</code> in the copied list, <code>x.random --&gt; y</code>.</p>\n\n<p>Return <em>the head of the copied linked list</em>.</p>\n\n<p>The linked list is represented in the input/output as a list of <code>n</code> nodes. Each node is represented as a pair of <code>[val, random_index]</code> where:</p>\n\n<ul>\n\t<li><code>val</code>: an integer representing <code>Node.val</code></li>\n\t<li><code>random_index</code>: the index of the node (range from <code>0</code> to <code>n-1</code>) that the <code>random</code> pointer points to, or <code>null</code> if it does not point to any node.</li>\n</ul>\n\n<p>Your code will <strong>only</strong> be given the <code>head</code> of the original linked list.</p>\n\n<p>&nbsp;</p>\n\n<p><strong class=\"example\">Example 1:</strong></p>\n\n<p><img alt=\"\" src=\"/api/raw/problems/images/0138/e1.png\" style=\"height: 142px; width: 700px;\" /></p>\n\n<pre>\n<strong>Input:</strong> head = [[7,null],[13,0],[11,4],[10,2],[1,0]]\n<strong>Output:</strong> [[7,null],[13,0],[11,4],[10,2],[1,0]]\n</pre>\n\n<p><strong class=\"example\">Example 2:</strong></p>\n\n<p><img alt=\"\" src=\"/api/raw/problems/images/0138/e2.png\" style=\"height: 114px; width: 700px;\" /></p>\n\n<pre>\n<strong>Input:</strong> head = [[1,1],[2,1]]\n<strong>Output:</strong> [[1,1],[2,1]]\n</pre>\n\n<p><strong class=\"example\">Example 3:</strong></p>\n\n<p><strong><img alt=\"\" src=\"/api/raw/problems/images/0138/e3.png\" style=\"height: 122px; width: 700px;\" /></strong></p>\n\n<pre>\n<strong>Input:</strong> head = [[3,null],[3,0],[3,null]]\n<strong>Output:</strong> [[3,null],[3,0],[3,null]]\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>0 &lt;= n &lt;= 1000</code><meta charset=\"UTF-8\" /></li>\n\t<li><code>-10<sup>4</sup>&nbsp;&lt;= Node.val &lt;= 10<sup>4</sup></code></li>\n\t<li><code>Node.random</code>&nbsp;is&nbsp;<code>null</code> or is pointing to some node in the linked list.</li>\n</ul>\n\n<p>&nbsp;</p>",
+ "h1": "Copy List with Random Pointer: Build All Nodes First, Then Wire Pointers",
+ "lede": "The tricky part is the random pointer: when copying a node, the target of its random pointer may not exist yet. So do it in two passes: first create every new node and map old → new in a hash map; then walk the list again to wire next and random pointers.",
+ "hints": [
+  {
+   "body": [
+    "<code>random</code> can point forward to a node later in the list. When copying node 1, node 4—which its <code>random</code> pointer targets—doesn't exist yet, so you can't link it yet."
+   ],
+   "t": "Why a single pass isn't straightforward"
+  },
+  {
+   "body": [
+    "Use a hash map storing \"old node → new node\".",
+    "With it, whichever old node a pointer targets, the new node simply points to that node's copy in the map."
+   ],
+   "t": "Keep a lookup table"
+  },
+  {
+   "body": [
+    "Pass 1: For each old node, create a new node with the same value and store it in the hash map.",
+    "Pass 2: Set <code>copy.next = m[old.next]</code> and <code>copy.random = m[old.random]</code> (keeping null pointers as null)."
+   ],
+   "t": "Two passes"
+  }
+ ],
+ "points": [
+  {
+   "body": "<code>m.get(None)</code> returns <code>None</code>, which naturally maps a null old pointer to a null new pointer without extra checks.",
+   "t": "Handle null pointers with m.get"
+  },
+  {
+   "body": "The hash map keys are the node instances themselves, not their values—values can repeat, whereas node objects are unique.",
+   "t": "Key by node object, not value"
+  },
+  {
+   "body": "Interleave each new node right after its original node so position replaces the hash map, then separate the two lists.",
+   "t": "O(1) space approach"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Hash map, two passes",
+   "note": null
+  },
+  {
+   "t": "Concise: Single pass with defaultdict",
+   "note": "The first time a node's copy is referenced, defaultdict creates it automatically, so both next and random can be wired in a single pass."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Walkthrough",
+  "legend": [
+   [
+    "a",
+    "Original node being processed"
+   ],
+   [
+    "k",
+    "New node"
+   ],
+   [
+    "dash",
+    "random pointer"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "head = [[7,null],[13,0],[11,4],[10,2],[1,0]]"
+   },
+   {
+    "label": "Example 2",
+    "note": "head = [[1,1],[2,1]]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard",
+    "note": null
+   }
+  ]
+ }
+}

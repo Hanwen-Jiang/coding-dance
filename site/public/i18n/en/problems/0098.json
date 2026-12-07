@@ -1,0 +1,103 @@
+{
+ "id": 98,
+ "name": "Validate Binary Search Tree",
+ "topic": "Binary Trees",
+ "excerpt": "Given the root of a binary tree, determine whether it is a valid binary search tree (BST).",
+ "statementHtml": "<p>Given the <code>root</code> of a binary tree, <em>determine if it is a valid binary search tree (BST)</em>.</p>\n\n<p>A <strong>valid BST</strong> is defined as follows:</p>\n\n<ul>\n\t<li>The left <span data-keyword=\"subtree\">subtree</span> of a node contains only nodes with keys&nbsp;<strong>strictly less than</strong> the node's key.</li>\n\t<li>The right subtree of a node contains only nodes with keys <strong>strictly greater than</strong> the node's key.</li>\n\t<li>Both the left and right subtrees must also be binary search trees.</li>\n</ul>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n<img alt=\"\" src=\"/api/raw/problems/images/0098/tree1.jpg\" style=\"width: 302px; height: 182px;\" />\n<pre>\n<strong>Input:</strong> root = [2,1,3]\n<strong>Output:</strong> true\n</pre>\n\n<p><strong>Example 2:</strong></p>\n<img alt=\"\" src=\"/api/raw/problems/images/0098/tree2.jpg\" style=\"width: 422px; height: 292px;\" />\n<pre>\n<strong>Input:</strong> root = [5,1,4,null,null,3,6]\n<strong>Output:</strong> false\n<strong>Explanation:</strong> The root node's value is 5 but its right child's value is 4.\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li>The number of nodes in the tree is in the range <code>[1, 10<sup>4</sup>]</code>.</li>\n\t<li><code>-2<sup>31</sup> &lt;= Node.val &lt;= 2<sup>31</sup> - 1</code></li>\n</ul>",
+ "h1": "Validate Binary Search Tree: each node carries an allowed range",
+ "lede": "Comparing a node only with its direct children is not enough: every node in the right subtree must be greater than the root, not just the right child. As you descend, carry ancestor constraints downward so each node's value lies inside an open interval.",
+ "hints": [
+  {
+   "body": [
+    "Checking only <code>left child &lt; node &lt; right child</code> is wrong.",
+    "For instance, root is 5, right child is 6, and 6's left child is 3. Every node looks valid relative to its parent, yet 3 is in 5's right subtree and smaller than 5."
+   ],
+   "t": "Common mistake"
+  },
+  {
+   "body": [
+    "Give each node an allowed interval <code>(lo, hi)</code>, starting with <code>(−∞, +∞)</code> at the root.",
+    "Going left tightens the upper bound to the current node's value; going right tightens the lower bound to the current node's value."
+   ],
+   "t": "Pass bounds down the tree"
+  },
+  {
+   "body": [
+    "The inorder traversal of a valid BST is strictly increasing.",
+    "Perform an inorder traversal and verify that each value is greater than the previous one."
+   ],
+   "t": "Alternative approach"
+  }
+ ],
+ "points": [
+  {
+   "body": "A valid BST cannot contain duplicate values, so the interval is open—use <code>&lt;</code> instead of <code>&lt;=</code>.",
+   "t": "Strictly greater / strictly less"
+  },
+  {
+   "body": "Node values can reach the 32-bit signed integer limits, so use <code>float('inf')</code> rather than an arbitrary large constant.",
+   "t": "Initialize bounds with infinity"
+  },
+  {
+   "body": "Each node is checked once: O(n) time.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Pass bounds recursively",
+   "note": null
+  },
+  {
+   "key": "inorder",
+   "t": "Alternative: Strictly increasing inorder",
+   "note": null
+  },
+  {
+   "t": "Concise: Bounds as default parameters",
+   "note": null
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Walkthrough",
+  "legend": [
+   [
+    "a",
+    "Current node"
+   ],
+   [
+    "c",
+    "Within allowed range"
+   ],
+   [
+    "w",
+    "Out of range"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "root = [2,1,3]"
+   },
+   {
+    "label": "Valid children, invalid grandchild",
+    "note": "root = [5,4,6,null,null,3,7]"
+   },
+   {
+    "label": "Larger valid tree",
+    "note": "root = [8,4,12,2,6,10,14]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Pass bounds recursively",
+    "note": null
+   },
+   {
+    "t": "Strictly increasing inorder",
+    "note": "Same as the alternative solution: a BST's inorder traversal must be strictly increasing. Traverse inorder and compare each node with the previous one—if it isn't strictly greater, it's invalid."
+   }
+  ]
+ }
+}

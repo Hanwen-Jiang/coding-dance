@@ -1,0 +1,96 @@
+{
+ "id": 279,
+ "name": "Perfect Squares",
+ "topic": "Dynamic Programming",
+ "excerpt": "Given an integer n, return the least number of perfect square numbers that sum to n.",
+ "statementHtml": "<p>Given an integer <code>n</code>, return <em>the least number of perfect square numbers that sum to</em> <code>n</code>.</p>\n\n<p>A <strong>perfect square</strong> is an integer that is the square of an integer; in other words, it is the product of some integer with itself. For example, <code>1</code>, <code>4</code>, <code>9</code>, and <code>16</code> are perfect squares while <code>3</code> and <code>11</code> are not.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<pre>\n<strong>Input:</strong> n = <code>12</code>\n<strong>Output:</strong> 3\n<strong>Explanation:</strong> <code>12 = 4 + 4 + 4</code></pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> n = <code>13</code>\n<strong>Output:</strong> 2\n<strong>Explanation:</strong> <code>13 = 4 + 9</code></pre>\n\n&nbsp;\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>1 &lt;= n &lt;= 10<sup>4</sup></code></li>\n</ul>",
+ "h1": "Perfect Squares: Enumerate the Last Square",
+ "lede": "Minimum number of squares summing to i: the last square can be 1, 4, 9, ... as long as it does not exceed i. After picking j², form the remaining i − j² using the fewest squares, plus this one. Take the minimum over all j.",
+ "hints": [
+  {
+   "body": [
+    "<code>dp[i]</code>: minimum number of perfect squares summing to <code>i</code>. <code>dp[0] = 0</code>."
+   ],
+   "t": "Define the State"
+  },
+  {
+   "body": [
+    "If the last square is <code>j²</code> (<code>j² &lt;= i</code>), then <code>dp[i] = dp[i - j²] + 1</code>.",
+    "Take the minimum across all valid <code>j</code>."
+   ],
+   "t": "Enumerate the Last Square"
+  },
+  {
+   "body": [
+    "Treat 1, 4, 9, 16, ... as coin denominations with unlimited supply and find the fewest coins to make n. This is the exact same model as Problem 322."
+   ],
+   "t": "Just Like Coin Change"
+  }
+ ],
+ "points": [
+  {
+   "body": "Initialize dp[1..n] to inf so taking min works properly. dp[0] = 0 is the only base case.",
+   "t": "Initialize to Infinity"
+  },
+  {
+   "body": "Lagrange's four-square theorem guarantees this, so a BFS approach expands at most 4 levels.",
+   "t": "The Answer Is at Most 4"
+  },
+  {
+   "body": "DP takes O(n√n) time and O(n) space. The four-square theorem approach takes O(√n) time.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Dynamic Programming",
+   "note": null
+  },
+  {
+   "t": "Concise: min Generator Expression",
+   "note": null
+  },
+  {
+   "t": "Follow-up: Lagrange's Four-Square Theorem",
+   "note": "Every positive integer can be written as a sum of 4 squares, so the answer is only 1 to 4. Numbers of the form 4ᵃ(8b + 7) require exactly 4."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "a",
+    "Currently computing"
+   ],
+   [
+    "e",
+    "Candidate dp[i − j²]"
+   ],
+   [
+    "c",
+    "Minimum chosen"
+   ],
+   [
+    "x",
+    "Boundary"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "n = 12",
+    "note": "n = 12"
+   },
+   {
+    "label": "n = 13",
+    "note": "n = 13"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard",
+    "note": null
+   }
+  ]
+ }
+}

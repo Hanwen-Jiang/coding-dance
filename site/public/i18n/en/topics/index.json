@@ -1,0 +1,631 @@
+[
+ {
+  "slug": "prefix-sum",
+  "name": "Arrays & Prefix Sums",
+  "kind": "ds",
+  "order": 1,
+  "lede": "Direct array access by index is O(1), but computing the sum of a range normally requires adding elements one by one. By precomputing prefix sums, any range sum reduces to the difference of two numbers; conversely, a difference array turns \"add x to every element in a range\" into updating just two positions.",
+  "related": [
+   560,
+   238,
+   53,
+   437
+  ],
+  "sections": [
+   {
+    "key": "range",
+    "t": "Prefix Sum: Range Sum Query",
+    "demo": true
+   },
+   {
+    "key": "diff",
+    "t": "Difference Array: Range Addition",
+    "demo": true
+   }
+  ]
+ },
+ {
+  "slug": "hash-table",
+  "name": "Hash Tables & Sets",
+  "kind": "ds",
+  "order": 2,
+  "lede": "A hash table maps each key to a slot, giving O(1) average-time insertion, lookup, and deletion. Whenever you need to track what you have seen, count frequencies, or group items by a property, it should be your first thought. A set is simply a hash table with keys only and no values.",
+  "related": [
+   1,
+   49,
+   128,
+   560,
+   3,
+   438,
+   41
+  ],
+  "sections": [
+   {
+    "key": "count",
+    "t": "Hash Table: Counting",
+    "demo": true
+   },
+   {
+    "key": "set",
+    "t": "Set: Membership Lookup",
+    "demo": true
+   }
+  ]
+ },
+ {
+  "slug": "linked-list",
+  "name": "Linked Lists",
+  "kind": "ds",
+  "order": 3,
+  "lede": "Linked list nodes are scattered in memory, with each node storing a pointer to the next. The advantage is that insertion and deletion only rewire one or two pointers; the trade-off is no O(1) random indexing—you have to walk from the head node by node. The two most common techniques for linked list problems are dummy nodes and fast/slow pointers.",
+  "related": [
+   206,
+   21,
+   2,
+   19,
+   24,
+   141,
+   142,
+   160,
+   234,
+   148,
+   25,
+   23
+  ],
+  "sections": [
+   {
+    "key": "build",
+    "t": "Definition and Construction",
+    "demo": true
+   },
+   {
+    "key": "dummy",
+    "t": "Dummy Node: Deleting Nodes",
+    "demo": true
+   },
+   {
+    "key": "fast-slow",
+    "t": "Fast & Slow Pointers: Finding the Middle",
+    "demo": true
+   }
+  ]
+ },
+ {
+  "slug": "stack-queue",
+  "name": "Stacks & Queues",
+  "kind": "ds",
+  "order": 4,
+  "lede": "A stack is Last-In, First-Out (LIFO): you push and pop from the same end, like a stack of plates. A queue is First-In, First-Out (FIFO): items enter at one end and leave from the other, like waiting in line. Use a stack for matching brackets, expression evaluation, and undo operations; use a queue for level-order traversal and processing tasks in order.",
+  "related": [
+   20,
+   155,
+   394,
+   739,
+   84,
+   239,
+   102
+  ],
+  "sections": [
+   {
+    "key": "stack",
+    "t": "Stack: Reverse Polish Notation",
+    "demo": true
+   },
+   {
+    "key": "queue",
+    "t": "Queue: Implement Using Two Stacks",
+    "demo": true
+   }
+  ]
+ },
+ {
+  "slug": "heap",
+  "name": "Heaps",
+  "kind": "ds",
+  "order": 5,
+  "lede": "A heap is a complete binary tree where no node is larger than its children (a min-heap), so the minimum is always at the top. Stored in a plain array, reading the minimum takes O(1), while pushing or popping the top takes O(log n). Whenever you repeatedly need the current smallest or largest element, reach for a heap (also called a priority queue).",
+  "related": [
+   215,
+   347,
+   295,
+   23
+  ],
+  "sections": [
+   {
+    "key": "sift",
+    "t": "Hand-Rolled Min-Heap: Sift Up & Sift Down",
+    "demo": true
+   },
+   {
+    "key": "builtin",
+    "t": "Built-in Heaps Across Languages",
+    "demo": true
+   }
+  ]
+ },
+ {
+  "slug": "binary-tree",
+  "name": "Binary Tree",
+  "kind": "ds",
+  "order": 6,
+  "lede": "Each node has at most two children. Tree problems almost always come down to two ways of traversing: recursively going downward (depth-first: preorder, inorder, postorder), or using a queue to go level by level (breadth-first: level-order). Get comfortable writing these four traversals first, then see how LeetCode represents a tree using a single array.",
+  "related": [
+   94,
+   104,
+   226,
+   101,
+   543,
+   102,
+   108,
+   98,
+   230,
+   199,
+   114,
+   105,
+   437,
+   236,
+   124
+  ],
+  "sections": [
+   {
+    "key": "build",
+    "t": "Definition and Construction: Building a Tree from a Level-Order Array",
+    "demo": true
+   },
+   {
+    "key": "orders",
+    "t": "Preorder, Inorder, Postorder (Recursive)",
+    "demo": true
+   },
+   {
+    "key": "inorder-iter",
+    "t": "Inorder Traversal (Iterative)",
+    "demo": true
+   },
+   {
+    "key": "level",
+    "t": "Level-Order Traversal (BFS)",
+    "demo": true
+   }
+  ]
+ },
+ {
+  "slug": "graph",
+  "name": "Graph Representation",
+  "kind": "ds",
+  "order": 7,
+  "lede": "A graph consists of vertices and edges. Problems usually give you an edge list, and the first step is almost always converting it into an adjacency list: each vertex records the vertices connected to it, so \"which vertices can be reached from u\" is an instant lookup. A grid is a special kind of graph: each cell connects to its four neighbors (up, down, left, right), so a directions array finds neighbors directly without actually building a graph.",
+  "related": [
+   200,
+   994,
+   207
+  ],
+  "sections": [
+   {
+    "key": "adj",
+    "t": "Adjacency List",
+    "demo": true
+   },
+   {
+    "key": "grid",
+    "t": "Grid: Directions Array",
+    "demo": true
+   }
+  ]
+ },
+ {
+  "slug": "trie",
+  "name": "Trie (Prefix Tree)",
+  "kind": "ds",
+  "order": 8,
+  "lede": "A trie merges a collection of words by their shared prefixes into a tree: starting from the root, each edge is a character and each path represents a prefix. All words starting with \"app\" hang under the same node, so checking \"does this prefix exist\" or \"how many words start with it\" only requires walking the characters once, independent of the total number of words.",
+  "related": [
+   208,
+   139
+  ],
+  "sections": [
+   {
+    "key": "basic",
+    "t": "Insert, Search, and Count Prefixes",
+    "demo": true
+   },
+   {
+    "key": "replace",
+    "t": "Application: Replace with Shortest Root",
+    "demo": true
+   }
+  ]
+ },
+ {
+  "slug": "union-find",
+  "name": "Union-Find (Disjoint Set Union)",
+  "kind": "ds",
+  "order": 9,
+  "lede": "Union-Find tracks \"which elements are already connected together\": each set is a tree, and its root represents the entire set. Merging two sets means attaching one root under the other; checking whether two elements are connected just checks if they share the same root. With path compression and union by size, each operation runs in nearly O(1) time.",
+  "related": [
+   200,
+   128
+  ],
+  "sections": [
+   {
+    "key": "basic",
+    "t": "Find and Union",
+    "demo": true
+   },
+   {
+    "key": "redundant",
+    "t": "Application: Find Redundant Connection",
+    "demo": true
+   }
+  ]
+ },
+ {
+  "slug": "binary-search",
+  "name": "Binary Search",
+  "kind": "algo",
+  "order": 1,
+  "lede": "In a sorted range, checking the middle position lets you eliminate half the candidates at each step. Getting binary search right comes down to three things: whether the interval is closed or half-open, when the loop terminates, and how lo / hi move after ruling out mid.",
+  "related": [
+   35,
+   74,
+   34,
+   33,
+   153,
+   4
+  ],
+  "sections": [
+   {
+    "key": "find",
+    "t": "Finding a Target Value",
+    "demo": true
+   },
+   {
+    "key": "bounds",
+    "t": "Left and Right Bounds",
+    "demo": true
+   },
+   {
+    "key": "answer",
+    "t": "Binary Search on the Answer",
+    "demo": true
+   }
+  ]
+ },
+ {
+  "slug": "quick-sort",
+  "name": "Quicksort and Quickselect",
+  "kind": "algo",
+  "order": 2,
+  "lede": "Quicksort picks a pivot each time, partitions the array into two segments—values no greater than it and values no less than it—and sorts each segment separately. Quickselect is a variant: when finding the k-th largest element, after partitioning you only recurse into the segment that contains the answer, running in O(n) average time.",
+  "related": [
+   215,
+   75,
+   347
+  ],
+  "sections": [
+   {
+    "key": "sort",
+    "t": "Quicksort",
+    "demo": true
+   },
+   {
+    "key": "select",
+    "t": "Quickselect: K-th Largest Element",
+    "demo": true
+   }
+  ]
+ },
+ {
+  "slug": "merge-sort",
+  "name": "Merge Sort",
+  "kind": "algo",
+  "order": 3,
+  "lede": "Merge sort splits the array in half, sorts each half separately, and merges the two sorted halves into one. Merging only scans once with two pointers, so each level takes O(n) across log n levels—a stable O(n log n) sort. You can also count inversion pairs along the way during the merge step.",
+  "related": [
+   148,
+   23,
+   21
+  ],
+  "sections": [
+   {
+    "key": "sort",
+    "t": "Merge Sort",
+    "demo": true
+   },
+   {
+    "key": "count",
+    "t": "Application: Counting Inversions",
+    "demo": true
+   }
+  ]
+ },
+ {
+  "slug": "heap-sort",
+  "name": "Heap Sort and Top K",
+  "kind": "algo",
+  "order": 4,
+  "lede": "Heapify the array in place into a max-heap so the largest element is at the top; swap it with the end so that position is settled, then re-heapify the rest. Repeating n times sorts the array with no extra space. Top K flips the idea: keep only a min-heap of size k, and its top is the k-th largest element.",
+  "related": [
+   215,
+   347,
+   295,
+   23
+  ],
+  "sections": [
+   {
+    "key": "sort",
+    "t": "Heap Sort",
+    "demo": true
+   },
+   {
+    "key": "topk",
+    "t": "Top K: Min-Heap of Size k",
+    "demo": true
+   }
+  ]
+ },
+ {
+  "slug": "bfs",
+  "name": "Breadth-First Search (BFS)",
+  "kind": "algo",
+  "order": 5,
+  "lede": "BFS expands outward from the starting point layer by layer: first visiting all nodes 1 step away, then 2 steps away, and so on—a queue guarantees this order. Therefore, on an unweighted graph where every step costs the same, the first time BFS reaches a node is guaranteed to be via the shortest path.",
+  "related": [
+   102,
+   199,
+   994,
+   200,
+   279
+  ],
+  "sections": [
+   {
+    "key": "shortest",
+    "t": "Shortest Number of Steps",
+    "demo": true
+   },
+   {
+    "key": "multi",
+    "t": "Multi-Source BFS",
+    "demo": true
+   }
+  ]
+ },
+ {
+  "slug": "dfs",
+  "name": "Depth-First Search (DFS)",
+  "kind": "algo",
+  "order": 6,
+  "lede": "DFS follows one path as deep as it can go, backtracking to try another branch only when it hits a dead end. Recursion expresses it most naturally: process the current node, then recurse on each unvisited neighbor. DFS on trees, grids, and graphs shares the same template—only \"who the neighbors are\" and \"whether to track visited nodes\" differ.",
+  "related": [
+   104,
+   226,
+   101,
+   543,
+   200,
+   79,
+   437,
+   124,
+   236
+  ],
+  "sections": [
+   {
+    "key": "tree",
+    "t": "DFS on Trees",
+    "demo": true
+   },
+   {
+    "key": "grid",
+    "t": "DFS on Grids",
+    "demo": true
+   },
+   {
+    "key": "graph",
+    "t": "DFS on Graphs",
+    "demo": true
+   }
+  ]
+ },
+ {
+  "slug": "backtracking",
+  "name": "Backtracking",
+  "kind": "algo",
+  "order": 7,
+  "lede": "Backtracking is DFS with undo: maintain a path recording the choices made so far, and at each step add a choice, recurse deeper, then remove it before trying the next one. All possible choice sequences form a tree, and backtracking traverses that tree. Subsets, permutations, and combinations are the three most fundamental patterns.",
+  "related": [
+   46,
+   78,
+   17,
+   39,
+   22,
+   79,
+   131,
+   51
+  ],
+  "sections": [
+   {
+    "key": "subsets",
+    "t": "Subsets",
+    "demo": true
+   },
+   {
+    "key": "permute",
+    "t": "Permutations",
+    "demo": true
+   },
+   {
+    "key": "combine",
+    "t": "Combinations (with Pruning)",
+    "demo": true
+   }
+  ]
+ },
+ {
+  "slug": "two-pointers",
+  "name": "Two Pointers",
+  "kind": "algo",
+  "order": 8,
+  "lede": "Scan an array with two indices together, deciding which one to move at each step based on the current state—turning an O(n²) nested loop into a single O(n) pass. Two common patterns: moving inward from opposite ends (converging) and moving in the same direction at different speeds (fast-slow).",
+  "related": [
+   283,
+   11,
+   15,
+   42,
+   141,
+   142,
+   19,
+   75
+  ],
+  "sections": [
+   {
+    "key": "opposite",
+    "t": "Opposite-Direction Two Pointers: Two Sum II (Sorted Array)",
+    "demo": true
+   },
+   {
+    "key": "same-dir",
+    "t": "Same-Direction Two Pointers: Remove Duplicates In-Place",
+    "demo": true
+   }
+  ]
+ },
+ {
+  "slug": "sliding-window",
+  "name": "Sliding Window",
+  "kind": "algo",
+  "order": 9,
+  "lede": "A sliding window is a form of same-direction two pointers: [left, right] represents a contiguous subarray (or substring), where the right end expands step by step and the left end shrinks when needed. Each element enters and leaves the window at most once, giving O(n) time. The key is knowing what to maintain inside the window and when to shrink the left end.",
+  "related": [
+   3,
+   438,
+   76,
+   239
+  ],
+  "sections": [
+   {
+    "key": "variable",
+    "t": "Variable-Length Window: Minimum Size Subarray Sum",
+    "demo": true
+   },
+   {
+    "key": "fixed",
+    "t": "Fixed-Length Window: Maximum Number of Vowels in a Substring of Given Length",
+    "demo": true
+   }
+  ]
+ },
+ {
+  "slug": "monotonic",
+  "name": "Monotonic Stack & Monotonic Queue",
+  "kind": "algo",
+  "order": 10,
+  "lede": "Elements in a monotonic stack stay ordered from bottom to top. Before pushing a new element, pop everything that violates the monotonic order—the moment an element is popped is precisely when it has found \"the first smaller (or larger) element to its right.\" A monotonic queue is a monotonic stack that can pop from both ends, used to track extrema over a sliding window.",
+  "related": [
+   739,
+   84,
+   42,
+   239
+  ],
+  "sections": [
+   {
+    "key": "stack",
+    "t": "Monotonic Stack: Next Smaller Element",
+    "demo": true
+   },
+   {
+    "key": "queue",
+    "t": "Monotonic Queue: Sliding Window Minimum",
+    "demo": true
+   }
+  ]
+ },
+ {
+  "slug": "dp-basics",
+  "name": "Dynamic Programming Basics",
+  "kind": "algo",
+  "order": 11,
+  "lede": "Dynamic programming breaks a large problem into smaller subproblems of the same form and stores their answers in a table for direct lookup. Writing a DP solution comes down to four questions: what dp[i] represents, which smaller states it transitions from, what the base cases are (how out-of-bounds entries behave), and in what order to fill the table. Many DP tables only depend on the previous row or a few prior terms, allowing space compression down to a single row or a couple of variables.",
+  "related": [
+   70,
+   198,
+   62,
+   64,
+   322,
+   416,
+   1143,
+   72,
+   300,
+   279,
+   139,
+   152
+  ],
+  "sections": [
+   {
+    "key": "one",
+    "t": "1D: Min Cost Climbing Stairs",
+    "demo": true
+   },
+   {
+    "key": "two",
+    "t": "2D: Unique Paths II (with Obstacles)",
+    "demo": true
+   },
+   {
+    "key": "knapsack",
+    "t": "0-1 Knapsack",
+    "demo": true
+   }
+  ]
+ },
+ {
+  "slug": "topo-sort",
+  "name": "Topological Sort",
+  "kind": "algo",
+  "order": 12,
+  "lede": "In a directed graph, an edge u → v means \"u must come before v\" (prerequisites, task dependencies). Topological sort orders all vertices so every edge points from an earlier vertex to a later one. Only acyclic graphs (DAGs) have a valid ordering, making this the standard way to detect cycles in a directed graph.",
+  "related": [
+   207
+  ],
+  "sections": [
+   {
+    "key": "kahn",
+    "t": "BFS: Repeatedly Pop In-Degree 0 Nodes (Kahn's Algorithm)",
+    "demo": true
+   },
+   {
+    "key": "color",
+    "t": "DFS: Three-Color Cycle Detection",
+    "demo": true
+   }
+  ]
+ },
+ {
+  "slug": "bit-manipulation",
+  "name": "Bit Manipulation",
+  "kind": "algo",
+  "order": 13,
+  "lede": "Integers are stored as sequences of binary bits, and bitwise operators act directly on those bits: AND (&), OR (|), XOR (^), NOT (~), left shift (<<), and right shift (>>). A few handy tricks: n & (n − 1) clears the lowest set bit; x ^ x = 0 and x ^ 0 = x, so identical numbers cancel out; i >> 1 drops the lowest bit of i, and i & 1 extracts it.",
+  "related": [
+   136,
+   78,
+   169,
+   287
+  ],
+  "sections": [
+   {
+    "key": "count",
+    "t": "Count Set Bits: n & (n − 1)",
+    "demo": true
+   },
+   {
+    "key": "xor",
+    "t": "XOR Cancellation: Missing Number",
+    "demo": true
+   },
+   {
+    "key": "bits-dp",
+    "t": "Bit Shifting: Counting Bits",
+    "demo": true
+   }
+  ]
+ }
+]

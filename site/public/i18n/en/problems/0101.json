@@ -1,0 +1,95 @@
+{
+ "id": 101,
+ "name": "Symmetric Tree",
+ "topic": "Binary Trees",
+ "excerpt": "Given the root of a binary tree, check whether it is a mirror of itself (i.e., symmetric around its center).",
+ "statementHtml": "<p>Given the root of a binary tree, <code>root</code>, check whether it is a mirror of itself (i.e., symmetric around its center).</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n<img alt=\"\" src=\"/api/raw/problems/images/0101/1698026966-JDYPDU-image.png\" style=\"width: 354px; height: 291px;\" />\n<pre>\n<strong>Input:</strong> root = [1,2,2,3,4,4,3]\n<strong>Output:</strong> true\n</pre>\n\n<p><strong>Example 2:</strong></p>\n<img alt=\"\" src=\"/api/raw/problems/images/0101/1698027008-nPFLbM-image.png\" style=\"width: 308px; height: 258px;\" />\n<pre>\n<strong>Input:</strong> root = [1,2,2,null,3,null,3]\n<strong>Output:</strong> false\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li>The number of nodes in the tree is in the range <code>[1, 1000]</code>.</li>\n\t<li><code>-100 &lt;= Node.val &lt;= 100</code></li>\n</ul>\n\n<p>&nbsp;</p>\n\n<p><strong>Follow up:</strong> Could you solve it both recursively and iteratively?</p>",
+ "h1": "Symmetric Tree: Two Pointers Walking Like a Mirror",
+ "lede": "Checking whether a tree is symmetric means checking whether its left and right subtrees are mirror images of each other. Walk two pointers downward in sync: when one goes left, the other goes right, and vice versa, comparing the two nodes at each step.",
+ "hints": [
+  {
+   "body": [
+    "The whole tree is symmetric ⇔ the root's left and right subtrees are mirror images of each other.",
+    "So we need a helper function <code>check(a, b)</code> that compares two nodes."
+   ],
+   "t": "Reframe as comparing two trees"
+  },
+  {
+   "body": [
+    "Both are null: they are mirrors.",
+    "Only one is null, or their values differ: not mirrors.",
+    "Values match: we also need <code>a</code>'s left and <code>b</code>'s right to be mirrors, and <code>a</code>'s right and <code>b</code>'s left to be mirrors."
+   ],
+   "t": "When two nodes are mirrors"
+  },
+  {
+   "body": [
+    "Compare <code>a.left</code> with <code>b.right</code> (the outer pair) and <code>a.right</code> with <code>b.left</code> (the inner pair).",
+    "Comparing <code>a.left</code> with <code>b.left</code> instead would check if the two trees are identical, not mirrors."
+   ],
+   "t": "Pair outer with outer"
+  }
+ ],
+ "points": [
+  {
+   "body": "Handle the cases where both nodes are null or only one is null first, so it is safe to access <code>.val</code> afterward.",
+   "t": "Check for null before reading values"
+  },
+  {
+   "body": "If the outer pair is not symmetric, the inner pair will not even be checked.",
+   "t": "and short-circuits"
+  },
+  {
+   "body": "Use a queue: push pairs of nodes, pop a pair to compare, then enqueue the outer pair and the inner pair.",
+   "t": "Iterative approach"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Recursively compare a pair of nodes",
+   "note": null
+  },
+  {
+   "t": "Concise: Handle null nodes with a is b",
+   "note": "When at least one of the two nodes is null, they are symmetric only if both are null — which is exactly what a is b checks."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-step Walkthrough",
+  "legend": [
+   [
+    "a",
+    "Left pointer a"
+   ],
+   [
+    "b",
+    "Right pointer b"
+   ],
+   [
+    "k",
+    "Pair passed comparison"
+   ],
+   [
+    "w",
+    "Pair is asymmetric"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "root = [1,2,2,3,4,4,3]"
+   },
+   {
+    "label": "Example 2",
+    "note": "root = [1,2,2,null,3,null,3]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard",
+    "note": null
+   }
+  ]
+ }
+}

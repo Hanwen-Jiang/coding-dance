@@ -1,0 +1,203 @@
+{
+ "slug": "binary-search",
+ "name": "Binary Search",
+ "lede": "In a sorted range, checking the middle position lets you eliminate half the candidates at each step. Getting binary search right comes down to three things: whether the interval is closed or half-open, when the loop terminates, and how lo / hi move after ruling out mid.",
+ "sections": [
+  {
+   "key": "find",
+   "t": "Finding a Target Value",
+   "body": [
+    "When the array is sorted, inspect <code>nums[mid]</code>: if it is smaller than target, then mid and everything to its left are too small, so the answer can only be in the right half; if it is larger than target, search the left half. Halving the range each time checks at most log₂n elements for n items.",
+    "Here we use a <b>closed interval</b> <code>[lo, hi]</code> to represent the \"not yet ruled out\" range: it starts as the whole array, and when <code>lo &gt; hi</code> the range is empty, meaning the target does not exist. Since mid has already been checked, update with <code>mid + 1</code> and <code>mid - 1</code> to exclude it."
+   ],
+   "points": [
+    {
+     "body": "In a closed interval, when <code>lo == hi</code> there is still one unchecked element, so the loop cannot stop yet.",
+     "t": "Loop condition is lo <= hi"
+    },
+    {
+     "body": "In Java / C++, <code>lo + hi</code> can overflow int, so write <code>lo + (hi - lo) / 2</code>. Python and JavaScript do not have this issue.",
+     "t": "Preventing overflow"
+    }
+   ],
+   "codes": [
+    {
+     "key": "find",
+     "t": "Closed-interval implementation",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "Finding a Target Value",
+    "legend": [
+     [
+      "a",
+      "mid"
+     ],
+     [
+      "e",
+      "Not yet ruled out"
+     ],
+     [
+      "d",
+      "Ruled out"
+     ],
+     [
+      "c",
+      "Found"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Found",
+      "note": "nums = [-1,0,3,5,9,12], target = 9"
+     },
+     {
+      "label": "Not found",
+      "note": "nums = [-1,0,3,5,9,12], target = 2"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "bounds",
+   "t": "Left and Right Bounds",
+   "body": [
+    "When duplicates exist, you often need the <b>first</b> index equal to target (left bound) or the last one (right bound). A unified way is to write <code>lower_bound(x)</code>: it returns the first index with value <code>&gt;= x</code>, or the array length if none exists.",
+    "For this, a <b>half-open interval</b> <code>[lo, hi)</code> is cleaner: when <code>nums[mid] &lt; x</code>, mid cannot be the answer so set <code>lo = mid + 1</code>; otherwise mid could be the answer, so set <code>hi = mid</code> to keep it inside the range. Stop when <code>lo == hi</code>; that position is the answer.",
+    "The left bound is <code>lower_bound(target)</code>; the right bound is \"the first position strictly greater than target\" minus one, i.e., <code>lower_bound(target + 1) - 1</code>. Below we use it to count how many times target appears (LeetCode LCR 172)."
+   ],
+   "points": [
+    {
+     "body": "When every element is smaller than x, the answer is <code>len(nums)</code>, so it must be inside the candidate range.",
+     "t": "Start hi at len(nums)"
+    },
+    {
+     "body": "Python has <code>bisect_left</code> / <code>bisect_right</code>, C++ has <code>lower_bound</code> / <code>upper_bound</code>; Java's <code>Arrays.binarySearch</code> does not guarantee which duplicate index it returns, so write your own.",
+     "t": "Built-ins across languages"
+    }
+   ],
+   "codes": [
+    {
+     "key": "bounds",
+     "t": "Call lower_bound twice",
+     "note": null
+    },
+    {
+     "key": "bounds_bisect",
+     "t": "Concise version: bisect",
+     "note": "<code>bisect_left</code> is the lower_bound above, and <code>bisect_right(x)</code> equals <code>bisect_left(x + 1)</code> (for integers)."
+    }
+   ],
+   "demo": {
+    "title": "Left and Right Bounds",
+    "legend": [
+     [
+      "a",
+      "mid"
+     ],
+     [
+      "e",
+      "Still inside [lo, hi)"
+     ],
+     [
+      "d",
+      "Ruled out"
+     ],
+     [
+      "c",
+      "Range where target appears"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example 1",
+      "note": "scores = [2,2,3,4,4,4,5,6,6,8], target = 4"
+     },
+     {
+      "label": "No target",
+      "note": "scores = [1,2,3,5,7,9], target = 6"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "answer",
+   "t": "Binary Search on the Answer",
+   "body": [
+    "In some problems the array itself isn't sorted, but the <b>answer</b> is monotonic: the faster the eating speed, the less time it takes to finish the bananas. Whether \"speed k can finish within h hours\" goes from \"no\" to \"yes\" once k crosses a threshold—and stays \"yes\" thereafter. What we want is the very first \"yes\".",
+    "So binary search over the answer range <code>[1, max(piles)]</code>: guess a mid and check in O(n) whether it works. If it works, the answer is mid or smaller (<code>hi = mid</code>); if not, you need a faster speed (<code>lo = mid + 1</code>). This uses the exact same template as lower_bound in the previous section."
+   ],
+   "points": [
+    {
+     "body": "Set the lower bound to the smallest possible answer and the upper bound to an answer guaranteed to work. At speed <code>max(piles)</code>, each pile takes at most one hour, so finishing is guaranteed.",
+     "t": "Determine the answer bounds first"
+    },
+    {
+     "body": "<code>(p + k - 1) // k</code> computes ⌈p / k⌉ without floating-point arithmetic.",
+     "t": "Ceiling division"
+    },
+    {
+     "body": "When each pile has up to 10⁹ bananas and speed is 1, the total hours can exceed int; use long to accumulate in Java / C++.",
+     "t": "Watch out for overflow"
+    }
+   ],
+   "codes": [
+    {
+     "key": "answer",
+     "t": "Binary search over the answer space",
+     "note": null
+    }
+   ],
+   "demo": {
+    "title": "Binary Search on the Answer",
+    "legend": [
+     [
+      "a",
+      "mid: guessed speed"
+     ],
+     [
+      "e",
+      "Answer may still be here"
+     ],
+     [
+      "d",
+      "Ruled out"
+     ],
+     [
+      "c",
+      "Answer"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example 1",
+      "note": "piles = [3,6,7,11], h = 8"
+     },
+     {
+      "label": "Example 2",
+      "note": "piles = [30,11,23,4,20], h = 6"
+     }
+    ],
+    "methods": [
+     {
+      "t": "Demo",
+      "note": null
+     }
+    ]
+   }
+  }
+ ]
+}

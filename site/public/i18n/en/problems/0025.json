@@ -1,0 +1,114 @@
+{
+ "id": 25,
+ "name": "Reverse Nodes in k-Group",
+ "topic": "Linked Lists",
+ "excerpt": "Given the head of a linked list, reverse the nodes of the list k at a time, and return the modified list, leaving any remaining nodes as is.",
+ "statementHtml": "<p>Given the head of a linked list, reverse the nodes of the list <code>k</code> at a time, and return the modified list.</p>\n\n<p><code>k</code> is a positive integer and is less than or equal to the length of the linked list. If the number of nodes is not a multiple of <code>k</code> then left-out nodes, in the end, should remain as it is.</p>\n\n<p>You may not alter the values in the list's nodes, only nodes themselves may be changed.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n<img alt=\"\" src=\"/api/raw/problems/images/0025/reverse_ex1.jpg\" style=\"width: 542px; height: 222px;\" />\n<pre>\n<strong>Input: </strong>head = [1,2,3,4,5], k = 2\n<strong>Output: </strong>[2,1,4,3,5]\n</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<p><img alt=\"\" src=\"/api/raw/problems/images/0025/reverse_ex2.jpg\" style=\"width: 542px; height: 222px;\" /></p>\n\n<pre>\n<strong>Input: </strong>head = [1,2,3,4,5], k = 3\n<strong>Output: </strong>[3,2,1,4,5]\n</pre>\n\n<p>&nbsp;</p>\n<strong>Constraints:</strong>\n\n<ul>\n\t<li>The number of nodes in the list is <code>n</code>.</li>\n\t<li><code>1 &lt;= k &lt;= n &lt;= 5000</code></li>\n\t<li><code>0 &lt;= Node.val &lt;= 1000</code></li>\n</ul>\n\n<p>&nbsp;</p>\n\n<p><strong>Follow-up:</strong> Can you solve the problem in <code>O(1)</code> extra memory space?</p>\n\n<ul>\n</ul>",
+ "h1": "Reverse nodes in k-group—count k nodes before you reverse",
+ "lede": "This is \"Reverse Linked List\" combined with grouping. Count k nodes ahead for each group—stop if there aren't enough; otherwise reverse the group in place and reconnect both ends. Rewiring the boundaries is the tricky part, which stays clean with a dummy node and clearly named pointers.",
+ "hints": [
+  {
+   "body": [
+    "1. Check whether at least k nodes remain ahead.",
+    "2. Reverse those k nodes (just like Problem 206).",
+    "3. Stitch the reversed group back in: link the previous group's tail to its new head, and its new tail to what follows."
+   ],
+   "t": "Break it into three parts"
+  },
+  {
+   "body": [
+    "<code>group_prev</code>: the node right before this group.",
+    "<code>kth</code>: the last node of this group, reached by walking k steps from <code>group_prev</code>. <code>group_next = kth.next</code> is the start of the next group."
+   ],
+   "t": "Which pointers to track per group"
+  },
+  {
+   "body": [
+    "When reversing the group, initialize <code>prev</code> to <code>group_next</code> instead of null.",
+    "That way the group's original first node (its new tail after reversal) automatically points to the next group, saving one link step."
+   ],
+   "t": "A handy trick"
+  },
+  {
+   "body": [
+    "Same four lines as Problem 206: save <code>nxt = cur.next</code>; flip the arrow with <code>cur.next = prev</code>; advance both pointers with <code>prev = cur</code> and <code>cur = nxt</code>.",
+    "Stop when <code>cur</code> reaches <code>group_next</code>: exactly k arrows are reversed, and <code>prev</code> lands on <code>kth</code>."
+   ],
+   "t": "What each step inside the group does"
+  }
+ ],
+ "points": [
+  {
+   "body": "Always verify there are k nodes first. If you reverse while counting, you'll have to reverse the last incomplete group back again.",
+   "t": "Count before reversing"
+  },
+  {
+   "body": "Before updating it, <code>group_prev.next</code> points to the group's original head, which becomes its tail after reversal—and the <code>group_prev</code> for the next round.",
+   "t": "Save first before updating group_prev.next"
+  },
+  {
+   "body": "Each node is counted once and reversed once: time O(n), space O(1).",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Group + In-Group Reversal",
+   "note": null
+  },
+  {
+   "t": "Concise: Recursive",
+   "note": "Count k nodes first; if fewer remain, return head as is. Otherwise, recursively reverse the rest first and attach it as the tail of this reversed group."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "g",
+    "group_prev"
+   ],
+   [
+    "e",
+    "Not yet reversed in this group"
+   ],
+   [
+    "a",
+    "cur"
+   ],
+   [
+    "b",
+    "prev"
+   ],
+   [
+    "k",
+    "Reversed / Group done"
+   ],
+   [
+    "w",
+    "Fewer than k nodes, untouched"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1: k = 2",
+    "note": "head = [1,2,3,4,5], k = 2"
+   },
+   {
+    "label": "Example 2: k = 3",
+    "note": "head = [1,2,3,4,5], k = 3"
+   },
+   {
+    "label": "8 nodes, k = 3",
+    "note": "head = [1,2,3,4,5,6,7,8], k = 3"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard",
+    "note": null
+   }
+  ]
+ }
+}

@@ -1,0 +1,124 @@
+{
+ "id": 200,
+ "name": "Number of Islands",
+ "topic": "Graphs",
+ "excerpt": "Given an m x n 2D binary grid representing a map of '1's (land) and '0's (water), return the number of islands.",
+ "statementHtml": "<p>Given a 2D grid of&nbsp;<code>'1'</code>s (land) and <code>'0'</code>s (water), return the number of islands in the grid.</p>\n\n<p>An island is surrounded by water and is formed by connecting adjacent lands horizontally or vertically.</p>\n\n<p>You may assume all four edges of the grid are all surrounded by water.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<pre>\n<strong>Input:</strong> grid = [\n&nbsp; ['1','1','1','1','0'],\n&nbsp; ['1','1','0','1','0'],\n&nbsp; ['1','1','0','0','0'],\n&nbsp; ['0','0','0','0','0']\n]\n<strong>Output:</strong> 1\n</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> grid = [\n&nbsp; ['1','1','0','0','0'],\n&nbsp; ['1','1','0','0','0'],\n&nbsp; ['0','0','1','0','0'],\n&nbsp; ['0','0','0','1','1']\n]\n<strong>Output:</strong> 3\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>m == grid.length</code></li>\n\t<li><code>n == grid[i].length</code></li>\n\t<li><code>1 &lt;= m, n &lt;= 300</code></li>\n\t<li><code>grid[i][j]</code> is <code>'0'</code> or <code>'1'</code>.</li>\n</ul>",
+ "h1": "Number of Islands, Step by Step",
+ "lede": "Increment the count by 1 whenever you scan an uncounted land cell, then immediately sink the entire island so later cells from the same island are skipped.",
+ "hints": [
+  {
+   "body": [
+    "\"Counting islands\" really means \"counting connected components of land.\"",
+    "Imagine scanning from the top-left corner cell by cell, left to right and top to bottom. When should the answer increment by 1?"
+   ],
+   "t": "Reframing the problem"
+  },
+  {
+   "body": [
+    "When you scan a land cell that <strong>has not been counted yet</strong>, increment the answer by 1.",
+    "Since one island has many cells you will visit later, after incrementing by 1 you must <strong>immediately mark all cells of this island</strong> (for example, change them to <code>'0'</code> to \"sink\" the island) so future scans skip them."
+   ],
+   "t": "How to avoid double counting"
+  },
+  {
+   "body": [
+    "Starting from the newly discovered cell, expand up, down, left, and right: mark land cells and keep expanding, and stop when hitting water or going out of bounds.",
+    "That is <strong>DFS</strong> (recursive or with a stack) or <strong>BFS</strong> (with a queue)—both pass."
+   ],
+   "t": "How to find the whole island"
+  }
+ ],
+ "points": [
+  {
+   "body": "Check out-of-bounds and whether the cell is land right at the start of <code>sink</code>, so you don't repeat those checks in all four directions.",
+   "t": "Check before recursing"
+  },
+  {
+   "body": "Mark the cell before expanding to neighbors; otherwise two adjacent cells will bounce back and forth in an infinite loop.",
+   "t": "Mark before expanding"
+  },
+  {
+   "body": "<code>grid</code> stores characters <code>'1'</code> and <code>'0'</code>, not integers.",
+   "t": "Cells are characters"
+  },
+  {
+   "body": "Each cell is visited a constant number of times, so time is O(m·n); worst-case recursion depth is also O(m·n).",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: DFS to sink the island",
+   "note": null
+  },
+  {
+   "t": "Concise: sink returns 1",
+   "note": "Make sink return 1 when it sinks a new island and 0 otherwise, then sum over all cells."
+  },
+  {
+   "key": "bfs",
+   "t": "Alternative: BFS",
+   "note": "When recursion might overflow the stack, use a queue to expand layer by layer. Mark cells when enqueuing to avoid adding the same cell twice."
+  },
+  {
+   "key": "stack",
+   "t": "Alternative: Iterative DFS with stack",
+   "note": "Swap the BFS queue for a stack (replace <code>popleft</code> with <code>pop</code>) to get non-recursive DFS."
+  }
+ ],
+ "demo": {
+  "title": "Map Demo",
+  "legend": [
+   [
+    "d",
+    "Water 0"
+   ],
+   [
+    "",
+    "Unsunk land 1"
+   ],
+   [
+    "e",
+    "On recursion path, not returned yet"
+   ],
+   [
+    "a",
+    "Currently running sink"
+   ],
+   [
+    "c",
+    "Already sunk (set to 0, colored per island)"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "grid = [\"11110\",\"11010\",\"11000\",\"00000\"]"
+   },
+   {
+    "label": "Example 2",
+    "note": "grid = [\"11000\",\"11000\",\"00100\",\"00011\"]"
+   },
+   {
+    "label": "Diagonals not connected",
+    "note": "grid = [\"101\",\"010\",\"101\"]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Recursive sink",
+    "note": "Same as the standard solution: sink floods the current cell, then recurses up, down, left, and right. Directions that are out of bounds, water, or already sunk return immediately and are skipped in the demo."
+   },
+   {
+    "t": "BFS Queue",
+    "note": "Start from the first cell of a new island and expand outward in rings using a queue: dequeue a cell, mark its unsunk land neighbors, and push them to the back. Closer cells are always sunk first."
+   },
+   {
+    "t": "Stack-based DFS",
+    "note": "Written just like BFS, except using a stack instead of a queue: each step pops the most recently pushed cell, diving all the way down one path first. Cells are marked when pushed."
+   }
+  ]
+ }
+}

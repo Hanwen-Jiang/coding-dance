@@ -1,0 +1,93 @@
+{
+ "id": 139,
+ "name": "Word Break",
+ "topic": "Dynamic Programming",
+ "excerpt": "Given a string s and a dictionary of strings wordDict, return true if s can be segmented into a space-separated sequence of dictionary words.",
+ "statementHtml": "<p>Given a string <code>s</code> and a dictionary of strings <code>wordDict</code>, return <code>true</code> if <code>s</code> can be segmented into a space-separated sequence of one or more dictionary words.</p>\n\n<p><strong>Note</strong> that the same word in the dictionary may be reused multiple times in the segmentation.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<pre>\n<strong>Input:</strong> s = \"leetcode\", wordDict = [\"leet\", \"code\"]\n<strong>Output:</strong> true\n<strong>Explanation:</strong> Return true because \"leetcode\" can be segmented as \"leet\" and \"code\".\n</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> s = \"applepenapple\", wordDict = [\"apple\", \"pen\"]\n<strong>Output:</strong> true\n<strong>Explanation:</strong> Return true because \"applepenapple\" can be segmented as \"apple\" \"pen\" \"apple\".\n     Note that you are allowed to reuse words in the dictionary.\n</pre>\n\n<p><strong>Example 3:</strong></p>\n\n<pre>\n<strong>Input:</strong> s = \"catsandog\", wordDict = [\"cats\", \"dog\", \"sand\", \"and\", \"cat\"]\n<strong>Output:</strong> false\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>1 &lt;= s.length &lt;= 300</code></li>\n\t<li><code>1 &lt;= wordDict.length &lt;= 1000</code></li>\n\t<li><code>1 &lt;= wordDict[i].length &lt;= 20</code></li>\n\t<li><code>s</code> and <code>wordDict[i]</code> consist of only lowercase English letters.</li>\n\t<li>All the strings of <code>wordDict</code> are <strong>unique</strong>.</li>\n</ul>",
+ "h1": "Word Break: A Valid Prefix Plus One More Word",
+ "lede": "The first i characters of s can be segmented if and only if there is an index j where the first j characters can be segmented and s[j:i] is a word in the dictionary. Compute each prefix from short to long, then check the full string.",
+ "hints": [
+  {
+   "body": [
+    "<code>dp[i]</code>: whether the first <code>i</code> characters <code>s[0:i]</code> can be segmented into dictionary words.",
+    "<code>dp[0] = True</code>, since an empty string requires no segmentation."
+   ],
+   "t": "Define the DP state"
+  },
+  {
+   "body": [
+    "The last word of the first <code>i</code> characters is <code>s[j:i]</code>. If any <code>j</code> satisfies <code>dp[j]</code> is true and <code>s[j:i]</code> is in the dictionary, then <code>dp[i]</code> is true."
+   ],
+   "t": "Try every possible last word"
+  },
+  {
+   "body": [
+    "Put <code>wordDict</code> into a set so lookups take O(1) (excluding slicing cost).",
+    "Alternatively, iterate only over words in the dictionary as the last word, which is faster when the dictionary is small."
+   ],
+   "t": "Fast dictionary lookup"
+  }
+ ],
+ "points": [
+  {
+   "body": "dp has length len(s) + 1: dp[i] corresponds to the first i characters, and dp[0] represents the empty string.",
+   "t": "dp has one extra slot"
+  },
+  {
+   "body": "Once any valid split is found, there's no need to keep checking others.",
+   "t": "Break as soon as one split works"
+  },
+  {
+   "body": "Two nested loops take O(n²), and each slice plus hash lookup takes O(n), giving O(n³) overall—plenty fast for n ≤ 300.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Dynamic programming",
+   "note": null
+  },
+  {
+   "t": "Concise: Memoized recursion",
+   "note": "ok(i) checks whether s[i:] can be segmented: try each dictionary word starting at index i and recurse on the remainder."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Walkthrough",
+  "legend": [
+   [
+    "e",
+    "Segmentable prefix"
+   ],
+   [
+    "a",
+    "Last word s[j:i]"
+   ],
+   [
+    "c",
+    "dp is true"
+   ],
+   [
+    "x",
+    "Base case: empty string"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "s = \"leetcode\", wordDict = [\"leet\",\"code\"]"
+   },
+   {
+    "label": "Example 3",
+    "note": "s = \"catsandog\", wordDict = [\"cats\",\"dog\",\"sand\",\"and\",\"cat\"]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard",
+    "note": null
+   }
+  ]
+ }
+}

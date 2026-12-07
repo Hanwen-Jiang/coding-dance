@@ -1,0 +1,89 @@
+{
+ "id": 102,
+ "name": "Binary Tree Level Order Traversal",
+ "topic": "Binary Trees",
+ "excerpt": "Given the root of a binary tree, return the level order traversal of its nodes' values (i.e., from left to right, level by level).",
+ "statementHtml": "<p>Given the root of a binary tree <code>root</code>, return the <strong>level order traversal</strong> of its nodes' values. (i.e., from left to right, level by level).</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n<img alt=\"\" src=\"/api/raw/problems/images/0102/tree1.jpg\" style=\"width: 277px; height: 302px;\" />\n<pre>\n<strong>Input:</strong> root = [3,9,20,null,null,15,7]\n<strong>Output:</strong> [[3],[9,20],[15,7]]\n</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> root = [1]\n<strong>Output:</strong> [[1]]\n</pre>\n\n<p><strong>Example 3:</strong></p>\n\n<pre>\n<strong>Input:</strong> root = []\n<strong>Output:</strong> []\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li>The number of nodes in the tree is in the range <code>[0, 2000]</code>.</li>\n\t<li><code>-1000 &lt;= Node.val &lt;= 1000</code></li>\n</ul>",
+ "h1": "Binary Tree Level Order Traversal: Advancing Layer by Layer with a Queue",
+ "lede": "A queue is first-in, first-out, making it ideal for level-by-level traversal: pop nodes from the current level one by one while pushing their children to the back. By the time you finish the level, the queue holds exactly the next level. The key is recording the queue length before each level starts so you know where it ends.",
+ "hints": [
+  {
+   "body": [
+    "Nodes seen earlier should have their children processed earlier. A FIFO queue naturally guarantees this order.",
+    "This is Breadth-First Search (BFS)."
+   ],
+   "t": "Why use a queue"
+  },
+  {
+   "body": [
+    "Before processing a level, the queue holds all the nodes of that level and nothing else.",
+    "Record the current length <code>n</code>, then pop only <code>n</code> times. The children enqueued during those pops form the next level."
+   ],
+   "t": "How to separate each level"
+  },
+  {
+   "body": [
+    "Enqueue the left child before the right child so each level is visited from left to right."
+   ],
+   "t": "Order of enqueueing children"
+  }
+ ],
+ "points": [
+  {
+   "body": "The length in <code>for _ in range(len(q))</code> is evaluated once. As the queue grows inside the loop, the iteration count for this level stays fixed.",
+   "t": "Lock in the level size first"
+  },
+  {
+   "body": "List <code>pop(0)</code> takes O(n), whereas <code>deque.popleft()</code> takes O(1).",
+   "t": "Use deque"
+  },
+  {
+   "body": "Return an empty list immediately when the root is null; otherwise None would get pushed into the queue.",
+   "t": "Empty tree"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: BFS, level by level",
+   "note": null
+  },
+  {
+   "t": "Concise: Replace queue with a list",
+   "note": "level holds the current level's nodes, and the next level is built in one pass with a list comprehension."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-step Walkthrough",
+  "legend": [
+   [
+    "a",
+    "Just dequeued node"
+   ],
+   [
+    "e",
+    "In the queue"
+   ],
+   [
+    "c",
+    "Already processed"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "root = [3,9,20,null,null,15,7]"
+   },
+   {
+    "label": "Full 3 levels",
+    "note": "root = [1,2,3,4,5,6,7]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard",
+    "note": null
+   }
+  ]
+ }
+}

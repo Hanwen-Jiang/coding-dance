@@ -1,0 +1,94 @@
+{
+ "id": 22,
+ "name": "Generate Parentheses",
+ "topic": "Backtracking",
+ "excerpt": "Given n pairs of parentheses, write a function to generate all combinations of well-formed parentheses.",
+ "statementHtml": "<p>Given <code>n</code>&nbsp;pairs of parentheses, write a function to generate all combinations of <strong>well-formed</strong> parentheses.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<pre>\n<strong>Input: </strong>n = 3\n<strong>Output: </strong>[\"((()))\",\"(()())\",\"(())()\",\"()(())\",\"()()()\"]\n</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<strong>Input: </strong>n = 1\n<strong>Output: </strong>[\"()\"]\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>1 &lt;= n &lt;= 8</code></li>\n</ul>",
+ "h1": "Generate parentheses, validating as you place",
+ "lede": "Place one character at a time. As long as closing parentheses never outnumber opening ones and opening parentheses never exceed n, any string of length 2n is guaranteed to be valid—no final check needed.",
+ "hints": [
+  {
+   "body": [
+    "Reading a valid parentheses string from left to right, you never see more <code>)</code> than <code>(</code> at any point.",
+    "The total number of opening parentheses also cannot exceed <code>n</code>. Any prefix satisfying both rules can always be completed into a valid string."
+   ],
+   "t": "Which prefixes can still succeed"
+  },
+  {
+   "body": [
+    "Suppose you have placed <code>open</code> opening and <code>close</code> closing parentheses.",
+    "You can place <code>(</code> if <code>open &lt; n</code>, and place <code>)</code> if <code>close &lt; open</code>. Trying both choices recursively is backtracking."
+   ],
+   "t": "Only two choices at each step"
+  },
+  {
+   "body": [
+    "Collect the string once its length reaches <code>2n</code>. Since every step obeyed the rules, it is guaranteed to be valid.",
+    "Trying <code>(</code> before <code>)</code> naturally produces the results in lexicographical order."
+   ],
+   "t": "When to collect an answer"
+  }
+ ],
+ "points": [
+  {
+   "body": "Place <code>(</code> only when <code>open &lt; n</code>, and <code>)</code> only when <code>close &lt; open</code>. No extra validation is needed when collecting.",
+   "t": "Two conditions guarantee validity"
+  },
+  {
+   "body": "When backtracking with a mutable list <code>path</code>, call <code>pop()</code> after returning from recursion. Passing concatenated strings avoids explicit undoing.",
+   "t": "Undo your choice"
+  },
+  {
+   "body": "The number of valid combinations is the Catalan number, roughly 4ⁿ / (n√n), each of length 2n.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Backtracking",
+   "note": null
+  },
+  {
+   "t": "Concise: Generator",
+   "note": "l and r track how many opening and closing parentheses remain. You can place a closing parenthesis only when more closing ones remain than opening ones."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "a",
+    "Parenthesis just placed"
+   ],
+   [
+    "e",
+    "Parentheses in current path"
+   ],
+   [
+    "w",
+    "Undoing (backtracking)"
+   ],
+   [
+    "c",
+    "Collected combination"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "n = 2",
+    "note": "n = 2"
+   },
+   {
+    "label": "n = 3",
+    "note": "n = 3"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard",
+    "note": null
+   }
+  ]
+ }
+}

@@ -1,0 +1,87 @@
+{
+ "id": 118,
+ "name": "Pascal's Triangle",
+ "topic": "Dynamic Programming",
+ "excerpt": "Given an integer numRows, return the first numRows of Pascal's triangle, where each number is the sum of the two numbers directly above it.",
+ "statementHtml": "<p>Given a non-negative integer&nbsp;<code>numRows</code>.</p>\n\n<p>Return the first&nbsp;<code>numRows</code>&nbsp;of <strong>Pascal's triangle</strong>.</p>\n\n<p>In <strong>Pascal's triangle</strong>, each number is the sum of the two numbers directly above it.</p>\n\n<p><img alt=\"\" src=\"/api/raw/problems/images/0118/1626927345-DZmfxB-PascalTriangleAnimated2.gif\" /></p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<pre>\n<strong>Input:</strong> numRows = 5\n<strong>Output:</strong> [[1],[1,1],[1,2,1],[1,3,3,1],[1,4,6,4,1]]\n</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> numRows = 1\n<strong>Output:</strong> [[1]]\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>1 &lt;= numRows &lt;= 30</code></li>\n</ul>",
+ "h1": "Pascal's Triangle: Each Number Is the Sum of the Two Above",
+ "lede": "Every row starts and ends with 1, and each interior number equals the sum of the two numbers above-left and directly above it in the previous row. Generate the triangle row by row.",
+ "hints": [
+  {
+   "body": [
+    "Row <code>i</code> (0-indexed) has <code>i + 1</code> numbers, with 1 at both the start and the end."
+   ],
+   "t": "Shape of Each Row"
+  },
+  {
+   "body": [
+    "<code>row[j] = prev[j - 1] + prev[j]</code>, where <code>prev</code> is the previous row and <code>1 &lt;= j &lt;= i - 1</code>."
+   ],
+   "t": "Computing Interior Numbers"
+  },
+  {
+   "body": [
+    "Pad the previous row with a 0 on the left to get one sequence, and with a 0 on the right to get another; adding them element-wise gives the next row."
+   ],
+   "t": "A Handy Trick"
+  }
+ ],
+ "points": [
+  {
+   "body": "<code>range(1, i)</code>: rows 0 and 1 have no interior elements, so the loop naturally does not run.",
+   "t": "Range of j"
+  },
+  {
+   "body": "The j-th number in row i equals C(i, j).",
+   "t": "Binomial Coefficients"
+  },
+  {
+   "body": "There are roughly n²/2 numbers in total, so the time complexity is O(n²).",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Row-by-Row Recurrence",
+   "note": null
+  },
+  {
+   "t": "Concise: Offset Addition",
+   "note": "Shifting [0] + prev and prev + [0] by one position aligns upper-left and directly-above pairs so element-wise addition produces the next row."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "a",
+    "Number being computed"
+   ],
+   [
+    "e",
+    "Two numbers above"
+   ],
+   [
+    "c",
+    "Leading and trailing 1s"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "5 Rows",
+    "note": "numRows = 5"
+   },
+   {
+    "label": "3 Rows",
+    "note": "numRows = 3"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard",
+    "note": null
+   }
+  ]
+ }
+}

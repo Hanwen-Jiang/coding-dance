@@ -16,6 +16,7 @@ export default function robots(): MetadataRoute.Robots {
         "/api/topic/",
         "/api/practice/",
         "/api/raw/",
+        "/api/en/",
       ],
       disallow: ["/api/", "/welcome/", "/sync/", "/_r2/"],
     },

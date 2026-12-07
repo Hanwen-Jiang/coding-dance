@@ -1,0 +1,94 @@
+{
+ "id": 124,
+ "name": "Binary Tree Maximum Path Sum",
+ "topic": "Binary Trees",
+ "excerpt": "Given the root of a binary tree, return the maximum path sum of any non-empty path where each node appears at most once.",
+ "statementHtml": "<p>A <strong>path</strong> in a binary tree is a sequence of nodes where each pair of adjacent nodes in the sequence has an edge connecting them. A node can only appear in the sequence <strong>at most once</strong>. The path <strong>contains at least one</strong> node and does not need to pass through the root.</p>\n\n<p>The <strong>path sum</strong> of a path is the sum of the node's values in the path.</p>\n\n<p>Given the <code>root</code> of a binary tree, return its <strong>maximum path sum</strong>.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n<img alt=\"\" src=\"/api/raw/problems/images/0124/exx1.jpg\" style=\"width: 322px; height: 182px;\" />\n<pre>\n<strong>Input:</strong> root = [1,2,3]\n<strong>Output:</strong> 6\n<strong>Explanation:</strong> The optimal path is 2 -&gt; 1 -&gt; 3, with a path sum of 2 + 1 + 3 = 6</pre>\n\n<p><strong>Example 2:</strong></p>\n<img alt=\"\" src=\"/api/raw/problems/images/0124/exx2.jpg\" />\n<pre>\n<strong>Input:</strong> root = [-10,9,20,null,null,15,7]\n<strong>Output:</strong> 42\n<strong>Explanation:</strong> The optimal path is 15 -&gt; 20 -&gt; 7, with a path sum of 15 + 20 + 7 = 42\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li>The number of nodes in the tree is in the range <code>[1, 3 * 10<sup>4</sup>]</code>.</li>\n\t<li><code>-1000 &lt;= Node.val &lt;= 1000</code></li>\n</ul>",
+ "h1": "Maximum Path Sum: Return a Branch, Update at a Turn",
+ "lede": "Every path has a single highest node: from it, one branch goes down-left and one branch goes down-right. So the recursive function returns the maximum sum of a single downward branch from this node, while at each node we also compute the path formed by joining its left and right branches with itself as the peak to update the global answer.",
+ "hints": [
+  {
+   "body": [
+    "Every path has a unique highest node. From that peak, one branch goes down to the left and one branch goes down to the right (either may be empty)."
+   ],
+   "t": "What a Path Looks Like"
+  },
+  {
+   "body": [
+    "<code>gain(node)</code>: the maximum sum of a single downward branch starting at <code>node</code>.",
+    "It equals <code>node.val + max(left_gain, right_gain)</code>, because what you return upward can only be a single branch—no turning.",
+    "If a child branch is negative, it's better to drop it and treat it as 0."
+   ],
+   "t": "What the Recursion Returns"
+  },
+  {
+   "body": [
+    "At each node, compute <code>node.val + left_gain + right_gain</code>, which is the max path sum peaking at this node, and use it to update the global answer.",
+    "Initialize the answer to negative infinity, since all node values might be negative."
+   ],
+   "t": "Where the Answer Is Updated"
+  }
+ ],
+ "points": [
+  {
+   "body": "The return value is a single branch (cannot bend at the node), while the answer is a path (can bend at its highest node). This is the most common source of confusion.",
+   "t": "Return value vs. answer"
+  },
+  {
+   "body": "Discarding a negative child branch is equivalent to stopping the path right there.",
+   "t": "Clamping against 0"
+  },
+  {
+   "body": "Each node is visited once, so time is O(n); recursion depth equals the tree height.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Postorder Recursion",
+   "note": null
+  },
+  {
+   "t": "Concise: Return a Pair",
+   "note": "Avoids nonlocal by having the recursion return both \"max downward branch sum\" and \"max path sum within the subtree\"."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "e",
+    "On the call stack"
+   ],
+   [
+    "a",
+    "Current node"
+   ],
+   [
+    "c",
+    "Finished (label below is the branch sum returned upward)"
+   ],
+   [
+    "k",
+    "Maximum path"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "root = [1,2,3]"
+   },
+   {
+    "label": "Example 2",
+    "note": "root = [-10,9,20,null,null,15,7]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard",
+    "note": null
+   }
+  ]
+ }
+}

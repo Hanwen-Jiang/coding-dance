@@ -1,0 +1,89 @@
+{
+ "id": 189,
+ "name": "Rotate Array",
+ "topic": "Arrays",
+ "excerpt": "Given an integer array nums, rotate the array to the right by k steps, where k is non-negative.",
+ "statementHtml": "<p>Given an integer array <code>nums</code>, rotate the array to the right by <code>k</code><em>&nbsp;</em>steps, where&nbsp;<code>k</code><em>&nbsp;</em>is non-negative.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [1,2,3,4,5,6,7], k = 3\n<strong>Output:</strong> <code>[5,6,7,1,2,3,4]</code>\n<strong>Explanation:</strong>\nrotate 1 steps to the right: <code>[7,1,2,3,4,5,6]</code>\nrotate 2 steps to the right: <code>[6,7,1,2,3,4,5]\n</code>rotate 3 steps to the right: <code>[5,6,7,1,2,3,4]</code>\n</pre>\n\n<p><strong>Example&nbsp;2:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = [-1,-100,3,99], k = 2\n<strong>Output:</strong> [3,99,-1,-100]\n<strong>Explanation:</strong> \nrotate 1 steps to the right: [99,-1,-100,3]\nrotate 2 steps to the right: [3,99,-1,-100]</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>1 &lt;= nums.length &lt;= 10<sup>5</sup></code></li>\n\t<li><code>-2<sup>31</sup> &lt;= nums[i] &lt;= 2<sup>31</sup> - 1</code></li>\n\t<li><code>0 &lt;= k &lt;= 10<sup>5</sup></code></li>\n</ul>\n\n<p>&nbsp;</p>\n\n<p><strong>Follow-up:</strong></p>\n\n<ul>\n\t<li>Try to come up with as many solutions as you can. There are at least <strong>three</strong> different ways to solve this problem.</li>\n\t<li>Could you do it in-place with&nbsp;<code>O(1)</code>&nbsp;extra space?</li>\n</ul>",
+ "h1": "Rotate Array: Three Reversals",
+ "lede": "Rotating right by k steps simply moves the last k elements to the front. Reverse the entire array first—those k elements land at the front, just backwards. Then reverse the first k elements and the rest separately to restore their order in-place without extra memory.",
+ "hints": [
+  {
+   "body": [
+    "Rotating <code>[1,2,3,4,5,6,7]</code> right by 3 steps yields <code>[5,6,7,1,2,3,4]</code>.",
+    "The last k elements move to the front as a block, and the internal order of both halves stays intact."
+   ],
+   "t": "Look at the final layout"
+  },
+  {
+   "body": [
+    "Rotating by n steps leaves the array unchanged, so start with <code>k = k % n</code>."
+   ],
+   "t": "k can exceed n"
+  },
+  {
+   "body": [
+    "Reverse the whole array: <code>[7,6,5,4,3,2,1]</code>—the last k elements are now in front, though both segments are reversed.",
+    "Reverse the first k elements: <code>[5,6,7,…]</code>. Then reverse the remaining elements: <code>[…,1,2,3,4]</code>."
+   ],
+   "t": "Three reversals"
+  }
+ ],
+ "points": [
+  {
+   "body": "Without taking k % n first, <code>reverse(0, k - 1)</code> goes out of bounds when k is greater than n.",
+   "t": "Modulo first"
+  },
+  {
+   "body": "Writing <code>nums = nums[-k:] + nums[:-k]</code> only rebinds the local variable to a new list without changing the caller's array. Use <code>nums[:] = …</code> instead.",
+   "t": "Modify in-place"
+  },
+  {
+   "body": "Each element is swapped at most twice, giving O(n) time and O(1) space.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Three reversals",
+   "note": null
+  },
+  {
+   "t": "Concise: Slice concatenation",
+   "note": "Move the last k elements to the front. Take k modulo n first since k can exceed n. Assigning to nums[:] updates the array in-place, though slicing uses O(n) temporary space."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "e",
+    "Range being reversed"
+   ],
+   [
+    "a",
+    "Pair being swapped"
+   ],
+   [
+    "c",
+    "In final position"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "nums = [1,2,3,4,5,6,7], k = 3"
+   },
+   {
+    "label": "k greater than n",
+    "note": "nums = [1,2,3,4,5], k = 7"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard",
+    "note": null
+   }
+  ]
+ }
+}

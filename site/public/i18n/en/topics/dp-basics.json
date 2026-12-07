@@ -1,0 +1,223 @@
+{
+ "slug": "dp-basics",
+ "name": "Dynamic Programming Basics",
+ "lede": "Dynamic programming breaks a large problem into smaller subproblems of the same form and stores their answers in a table for direct lookup. Writing a DP solution comes down to four questions: what dp[i] represents, which smaller states it transitions from, what the base cases are (how out-of-bounds entries behave), and in what order to fill the table. Many DP tables only depend on the previous row or a few prior terms, allowing space compression down to a single row or a couple of variables.",
+ "sections": [
+  {
+   "key": "one",
+   "t": "1D: Min Cost Climbing Stairs",
+   "body": [
+    "<code>dp[i]</code>: minimum cost to reach step i (before paying for step i). The last move either steps 1 from step i−1 (paying <code>cost[i-1]</code>) or steps 2 from step i−2 (paying <code>cost[i-2]</code>), taking the smaller one: <code>dp[i] = min(dp[i-1] + cost[i-1], dp[i-2] + cost[i-2])</code>.",
+    "<b>Base cases</b>: you may start at step 0 or step 1, so <code>dp[0] = dp[1] = 0</code> is given directly. The recurrence starts at i = 2, where i−2 = 0 stays in bounds. The top of the stairs is step n, so the answer is <code>dp[n]</code>.",
+    "<b>Space compression</b>: dp[i] only reads the previous two terms, so two rolling variables suffice for O(1) space."
+   ],
+   "points": [
+    {
+     "body": "cost has n entries (steps 0 through n−1) and the top sits right after them, so allocate n + 1 slots for dp.",
+     "t": "The top is step n"
+    },
+    {
+     "body": "Writing rolling variables right away is error-prone. Write the full dp array first, confirm it only depends on the last two terms, then switch to two variables.",
+     "t": "Build the table first, then compress"
+    }
+   ],
+   "codes": [
+    {
+     "key": "one",
+     "t": "dp array",
+     "note": null
+    },
+    {
+     "key": "one-roll",
+     "t": "Space compression: two variables",
+     "note": "dp[i] only uses dp[i−1] and dp[i−2]: a holds dp[i−2] and b holds dp[i−1], and both shift forward after computing each step."
+    }
+   ],
+   "demo": {
+    "title": "1D: Min Cost Climbing Stairs",
+    "legend": [
+     [
+      "a",
+      "Computing dp[i]"
+     ],
+     [
+      "e",
+      "Two referenced terms"
+     ],
+     [
+      "x",
+      "Base case: given directly"
+     ],
+     [
+      "c",
+      "Answer"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example 2",
+      "note": "cost = [1,100,1,1,1,100,1,1,100,1]"
+     },
+     {
+      "label": "Example 1",
+      "note": "cost = [10,15,20]"
+     }
+    ],
+    "methods": [
+     {
+      "t": "dp array",
+      "note": null
+     },
+     {
+      "t": "Space compression: two variables",
+      "note": "Computing dp[i] only needs dp[i − 1] and dp[i − 2]; older values are never needed again. Store dp[i − 2] in a and dp[i − 1] in b; once dp[i] is computed, set a, b = b, dp[i] to shift both forward by one."
+     }
+    ]
+   }
+  },
+  {
+   "key": "two",
+   "t": "2D: Unique Paths II (with Obstacles)",
+   "body": [
+    "<code>dp[i][j]</code>: number of paths from the top-left corner to (i, j). Since you can only move right or down, the previous cell is either above or to the left: <code>dp[i][j] = dp[i-1][j] + dp[i][j-1]</code>. Obstacle cells are unreachable, so <code>dp = 0</code>.",
+    "<b>Base cases</b>: \"above\" row 0 and \"left of\" column 0 are out of bounds—no cells exist there, so zero paths come from there, valued at <b>0</b>. The start <code>dp[0][0] = 1</code> is given directly (or 0 if the start itself is an obstacle). In the demo, dashed cells outside the table represent those out-of-bounds positions.",
+    "<b>Space compression</b>: computing row i only needs row i−1 and the left cell of row i, so one row of dp is enough: before updating, <code>dp[j]</code> holds the cell above, while <code>dp[j-1]</code> already holds the cell to the left in the current row."
+   ],
+   "points": [
+    {
+     "body": "You can also pad an extra row and column (making <code>dp</code> size (m+1)×(n+1)) so out-of-bounds positions become real 0s, avoiding any <code>i &gt; 0</code> checks.",
+     "t": "Treat out-of-bounds as 0"
+    },
+    {
+     "body": "When compressing to one row, be sure to reset <code>dp[j]</code> to 0 at every obstacle—otherwise the previous row's value remains.",
+     "t": "Zero out obstacles"
+    }
+   ],
+   "codes": [
+    {
+     "key": "two",
+     "t": "2D table",
+     "note": null
+    },
+    {
+     "key": "two-roll",
+     "t": "Space compression: one row",
+     "note": "Keep a single row dp. Initialize dp[0] to 1 (like one virtual path above the start), then update each row left to right: the old dp[j] is above, and dp[j-1] is the newly computed left."
+    }
+   ],
+   "demo": {
+    "title": "2D: Unique Paths II (with Obstacles)",
+    "legend": [
+     [
+      "a",
+      "Computing cell"
+     ],
+     [
+      "e",
+      "Above and left"
+     ],
+     [
+      "x",
+      "Base case: out-of-bounds (0) and start"
+     ],
+     [
+      "d",
+      "Obstacle"
+     ],
+     [
+      "c",
+      "Destination"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example 1",
+      "note": "obstacleGrid = [[0,0,0],[0,1,0],[0,0,0]]"
+     },
+     {
+      "label": "3 × 4",
+      "note": "obstacleGrid = [[0,0,0,0],[0,1,0,0],[0,0,0,1]]"
+     }
+    ],
+    "methods": [
+     {
+      "t": "2D table",
+      "note": null
+     },
+     {
+      "t": "Space compression: one row",
+      "note": "Computing row i only needs row i − 1 (above) and the cell to the left in row i, so keep just one row dp. Before updating dp[j], it holds the previous row's value (above); dp[j − 1] has already been updated and holds this row's value (left)."
+     }
+    ]
+   }
+  },
+  {
+   "key": "knapsack",
+   "t": "0-1 Knapsack",
+   "body": [
+    "Given n items—item i has weight <code>w</code> and value <code>v</code>, and each can be taken at most once—when the knapsack's capacity is capacity, what is the maximum value you can carry?",
+    "<code>dp[i][c]</code>: maximum value using only the first i items with capacity c. <b>Skip</b> item i: <code>dp[i-1][c]</code>; <b>take</b> item i (if it fits, <code>c &gt;= w</code>): reserve w capacity first, giving <code>dp[i-1][c-w] + v</code>. Take the maximum of the two. <b>Base case</b>: with zero items the value is 0, so <code>dp[0][c] = 0</code>.",
+    "<b>Space compression</b>: row i only depends on row i−1, so it compresses to one row. Because taking the item reads <code>dp[i-1][c-w]</code> to the left, update capacity <b>from large to small</b> in reverse—then <code>dp[c-w]</code> has not been overwritten by the current row yet and still holds the previous row's value. Updating forward instead allows each item to be taken infinitely many times (unbounded knapsack)."
+   ],
+   "points": [
+    {
+     "body": "Iterate capacity in reverse for 0-1 knapsack in 1D; iterate forward for unbounded knapsack (Coin Change, 322).",
+     "t": "Reverse order is key"
+    },
+    {
+     "body": "This is simply a 0-1 knapsack with capacity sum/2 asking whether that capacity can be filled exactly.",
+     "t": "Partition Equal Subset Sum (416)"
+    }
+   ],
+   "codes": [
+    {
+     "key": "knapsack",
+     "t": "2D table",
+     "note": null
+    },
+    {
+     "key": "knapsack-roll",
+     "t": "Space compression: one row, reverse update",
+     "note": "Keep one row dp[c]. For each item, update capacity from large to small: dp[c - w] sits to the left of dp[c], so iterating backward ensures it has not been overwritten yet and still holds the previous row's value."
+    }
+   ],
+   "demo": {
+    "title": "0-1 Knapsack",
+    "legend": [
+     [
+      "a",
+      "Computing cell"
+     ],
+     [
+      "e",
+      "Referenced cells in previous row"
+     ],
+     [
+      "x",
+      "Base case: no items, value 0"
+     ],
+     [
+      "c",
+      "Answer"
+     ]
+    ],
+    "presets": [
+     {
+      "label": "Example",
+      "note": "weights = [1,3,4], values = [15,20,30], capacity = 4"
+     }
+    ],
+    "methods": [
+     {
+      "t": "2D table",
+      "note": null
+     },
+     {
+      "t": "Space compression: one row, reverse update",
+      "note": "Row i only depends on row i − 1, so one row dp[c] suffices. Update capacity from large to small: dp[c − w] sits to the left, so it has not been overwritten by the current row yet and still holds the previous row's value."
+     }
+    ]
+   }
+  }
+ ]
+}

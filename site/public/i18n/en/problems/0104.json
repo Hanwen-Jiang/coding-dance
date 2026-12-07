@@ -1,0 +1,89 @@
+{
+ "id": 104,
+ "name": "Maximum Depth of Binary Tree",
+ "topic": "Binary Trees",
+ "excerpt": "Given the root of a binary tree, return its maximum depth—the number of nodes along the longest path from root to farthest leaf.",
+ "statementHtml": "<p>Given a binary tree <code>root</code>, return its maximum depth.</p>\n\n<p>A binary tree's <strong>maximum depth</strong> is the number of nodes along the longest path from the root node down to the farthest leaf node.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<p><img alt=\"\" src=\"/api/raw/problems/images/0104/tmp-tree.jpg\" style=\"width: 400px; height: 277px;\" /></p>\n\n<p>&nbsp;</p>\n\n<pre>\n<b>Input:</b> root = [3,9,20,null,null,15,7]\n<b>Output:</b> 3\n</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<b>Input:</b> root = [1,null,2]\n<b>Output:</b> 2\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li>The number of nodes in the tree is in the range&nbsp;<code>[0, 10<sup>4</sup>]</code>.</li>\n\t<li><code>-100 &lt;= Node.val &lt;= 100</code></li>\n</ul>",
+ "h1": "Maximum Depth of Binary Tree: Ask Both Children, Then Add One",
+ "lede": "A tree's depth equals the deeper of its left and right subtrees plus one for the root itself. Each node simply asks its left and right children how deep they are, then reports the larger value plus 1 back up.",
+ "hints": [
+  {
+   "body": [
+    "Maximum depth of the whole tree = <code>max(depth of left subtree, depth of right subtree) + 1</code>.",
+    "Finding the depth of the left and right subtrees is the exact same problem on a smaller scale, so we can recurse."
+   ],
+   "t": "Shrink the problem"
+  },
+  {
+   "body": [
+    "A null node has depth 0.",
+    "A leaf node has two null children, so its depth is <code>max(0, 0) + 1 = 1</code>."
+   ],
+   "t": "Base case of recursion"
+  },
+  {
+   "body": [
+    "Use level-order traversal (BFS) to walk down level by level and count how many levels there are."
+   ],
+   "t": "An alternative approach"
+  }
+ ],
+ "points": [
+  {
+   "body": "When the root is null the depth is 0, which also serves as the recursion base case.",
+   "t": "Empty tree returns 0"
+  },
+  {
+   "body": "Compute the left and right subtree results first, then combine them for the current node. Many tree problems share this pattern.",
+   "t": "This is postorder traversal"
+  },
+  {
+   "body": "Each node is visited once, so time is O(n). Space is proportional to the height of the tree.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Recursion",
+   "note": null
+  },
+  {
+   "t": "Concise: One-liner",
+   "note": null
+  }
+ ],
+ "demo": {
+  "title": "Step-by-step Walkthrough",
+  "legend": [
+   [
+    "e",
+    "On the call stack"
+   ],
+   [
+    "a",
+    "Current node"
+   ],
+   [
+    "c",
+    "Depth computed"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "root = [3,9,20,null,null,15,7]"
+   },
+   {
+    "label": "Deeper on left",
+    "note": "root = [1,2,3,4,null,null,null,5]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard",
+    "note": null
+   }
+  ]
+ }
+}

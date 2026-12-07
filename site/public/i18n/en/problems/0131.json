@@ -1,0 +1,98 @@
+{
+ "id": 131,
+ "name": "Palindrome Partitioning",
+ "topic": "Backtracking",
+ "excerpt": "Given a string s, partition s such that every substring of the partition is a palindrome. Return all possible palindrome partitioning of s.",
+ "statementHtml": "<p>Given a string <code>s</code>, partition <code>s</code> such that every <span data-keyword=\"substring-nonempty\">substring</span> of the partition is a <strong><span data-keyword=\"palindrome-string\">palindrome</span></strong>. Return all possible palindrome partitioning of <code>s</code>.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<pre>\n<strong>Input:</strong> s = \"aab\"\n<strong>Output:</strong> [[\"a\",\"a\",\"b\"],[\"aa\",\"b\"]]\n</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> s = \"a\"\n<strong>Output:</strong> [[\"a\"]]\n</pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>1 &lt;= s.length &lt;= 16</code></li>\n\t<li><code>s</code> consists of only lowercase English letters.</li>\n</ul>",
+ "h1": "Palindrome Partitioning: Slice One Cut at a Time",
+ "lede": "First decide how long the first piece should be: only if the first piece is a palindrome is it worth partitioning the rest. The remaining suffix is the same subproblem, solved recursively; once you reach the end, you have a valid partition.",
+ "hints": [
+  {
+   "body": [
+    "The first piece can be <code>s[0:1]</code>, <code>s[0:2]</code>, ... up to the entire string.",
+    "If the first piece is not a palindrome, skip it immediately."
+   ],
+   "t": "Make the first cut"
+  },
+  {
+   "body": [
+    "When <code>s[start:end]</code> is a palindrome, append it to path and continue partitioning from <code>end</code>.",
+    "When <code>start</code> reaches the end of the string, the whole string has been partitioned—record a copy of path."
+   ],
+   "t": "The rest is a subproblem"
+  },
+  {
+   "body": [
+    "Simply checking <code>piece == piece[::-1]</code> is already fast enough to pass.",
+    "To go faster, precompute <code>isPal[i][j]</code> with dynamic programming so each check takes O(1)."
+   ],
+   "t": "Palindrome checks can be precomputed"
+  }
+ ],
+ "points": [
+  {
+   "body": "Python slicing is half-open on the right, so <code>range(start + 1, len(s) + 1)</code> is needed for the final piece to include the last character.",
+   "t": "end goes up to len(s)"
+  },
+  {
+   "body": "So every recursive level has at least one valid cut and is guaranteed to reach the end.",
+   "t": "Every single character is a palindrome"
+  },
+  {
+   "body": "There are at most 2ⁿ⁻¹ partitions, each taking O(n) to check and copy, for O(n·2ⁿ) time overall.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Backtracking",
+   "note": null
+  },
+  {
+   "t": "Concise: First piece + all partitions of the rest",
+   "note": "s[i - 1::-1] reverses s[:i]. Whenever the first piece is a palindrome, prepend it to every partition of the remaining suffix."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Walkthrough",
+  "legend": [
+   [
+    "k",
+    "Committed pieces (alternating colors)"
+   ],
+   [
+    "a",
+    "Piece currently being tested"
+   ],
+   [
+    "w",
+    "Not a palindrome (pruned)"
+   ],
+   [
+    "d",
+    "Just backtracked"
+   ],
+   [
+    "c",
+    "Partition completed & collected"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "s = \"aab\""
+   },
+   {
+    "label": "abba",
+    "note": "s = \"abba\""
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard",
+    "note": null
+   }
+  ]
+ }
+}

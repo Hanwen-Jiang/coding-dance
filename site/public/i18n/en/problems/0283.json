@@ -1,0 +1,90 @@
+{
+ "id": 283,
+ "name": "Move Zeroes",
+ "topic": "Two Pointers",
+ "excerpt": "Given an integer array nums, move all 0's to the end of it in-place while maintaining the relative order of the non-zero elements.",
+ "statementHtml": "<p>Given an integer array <code>nums</code>, move all <code>0</code>'s to the end of it while maintaining the relative order of the non-zero elements.</p>\n\n<p><strong>Note</strong>&nbsp;that you must do this in-place without making a copy of the array.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = <code>[0,1,0,3,12]</code>\n<strong>Output:</strong> <code>[1,3,12,0,0]</code>\n</pre>\n\n<p><strong>Example 2:</strong></p>\n\n<pre>\n<strong>Input:</strong> nums = <code>[0]</code>\n<strong>Output:</strong> <code>[0]</code></pre>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints</strong>:</p>\n<meta charset=\"UTF-8\" />\n\n<ul>\n\t<li><code>1 &lt;= nums.length &lt;= 10<sup>4</sup></code></li>\n\t<li><code>-2<sup>31</sup>&nbsp;&lt;= nums[i] &lt;= 2<sup>31</sup>&nbsp;- 1</code></li>\n</ul>\n\n<p>&nbsp;</p>\n\n<p><b>Follow up:</b> Could you minimize the total number of operations done?</p>",
+ "h1": "Move Zeroes: One Pointer Finds, One Pointer Places",
+ "lede": "No need to literally shift every 0. Use one pointer to track where the next non-zero element belongs, and another pointer to scan ahead for non-zero elements and swap them over.",
+ "hints": [
+  {
+   "body": [
+    "Moving 0s to the end is equivalent to packing all non-zero numbers to the front <strong>in their original order</strong>.",
+    "So we only need to care about where each non-zero number should be placed."
+   ],
+   "t": "Reframe the Problem"
+  },
+  {
+   "body": [
+    "<code>j</code>: the position where the next non-zero number should go. Everything to its left is already placed non-zero numbers.",
+    "<code>i</code>: scans forward to find non-zero numbers."
+   ],
+   "t": "What Each Pointer Tracks"
+  },
+  {
+   "body": [
+    "When <code>nums[i]</code> is non-zero, swap it with <code>nums[j]</code>, then advance <code>j</code> by one.",
+    "Everything between <code>j</code> and <code>i</code> is always 0, so the value swapped back is guaranteed to be 0."
+   ],
+   "t": "Once Found"
+  }
+ ],
+ "points": [
+  {
+   "body": "The function returns nothing; modify <code>nums</code> directly. Do not create a new array and reassign <code>nums</code>.",
+   "t": "Modify In-Place"
+  },
+  {
+   "body": "Non-zero numbers are placed at the front in scan order, so their relative order is automatically preserved.",
+   "t": "Order Is Preserved"
+  },
+  {
+   "body": "O(n) time, O(1) space.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Fast-Slow Pointer Swap",
+   "note": null
+  },
+  {
+   "t": "Concise: Stable Sort",
+   "note": "The key checks \"is it 0\", placing False before True. Python's sort is stable, so the relative order of non-zero elements stays unchanged. O(n log n) time."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Demo",
+  "legend": [
+   [
+    "c",
+    "Placed non-zero numbers"
+   ],
+   [
+    "a",
+    "Number i is inspecting"
+   ],
+   [
+    "w",
+    "0s between j and i"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "nums = [0,1,0,3,12]"
+   },
+   {
+    "label": "More Zeroes",
+    "note": "nums = [4,0,0,2,0,7,1]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard",
+    "note": null
+   }
+  ]
+ }
+}

@@ -13,6 +13,7 @@ import { createPortal } from "react-dom";
 
 import { LevelPixels, Skel, StatusPixel } from "@/components/pixel";
 import { TierChip, TopicChip } from "@/components/tags";
+import { apiPath, localePath, useLocale } from "@/lib/i18n";
 import type { Problem, ProblemDetail } from "@/lib/types";
 import { fetchApi } from "@/lib/use-api";
 
@@ -90,19 +91,23 @@ export function useMatrixPreview() {
 
 function PreviewCard({ open, onEnter, onLeave }: { open: Open; onEnter: () => void; onLeave: () => void }) {
   const { p, rect, touch } = open;
-  const [excerpt, setExcerpt] = useState<string | null>(() => excerpts.get(p.id) ?? null);
+  const locale = useLocale();
+  const isEn = locale === "en";
+  const cacheKey = `${locale}:${p.id}`;
+  const [excerpt, setExcerpt] = useState<string | null>(() => (excerpts as unknown as Map<string, string>).get(cacheKey) ?? null);
   const [failed, setFailed] = useState(false);
   const card = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
 
   useEffect(() => {
-    if (excerpts.has(p.id)) return;
+    const m = excerpts as unknown as Map<string, string>;
+    if (m.has(cacheKey)) return;
     let alive = true;
-    fetchApi<ProblemDetail>(`/api/problem/${p.id}`)
-      .then((d) => { const t = excerptOf(d.statementHtml || ""); excerpts.set(p.id, t); if (alive) setExcerpt(t); })
+    fetchApi<ProblemDetail>(apiPath(`/api/problem/${p.id}`, locale))
+      .then((d) => { const t = excerptOf(d.statementHtml || ""); m.set(cacheKey, t); if (alive) setExcerpt(t); })
       .catch(() => { if (alive) setFailed(true); });
     return () => { alive = false; };
-  }, [p.id]);
+  }, [p.id, locale, cacheKey]);
 
   // 放在格子下面；下面放不下就放上面；左右不出屏幕
   useLayoutEffect(() => {
@@ -116,7 +121,7 @@ function PreviewCard({ open, onEnter, onLeave }: { open: Open; onEnter: () => vo
 
   return (
     <div
-      aria-label={`第 ${p.id} 题预览`}
+      aria-label={isEn ? `Problem ${p.id} preview` : `第 ${p.id} 题预览`}
       className={clsx("tour-pop fixed z-[90] flex flex-col gap-2.5 rounded-2xl border border-border bg-surface p-4 shadow-surface", !pos && "invisible")}
       data-matrix-preview
       onPointerEnter={(e) => { if (e.pointerType === "mouse") onEnter(); }}
@@ -141,9 +146,9 @@ function PreviewCard({ open, onEnter, onLeave }: { open: Open; onEnter: () => vo
         <span aria-hidden className="flex flex-col gap-1.5"><Skel className="h-3 w-full" /><Skel className="h-3 w-4/5" /></span>
       )}
       <div className="flex items-center justify-between gap-2 pt-0.5">
-        <span className="text-[11px] text-muted">{touch ? "再点一下格子也能进" : "点格子直接进入"}</span>
-        <NextLink className="rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground no-underline outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2" href={`/p/${p.id}/`}>
-          去做题 →
+        <span className="text-[11px] text-muted">{isEn ? (touch ? "Tap cell again to open" : "Click cell to open") : (touch ? "再点一下格子也能进" : "点格子直接进入")}</span>
+        <NextLink className="rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground no-underline outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2" href={localePath(`/p/${p.id}/`, locale)}>
+          {isEn ? "Solve →" : "去做题 →"}
         </NextLink>
       </div>
     </div>

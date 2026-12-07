@@ -1,0 +1,93 @@
+{
+ "id": 49,
+ "name": "Group Anagrams",
+ "topic": "Hashing",
+ "excerpt": "Given an array of strings strs, group the anagrams together. You can return the answer in any order.",
+ "statementHtml": "<p>Given an array of strings, group the <span data-keyword=\"anagram\">anagrams</span> together. You can return the answer in any order.</p>\n\n<p>&nbsp;</p>\n\n<p><strong>Example 1:</strong></p>\n\n<div class=\"example-block\">\n<p><strong>Input:</strong> strs = [\"eat\", \"tea\", \"tan\", \"ate\", \"nat\", \"bat\"]</p>\n\n<p><strong>Output: </strong>[[\"bat\"],[\"nat\",\"tan\"],[\"ate\",\"eat\",\"tea\"]]</p>\n\n<p><strong>Explanation:</strong></p>\n\n<ul>\n\t<li>There is no string in strs that can be rearranged to form <code>\"bat\"</code>.</li>\n\t<li>The strings <code>\"nat\"</code> and <code>\"tan\"</code> are anagrams as they can be rearranged to form each other.</li>\n\t<li>The strings <code>\"ate\"</code>, <code>\"eat\"</code>, and <code>\"tea\"</code> are anagrams as they can be rearranged to form each other.</li>\n</ul>\n</div>\n\n<p><strong>Example 2:</strong></p>\n\n<div class=\"example-block\">\n<p><strong>Input:</strong> strs = [\"\"]</p>\n\n<p><strong>Output: </strong>[[\"\"]]</p>\n</div>\n\n<p><strong>Example 3:</strong></p>\n\n<div class=\"example-block\">\n<p><strong>Input:</strong> strs = [\"a\"]</p>\n\n<p><strong>Output: </strong>[[\"a\"]]</p>\n</div>\n\n<p>&nbsp;</p>\n\n<p><strong>Constraints:</strong></p>\n\n<ul>\n\t<li><code>1 &lt;= strs.length &lt;= 10<sup>4</sup></code></li>\n\t<li><code>0 &lt;= strs[i].length &lt;= 100</code></li>\n\t<li><code>strs[i]</code>&nbsp;consists of lowercase English letters.</li>\n</ul>",
+ "h1": "Group Anagrams: Give Every Word a Canonical ID",
+ "lede": "Anagrams contain the exact same letters in different orders. Compute an order-independent signature for each word, and every word sharing the same signature belongs to the same group.",
+ "hints": [
+  {
+   "body": [
+    "Sorting the letters of <code>eat</code>, <code>tea</code>, and <code>ate</code> always yields <code>aet</code>.",
+    "That sorted string serves as the shared signature for the entire group."
+   ],
+   "t": "What anagrams have in common"
+  },
+  {
+   "body": [
+    "Use the sorted string as the key and a list of all original words sharing that key as the value.",
+    "Iterate through each word, compute its key, and append the word to the corresponding list."
+   ],
+   "t": "Group with a hash map"
+  },
+  {
+   "body": [
+    "You can also count how many times each of the 26 letters appears and use that 26-element tuple as the key, avoiding sorting so each word takes <code>O(L)</code> time."
+   ],
+   "t": "An alternative signature"
+  }
+ ],
+ "points": [
+  {
+   "body": "Python lists cannot be dictionary keys, so join sorted characters back into a string with <code>\"\".join(...)</code> or use a tuple.",
+   "t": "Keys must be hashable"
+  },
+  {
+   "body": "<code>defaultdict(list)</code> automatically initializes an empty list for missing keys, removing the need for an existence check.",
+   "t": "defaultdict saves a check"
+  },
+  {
+   "body": "For n words of max length L: O(n · L log L) using sorted keys, or O(n · L) using character-count keys.",
+   "t": "Complexity"
+  }
+ ],
+ "codes": [
+  {
+   "key": "std",
+   "t": "Standard: Sorted String as Key",
+   "note": null
+  },
+  {
+   "t": "Concise: Sort First, Then groupby",
+   "note": "Sorting the list by each word's sorted string puts anagrams adjacent to one another, so groupby can bundle each consecutive run into a group."
+  }
+ ],
+ "demo": {
+  "title": "Step-by-Step Walkthrough",
+  "legend": [
+   [
+    "a",
+    "Current word / newly added"
+   ],
+   [
+    "e",
+    "Matched existing group"
+   ],
+   [
+    "d",
+    "Grouped"
+   ],
+   [
+    "c",
+    "All done"
+   ]
+  ],
+  "presets": [
+   {
+    "label": "Example 1",
+    "note": "strs = [\"eat\",\"tea\",\"tan\",\"ate\",\"nat\",\"bat\"]"
+   },
+   {
+    "label": "Longer Words",
+    "note": "strs = [\"listen\",\"silent\",\"enlist\",\"google\",\"gogole\",\"cat\"]"
+   }
+  ],
+  "methods": [
+   {
+    "t": "Standard",
+    "note": null
+   }
+  ]
+ }
+}
