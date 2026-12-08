@@ -3,7 +3,6 @@
    用到新的 HeroUI 组件时，在这里加上它的样式，否则组件会没有样式：
    - OSS（@heroui/react）：按 node_modules/@heroui/styles/dist/components/index.css 里的顺序插进下面的列表
      （顺序影响层叠：被别的组件用到的基础组件在前）。组件内部用到的组件也要有，比如 Select 要 list-box、popover。
-   - Pro（@heroui-pro/react）：文件在 node_modules/@heroui-pro/react/dist/css/components/，加一行并带上 layer(components)。
 
    下面的写法照抄 @heroui/styles/dist/index.css，只是把 components/index.css 换成逐个引入。 */
 
@@ -65,12 +64,3 @@
 @import "@heroui/styles/themes/default" layer(theme);
 @import "@heroui/styles/utilities";
 @import "@heroui/styles/variants";
-
-/* —— Pro 组件 ——
-   整包 @heroui-pro/react/css 把组件样式放在 components 层里；单个组件的文件没有分层，引入时补上 layer(components)，层叠顺序和整包一样。
-   KPI 的样式在用：首页的统计卡片按 KPI 的结构自己写了标记（components/problem-list.tsx 的 Kpi），没有引入 KPI 组件本身。 */
-@import "@heroui-pro/react/css/components/segment.css" layer(components);
-@import "@heroui-pro/react/css/components/empty-state.css" layer(components);
-@import "@heroui-pro/react/css/components/kpi-group.css" layer(components);
-@import "@heroui-pro/react/css/components/kpi.css" layer(components);
-@import "@heroui-pro/react/css/components/code-block.css" layer(components);

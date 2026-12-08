@@ -28,18 +28,7 @@ jobs:
 
       - name: Install site dependencies
         working-directory: site
-        env:
-          HEROUI_AUTH_TOKEN: ${{ secrets.HEROUI_AUTH_TOKEN }}
-        run: |
-          if [ -z "$HEROUI_AUTH_TOKEN" ]; then
-            echo "::error::Missing HEROUI_AUTH_TOKEN secret. Set GitHub Actions secret HEROUI_AUTH_TOKEN from your HeroUI Pro account dashboard."
-            exit 1
-          fi
-          npm install --no-audit --no-fund --foreground-scripts
-          if [ ! -f node_modules/@heroui-pro/react/dist/index.js ]; then
-            node node_modules/@heroui-pro/react/dist/postinstall/index.js
-          fi
-          test -f node_modules/@heroui-pro/react/dist/index.js
+        run: npm install --no-audit --no-fund
 
       - name: Run unit tests
         working-directory: site

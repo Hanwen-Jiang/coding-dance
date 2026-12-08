@@ -1,8 +1,9 @@
 "use client";
 
 import { Button, Chip } from "@heroui/react";
-import { Segment } from "@heroui-pro/react";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+
+import { Segment } from "@/components/ui";
 
 import { withFigures } from "@/components/demo/figures";
 import { CodeIcon } from "@/components/icons";

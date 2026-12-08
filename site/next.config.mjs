@@ -20,7 +20,7 @@ const nextConfig = {
   },
   experimental: {
     inlineCss: true,
-    optimizePackageImports: ["@heroui/react", "@heroui-pro/react"],
+    optimizePackageImports: ["@heroui/react"],
   },
 };
 

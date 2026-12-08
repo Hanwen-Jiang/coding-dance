@@ -1,9 +1,10 @@
 "use client";
 
 import { Card, Chip } from "@heroui/react";
-import { EmptyState } from "@heroui-pro/react";
 import clsx from "clsx";
 import NextLink from "next/link";
+
+import { EmptyState } from "@/components/ui";
 
 import { PixelTitle, STATUS_TONE, Skel } from "@/components/pixel";
 import { apiPath, localePath, topicKindInfo, useLocale } from "@/lib/i18n";

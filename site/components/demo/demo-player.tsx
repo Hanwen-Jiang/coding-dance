@@ -1,9 +1,10 @@
 "use client";
 
 import { Button, Card, Tabs } from "@heroui/react";
-import { Segment } from "@heroui-pro/react";
 import clsx from "clsx";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+
+import { Segment } from "@/components/ui";
 
 import { playDemoFx } from "@/components/demo/fx";
 import { morphInto } from "@/components/demo/morph";

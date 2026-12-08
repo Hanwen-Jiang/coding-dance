@@ -1,12 +1,13 @@
 "use client";
 
 import { Accordion, Breadcrumbs, Button, Card, Tabs } from "@heroui/react";
-import { EmptyState } from "@heroui-pro/react";
 import clsx from "clsx";
 import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+
+import { EmptyState } from "@/components/ui";
 
 import { CodePanel } from "@/components/code-panel";
 import { AttemptsCompanionReview } from "@/components/practice/companion";

@@ -1,10 +1,11 @@
 "use client";
 
 import { Card, SearchField } from "@heroui/react";
-import { EmptyState, KPIGroup, Segment } from "@heroui-pro/react";
 import clsx from "clsx";
 import NextLink from "next/link";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
+
+import { EmptyState, KPIGroup, Segment } from "@/components/ui";
 
 import { HistoryIcon, PlayIcon, SearchOffIcon } from "@/components/icons";
 import { LevelPixels, PixelTitle, ProgressMatrix, Skel, StatusPixel, TYPING_WORDS, TYPING_WORDS_EN, TypingPixels } from "@/components/pixel";

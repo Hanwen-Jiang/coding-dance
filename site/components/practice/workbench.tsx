@@ -1,12 +1,13 @@
 "use client";
 
 import { Button, ButtonGroup, Card, Dropdown, Header, ListBox, Modal, Popover, Select, Separator, TextArea, Tooltip } from "@heroui/react";
-import { Segment } from "@heroui-pro/react";
 import clsx from "clsx";
 import dynamic from "next/dynamic";
 import { useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
+
+import { Segment } from "@/components/ui";
 
 import { ChevronDown, CodeIcon, DocIcon, PlayIcon } from "@/components/icons";
 import { PixelCodeMark, PixelLoader, Skel } from "@/components/pixel";

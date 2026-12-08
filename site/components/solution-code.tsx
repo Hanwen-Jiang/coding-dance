@@ -1,8 +1,9 @@
 "use client";
 
 import { Button } from "@heroui/react";
-import { Segment } from "@heroui-pro/react";
 import { useEffect, useState } from "react";
+
+import { Segment } from "@/components/ui";
 
 import { CodePanel } from "@/components/code-panel";
 import { CodeIcon } from "@/components/icons";

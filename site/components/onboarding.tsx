@@ -4,11 +4,12 @@
 // （顺手 Star），然后回到原来的页面。登录回调发现进度仓还不能用时会把人带到这里（functions/api/auth/callback.ts）。
 // 首页只留一行提醒（SetupReminder），给跳过了这一步的人。
 import { Button, Card, Checkbox } from "@heroui/react";
-import { Segment } from "@heroui-pro/react";
 import clsx from "clsx";
 import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+
+import { Segment } from "@/components/ui";
 
 import { LoginButton, PixelAvatar } from "@/components/account";
 import { ChevronDown, ExternalIcon } from "@/components/icons";

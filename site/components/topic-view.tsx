@@ -1,10 +1,11 @@
 "use client";
 
 import { Breadcrumbs, Card, Tabs } from "@heroui/react";
-import { EmptyState } from "@heroui-pro/react";
 import clsx from "clsx";
 import NextLink from "next/link";
 import { useEffect } from "react";
+
+import { EmptyState } from "@/components/ui";
 
 import { DemoPlayer } from "@/components/demo/demo-player";
 import { ChevronLeft, ChevronRight } from "@/components/icons";

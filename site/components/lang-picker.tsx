@@ -2,8 +2,9 @@
 
 // 常用语言：顶栏上的按钮（所有人都能用），以及题解 / 演示里切换当前语言的小分段控件。
 import { Button, Popover } from "@heroui/react";
-import { Segment } from "@heroui-pro/react";
 import clsx from "clsx";
+
+import { Segment } from "@/components/ui";
 
 import { useLocale } from "@/lib/i18n";
 import { OFFICIAL_LANGS, langShort } from "@/lib/langs";
