@@ -332,7 +332,8 @@ type Mine = ReturnType<typeof useMine>;
 
 /** 没登录、没开通、读取中、出错时两节共用的占位；返回 null 表示数据可用 */
 function MineGate({ mine, what }: { mine: Mine; what: string }) {
-  const isEn = useLocale() === "en";
+  const locale = useLocale();
+  const isEn = locale === "en";
   const { loading, session, loginHref, state, ready } = mine;
   if (loading) return <Skel className="h-24 w-full rounded-3xl" />;
   if (!session?.user) {
@@ -356,7 +357,7 @@ function MineGate({ mine, what }: { mine: Mine; what: string }) {
   if (!session.repo?.exists || !session.repo.accessible) {
     return (
       <HistoryEmpty
-        action={<NextLink className="no-underline" href={setupHref()}><Button size="sm" variant="outline">{isEn ? "Set up" : "去开通"}</Button></NextLink>}
+        action={<NextLink className="no-underline" href={setupHref(undefined, locale)}><Button size="sm" variant="outline">{isEn ? "Set up" : "去开通"}</Button></NextLink>}
         desc={isEn ? `Once your progress repo is ready, saved ${what} will appear here.` : `开通你的进度仓之后，存进去的${what}会出现在这里。`}
         title={isEn ? "Progress repo not set up" : "还没开通进度仓"}
       />
@@ -540,17 +541,20 @@ function AttemptList({ attempts, slug, topic }: { attempts: Attempt[]; slug: str
               <Accordion.Panel>
                 <Accordion.Body>
                   <div className="flex flex-col gap-3">
-                    {a.submission && (
-                      <a
-                        className="inline-flex items-center gap-1 self-start rounded-full border border-border px-2 py-0.5 text-xs text-muted no-underline hover:text-foreground"
-                        href={slug ? `https://leetcode.cn/problems/${slug}/submissions/${a.submission}/` : `https://leetcode.cn/submissions/detail/${a.submission}/`}
-                        rel="noopener noreferrer"
-                        target="_blank"
-                      >
-                        力扣提交 {a.submission}
-                        <ExternalIcon />
-                      </a>
-                    )}
+                    {a.submission && (() => {
+                      const lcHost = a.source === "leetcode.com" ? "leetcode.com" : "leetcode.cn";
+                      return (
+                        <a
+                          className="inline-flex items-center gap-1 self-start rounded-full border border-border px-2 py-0.5 text-xs text-muted no-underline hover:text-foreground"
+                          href={slug ? `https://${lcHost}/problems/${slug}/submissions/${a.submission}/` : `https://${lcHost}/submissions/detail/${a.submission}/`}
+                          rel="noopener noreferrer"
+                          target="_blank"
+                        >
+                          {a.source === "leetcode.com" ? `LeetCode 提交 ${a.submission}` : `力扣提交 ${a.submission}`}
+                          <ExternalIcon />
+                        </a>
+                      );
+                    })()}
                     <AttemptBody a={a} />
                   </div>
                 </Accordion.Body>

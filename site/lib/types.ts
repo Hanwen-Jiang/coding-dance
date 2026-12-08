@@ -111,7 +111,7 @@ export interface Attempt {
   code: string | null;
   /** 文件格式不对时的提示（仍然尽量显示） */
   errors: string[];
-  /** 从哪里来：leetcode.cn 是从力扣同步的，practice 是网站练习区「测试全部」记的，手写的记录没有 */
+  /** 从哪里来：leetcode.cn / leetcode.com 是从力扣同步的，practice 是网站练习区「测试全部」记的，手写的记录没有 */
   source: string | null;
   /** 力扣的提交编号（只含数字），有的话可以链接到力扣上的这次提交 */
   submission: string | null;

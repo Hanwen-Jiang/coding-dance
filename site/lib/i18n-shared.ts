@@ -2,12 +2,10 @@ import type { Level, Status, Tier, TopicKind } from "@/lib/types";
 
 export type Locale = "zh" | "en";
 
-/** 将站内规范路径（以 / 开头）转成对应语种路径；/sync/ 与 /welcome/ 保持单路径 */
+/** 将站内规范路径（以 / 开头）转成对应语种路径 */
 export function localePath(path: string, locale: Locale): string {
   if (locale !== "en") return path;
   if (
-    path.startsWith("/sync") ||
-    path.startsWith("/welcome") ||
     path.startsWith("/api/") ||
     path === "/en" ||
     path.startsWith("/en/")
@@ -20,9 +18,6 @@ export function localePath(path: string, locale: Locale): string {
 /** 在当前页面路径与目标语种路径之间互跳（供顶栏语言切换器使用） */
 export function switchLocalePath(pathname: string, target: Locale): string {
   const norm = pathname.endsWith("/") ? pathname : `${pathname}/`;
-  if (norm.startsWith("/sync/") || norm.startsWith("/welcome/")) {
-    return target === "en" ? "/en/" : "/";
-  }
   if (target === "en") {
     if (norm === "/en/" || norm.startsWith("/en/")) return norm;
     return norm === "/" ? "/en/" : `/en${norm}`;

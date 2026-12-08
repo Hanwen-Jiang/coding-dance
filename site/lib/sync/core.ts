@@ -3,13 +3,16 @@
 
 export type Result = "通过" | "答案错误" | "超时" | "运行出错" | "思路不成立";
 export type StatusName = "已通过" | "曾通过" | "尝试过" | "未开始";
+export type LeetCodeSite = "leetcode.cn" | "leetcode.com";
 
 export interface Problem { id: number; name: string; slug: string }
 /** submissionList 里的一次提交 */
 export interface Sub {
   id: string | number; status: string; statusDisplay?: string; lang: string; langVerboseName?: string;
-  /** 题目的中文名（列出所有题的提交时才有） */
+  /** 题目的中文名或英文名（列出所有题的提交时才有） */
   title?: string;
+  /** 题目 slug（leetcode.com 的提交列表会直接返回） */
+  titleSlug?: string;
   runtime?: string; memory?: string; timestamp: string | number; isPending?: string;
 }
 /** submissionDetail */
@@ -130,8 +133,8 @@ export const normCode = (s: string | null | undefined) => String(s ?? "").replac
 export const codeKey = (s: string | null | undefined) => normCode(s).split("\n").filter((l) => !/^\s*(#|\/\/|\/\*|\*\/|\*(\s|$))/.test(l)).join("").replace(/\s+/g, "");
 
 /** 给手写的记录补上力扣的提交编号：只在开头的设置里加三行，其余内容一个字不动 */
-export function addSubmissionMeta(text: string, sub: Sub) {
-  const lines = ["source: leetcode.cn", `submission: ${sub.id}`, `submittedAt: ${submittedAt(sub.timestamp)}`];
+export function addSubmissionMeta(text: string, sub: Sub, source: LeetCodeSite = "leetcode.cn") {
+  const lines = [`source: ${source}`, `submission: ${sub.id}`, `submittedAt: ${submittedAt(sub.timestamp)}`];
   const eol = /\r\n/.test(text) ? "\r\n" : "\n";
   const m = text.match(/^(﻿?---\r?\n[\s\S]*?)(\r?\n---\r?\n)/);
   if (m) return m[1] + eol + lines.join(eol) + m[2] + text.slice(m[0].length);
@@ -169,7 +172,7 @@ export function matchExisting(unlabeled: Unlabeled[], subs: SubWithDetail[]) {
 }
 
 /** 一次力扣提交写成的尝试记录 */
-export function renderAttempt({ problem, sub, detail }: { problem: Problem } & SubWithDetail) {
+export function renderAttempt({ problem, sub, detail, source = "leetcode.cn" }: { problem: Problem; source?: LeetCodeSite } & SubWithDetail) {
   const lang = LC_LANG[detail.lang || sub.lang];
   const code = String(detail.code ?? "").replace(/\r\n/g, "\n").replace(/\s+$/, "");
   const f = fence(code);
@@ -181,10 +184,10 @@ export function renderAttempt({ problem, sub, detail }: { problem: Problem } & S
     if (detail.memory && detail.memory !== "N/A") parts.push(`内存 ${detail.memory}${pct(detail.memoryPercentile)}`);
   }
   return [
-    "---", `lang: ${lang}`, "verbatim: true", "source: leetcode.cn", `submission: ${sub.id}`, `submittedAt: ${submittedAt(sub.timestamp)}`, "---",
+    "---", `lang: ${lang}`, "verbatim: true", `source: ${source}`, `submission: ${sub.id}`, `submittedAt: ${submittedAt(sub.timestamp)}`, "---",
     "", "## 代码", "", `${f}${lang}`, code, f,
     "", "## 力扣结果", "", parts.join(" · "),
-    "", `https://leetcode.cn/problems/${problem.slug}/submissions/${sub.id}/`, "",
+    "", `https://${source}/problems/${problem.slug}/submissions/${sub.id}/`, "",
   ].join("\n");
 }
 
@@ -193,7 +196,7 @@ export function renderAttempt({ problem, sub, detail }: { problem: Problem } & S
  * existing：这道题已有的尝试记录路径；known：不用再导入的力扣提交编号；subs：力扣上的提交（带 detail）。
  * 同一天的序号接着已有的往后排，新导入的按提交时间先后编号。
  */
-export function planProblem({ problem, existing, known, subs }: { problem: Problem; existing: string[]; known: Set<string>; subs: SubWithDetail[] }) {
+export function planProblem({ problem, existing, known, subs, source = "leetcode.cn" }: { problem: Problem; existing: string[]; known: Set<string>; subs: SubWithDetail[]; source?: LeetCodeSite }) {
   const files: NewFile[] = [], skipped: Skipped[] = [];
   const maxSeq: Record<string, number> = {};
   for (const p of existing) { const a = parseAttemptPath(p); if (a) maxSeq[a.date] = Math.max(maxSeq[a.date] || 0, a.seq); }
@@ -207,7 +210,7 @@ export function planProblem({ problem, existing, known, subs }: { problem: Probl
     const { date } = cnParts(s.sub.timestamp);
     const seq = (maxSeq[date] = (maxSeq[date] || 0) + 1);
     const result = resultOf(s.sub.status);
-    files.push({ path: attemptPath(problem, date, seq, result), content: renderAttempt({ problem, ...s }), id: String(s.sub.id), date, result });
+    files.push({ path: attemptPath(problem, date, seq, result), content: renderAttempt({ problem, source, ...s }), id: String(s.sub.id), date, result });
   }
   return { files, skipped };
 }

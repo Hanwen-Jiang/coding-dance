@@ -18,6 +18,10 @@ const nextConfig = {
     PRACTICE_PYODIDE_VERSION: require("pyodide/package.json").version,
     PRACTICE_TYPESCRIPT_VERSION: require("typescript/package.json").version,
   },
+  experimental: {
+    inlineCss: true,
+    optimizePackageImports: ["@heroui/react", "@heroui-pro/react"],
+  },
 };
 
 export default nextConfig;

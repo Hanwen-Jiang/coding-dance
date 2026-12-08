@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type State<T> = { data: T | null; error: string | null; loading: boolean };
 
@@ -34,24 +34,42 @@ export function useApi<T>(url: string, initialData?: T): State<T> {
     const hit = (mem.get(url) as T | undefined) ?? initialData;
     return { data: hit ?? null, error: null, loading: !hit };
   });
+  const hasInitial = initialData !== undefined;
+  const serializedRef = useRef<{ url: string; json: string } | null>(
+    state.data ? { url, json: JSON.stringify(state.data) } : null,
+  );
 
   useEffect(() => {
     let alive = true;
-    fetch(url)
-      .then(async (r) => {
-        const j = await r.json().catch(() => ({ error: `请求失败（${r.status}）` }));
-        if (!r.ok) throw new Error(j.error || `请求失败（${r.status}）`);
-        return j as T;
-      })
-      .then((data) => {
-        mem.set(url, data);
-        if (alive) setState({ data, error: null, loading: false });
-      })
-      .catch((e: Error) => alive && setState((s) => ({ data: s.data, error: e.message, loading: false })));
+    const run = () => {
+      fetch(url)
+        .then(async (r) => {
+          const j = await r.json().catch(() => ({ error: `请求失败（${r.status}）` }));
+          if (!r.ok) throw new Error(j.error || `请求失败（${r.status}）`);
+          return j as T;
+        })
+        .then((data) => {
+          mem.set(url, data);
+          if (!alive) return;
+          const nextJson = JSON.stringify(data);
+          if (serializedRef.current?.url === url && serializedRef.current.json === nextJson) return;
+          serializedRef.current = { url, json: nextJson };
+          setState({ data, error: null, loading: false });
+        })
+        .catch((e: Error) => alive && setState((s) => ({ data: s.data, error: e.message, loading: false })));
+    };
+    if (hasInitial) {
+      const timer = setTimeout(run, 2000);
+      return () => {
+        alive = false;
+        clearTimeout(timer);
+      };
+    }
+    run();
     return () => {
       alive = false;
     };
-  }, [url]);
+  }, [url, hasInitial]);
 
   return state;
 }

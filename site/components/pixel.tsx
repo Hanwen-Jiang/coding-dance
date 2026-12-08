@@ -4,7 +4,7 @@
 // 首屏输出是确定性的（打字机的随机节奏只在挂载后的客户端运行）；动画用 CSS，「减少动态效果」时只保留透明度变化。
 import clsx from "clsx";
 import NextLink from "next/link";
-import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { memo, useEffect, useLayoutEffect, useMemo, useState } from "react";
 
 import { levelLabel, localePath, statusLabel, useLocale } from "@/lib/i18n";
 import type { Level, Problem, Status } from "@/lib/types";
@@ -243,36 +243,31 @@ export function TypingPixels({ className, onWord }: { className?: string; onWord
     return out;
   }, [shown]);
 
-  const C = 10, S = 8, cx = pad + shown.length * 6;
+  const C = 10, cx = pad + shown.length * 6;
+  const cursorD = useMemo(() => {
+    let d = "";
+    for (let k = 0; k < 14; k++) {
+      const x = (cx + (k % 2)) * C + 1;
+      const y = (pad + Math.floor(k / 2)) * C + 1;
+      d += `M${x + 1.6} ${y}h4.8q1.6 0 1.6 1.6v4.8q0 1.6-1.6 1.6h-4.8q-1.6 0-1.6-1.6v-4.8q0-1.6 1.6-1.6z`;
+    }
+    return d;
+  }, [cx, pad]);
   return (
     <svg aria-label={shown || "CODING"} className={clsx("pixel-art tone-ink", className)} role="img" viewBox={`0 0 ${cols * C} ${rows * C}`}>
       {lit.map(([x, y]) => (
         <rect
           key={`${x}-${y}`}
           className="px px-on"
-          height={S}
+          height={8}
           rx={1.6}
           style={{ "--d": `${(y - pad) * 14}ms` } as React.CSSProperties}
-          width={S}
+          width={8}
           x={x * C + 1}
           y={y * C + 1}
         />
       ))}
-      {Array.from({ length: 14 }, (_, k) => {
-        const x = cx + (k % 2), y = pad + Math.floor(k / 2);
-        return (
-          <rect
-            key={`c-${k}`}
-            className={clsx("px px-cursor", busy && "solid")}
-            height={S}
-            rx={1.6}
-            style={{ "--d": "0ms" } as React.CSSProperties}
-            width={S}
-            x={x * C + 1}
-            y={y * C + 1}
-          />
-        );
-      })}
+      <path className={clsx("px px-cursor", busy && "solid")} d={cursorD} />
     </svg>
   );
 }
@@ -300,7 +295,7 @@ export function PixelTitle({
   className?: string;
   cellClassName?: string;
 }) {
-  const [grid, setGrid] = useState<{ w: number; h: number; on: [number, number][] } | null>(null);
+  const [grid, setGrid] = useState<{ w: number; h: number; d: string } | null>(null);
 
   useLayoutEffect(() => {
     const font = `${weight} ${px}px "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Inter", sans-serif`;
@@ -329,29 +324,31 @@ export function PixelTitle({
       }
     }
     if (!on.length) return;
-    setGrid({ w, h: maxY - minY + 1, on: on.map(([x, y]) => [x, y - minY]) });
+    const span = maxY - minY + 1;
+    const vh = Math.max(px, span);
+    const offsetY = Math.floor((vh - span) / 2);
+    let d = "";
+    for (const [x, y] of on) {
+      const yy = y - minY + offsetY;
+      d += `M${(x + 0.22).toFixed(2)} ${(yy + 0.08).toFixed(2)}h.56q.14 0 .14.14v.56q0 .14-.14.14h-.56q-.14 0-.14-.14v-.56q0-.14.14-.14z`;
+    }
+    setGrid({ w, h: vh, d });
   }, [text, px, weight]);
 
-  // 普通文字只给屏幕阅读器；像素画出来之前先按估算的高度占好位置（窄屏上按比例缩小），画出来后由 SVG 自己撑开
-  const units = [...text].reduce((s, ch) => s + (/[　-鿿＀-￯]/.test(ch) ? 1 : 0.62), 0);
-  const reserve = `min(${Math.round(px * 1.05 * cell)}px, calc((100vw - 32px) * ${(1.05 / units).toFixed(4)}))`;
+  // 普通文字只给屏幕阅读器；像素画出来之前先按估算的尺寸占好位置，画出来后由 SVG 自己撑开
+  const units = [...text].reduce((s, ch) => s + (/[　-鿿＀-￯]/.test(ch) ? 1 : /\s/.test(ch) ? 0.35 : 0.58), 0);
+  const reserve = `min(${Math.round(px * cell)}px, calc((100vw - 32px) * ${(1 / units).toFixed(4)}))`;
+  const placeholderStyle = grid
+    ? undefined
+    : Tag === "div"
+      ? { minHeight: `${Math.round(px * cell)}px`, minWidth: `${Math.round(units * px * cell)}px` }
+      : { minHeight: reserve };
   return (
-    <Tag className={clsx("pixel-title", className)} style={grid ? undefined : { minHeight: reserve }}>
+    <Tag className={clsx("pixel-title", className)} style={placeholderStyle}>
       <span className="sr-only">{text}</span>
       {grid && (
         <svg aria-hidden className="block h-auto max-w-full" style={{ width: `${grid.w * cell}px` }} viewBox={`0 0 ${grid.w} ${grid.h}`}>
-          {grid.on.map(([x, y]) => (
-            <rect
-              key={`${x}-${y}`}
-              className={clsx("pt-px", cellClassName)}
-              height={0.84}
-              rx={0.14}
-              style={{ "--d": `${x * 9 + y * 5}ms` } as React.CSSProperties}
-              width={0.84}
-              x={x + 0.08}
-              y={y + 0.08}
-            />
-          ))}
+          <path className={clsx("pt-px", cellClassName)} d={grid.d} />
         </svg>
       )}
     </Tag>
@@ -373,11 +370,18 @@ const ICONS: Record<string, string[]> = {
 export function PixelIcon({ name, cell = 2, className }: { name: keyof typeof ICONS; cell?: number; className?: string }) {
   const rows = ICONS[name];
   const w = rows[0].length, h = rows.length;
+  let d = "";
+  for (let y = 0; y < h; y++) {
+    const row = rows[y];
+    for (let x = 0; x < w; x++) {
+      if (row[x] === "#") {
+        d += `M${(x + 0.2).toFixed(2)} ${(y + 0.08).toFixed(2)}h.6q.12 0 .12.12v.6q0 .12-.12.12h-.6q-.12 0-.12-.12v-.6q0-.12.12-.12z`;
+      }
+    }
+  }
   return (
     <svg aria-hidden className={clsx("pixel-icon", className)} style={{ width: w * cell, height: h * cell }} viewBox={`0 0 ${w} ${h}`}>
-      {rows.flatMap((row, y) =>
-        [...row].map((c, x) => (c === "#" ? <rect key={`${x}-${y}`} fill="currentColor" height={0.84} rx={0.12} width={0.84} x={x + 0.08} y={y + 0.08} /> : null)),
-      )}
+      <path d={d} fill="currentColor" />
     </svg>
   );
 }
@@ -476,11 +480,11 @@ export function StatusPixel({ status, withLabel = true, className }: { status: S
  * 数据还没到时先画 100 个灰格子占位；数据到了，同一批格子按顺序变色，布局不跳。
  */
 /** cellProps：给每个格子加事件（首页用它挂预览，见 matrix-preview.tsx）；不传时格子上用浏览器自带的提示 */
-export function ProgressMatrix({ problems, count = 100, cellProps }: { problems: Problem[] | null; count?: number; cellProps?: (p: Problem) => Partial<React.ComponentProps<typeof NextLink>> }) {
+export const ProgressMatrix = memo(function ProgressMatrix({ problems, count = 100, cellProps }: { problems: Problem[] | null; count?: number; cellProps?: (p: Problem) => Partial<React.ComponentProps<typeof NextLink>> }) {
   const locale = useLocale();
   const n = problems?.length || count;
   return (
-    <div className="grid grid-cols-[repeat(20,minmax(0,1fr))] gap-[5px] sm:grid-cols-[repeat(25,minmax(0,1fr))] lg:grid-cols-[repeat(50,minmax(0,1fr))]">
+    <div className="grid grid-cols-10 gap-0 sm:grid-cols-[repeat(20,minmax(0,1fr))] md:grid-cols-[repeat(25,minmax(0,1fr))]">
       {Array.from({ length: n }, (_, i) => {
         const p = problems?.[i];
         const st = p ? statusLabel(p.status, locale) : "";
@@ -490,21 +494,29 @@ export function ProgressMatrix({ problems, count = 100, cellProps }: { problems:
             aria-hidden={!p}
             aria-label={p ? `${p.id}. ${p.name} (${st})` : undefined}
             className={clsx(
-              "matrix-cell aspect-square rounded-[3px] outline-none focus-visible:ring-2 focus-visible:ring-accent",
-              p ? STATUS_TONE[p.status] : "skel pointer-events-none bg-foreground/10",
+              "matrix-cell flex h-6 items-center justify-center rounded-[4px] p-[3px] outline-none focus-visible:ring-2 focus-visible:ring-accent",
+              !p && "pointer-events-none",
             )}
             href={p ? localePath(`/p/${p.id}/`, locale) : localePath("/", locale)}
             prefetch={false}
-            style={{ "--i": i } as React.CSSProperties}
             tabIndex={p ? undefined : -1}
             title={p && !cellProps ? `${p.id}. ${p.name} · ${st}` : undefined}
             {...(p && cellProps ? cellProps(p) : {})}
-          />
+          >
+            <span
+              aria-hidden
+              className={clsx(
+                "matrix-dot block h-full w-full rounded-[3px]",
+                p ? STATUS_TONE[p.status] : "skel bg-foreground/10",
+              )}
+              style={{ "--i": i } as React.CSSProperties}
+            />
+          </NextLink>
         );
       })}
     </div>
   );
-}
+});
 
 /** 骨架条：淡淡地呼吸，用在内容还没加载出来的位置 */
 export function Skel({ className }: { className?: string }) {

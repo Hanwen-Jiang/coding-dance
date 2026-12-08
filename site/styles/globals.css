@@ -2,6 +2,23 @@
 /* HeroUI（OSS + Pro）只引入用到的组件，列表在 heroui.css；用到新组件时要在那里加上它的样式 */
 @import "./heroui.css";
 
+@layer base {
+  :root,
+  .light,
+  .default,
+  [data-theme="light"],
+  [data-theme="default"] {
+    --accent: oklch(0.51 0.205 255);
+    --danger: oklch(0.54 0.22 25.74);
+    --muted: oklch(0.49 0.014 285.94);
+  }
+  .dark,
+  [data-theme="dark"] {
+    --accent: oklch(0.64 0.19 253.83);
+    --danger: oklch(0.57 0.2 24.63);
+  }
+}
+
 @custom-variant dark (&:is(.dark *));
 
 /* --font-inter 等由 app/fonts.ts（next/font/local，自托管）定义在 <html> 上 */
@@ -13,6 +30,8 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 5rem;
+  overscroll-behavior: none;
+  overflow-x: clip;
 }
 
 /* ———— 滚动条不占位置 ————
@@ -200,6 +219,8 @@ html {
 
 /* 整页淡淡的点阵底纹 */
 body {
+  overscroll-behavior: none;
+  overflow-x: clip;
   background-color: var(--background);
   background-image: radial-gradient(color-mix(in oklch, var(--foreground) 9%, transparent) 1px, transparent 1.3px);
   background-size: 20px 20px;
@@ -223,9 +244,7 @@ body {
 .tone-danger .px-on { fill: var(--danger); }
 .pixel-art .px-cursor {
   fill: var(--accent);
-  animation:
-    px-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d) both,
-    px-blink 1.1s steps(1, end) 1.4s infinite;
+  animation: px-blink 1.1s steps(1, end) infinite;
 }
 .dm-fade-in {
   animation: fade-only 0.4s ease both;
@@ -269,7 +288,7 @@ a:hover .pixel-logo .lg-slash {
 }
 
 /* 进度矩阵：先是灰色占位，数据到了按顺序变色 */
-.matrix-cell {
+.matrix-dot {
   transition:
     background-color 0.45s ease calc(var(--i) * 7ms),
     transform 0.15s ease,
@@ -280,7 +299,7 @@ a:hover .pixel-logo .lg-slash {
 .skel {
   animation: skel 1.6s ease-in-out infinite;
 }
-.matrix-cell.skel {
+.matrix-dot.skel {
   animation-delay: calc(var(--i) * 12ms);
 }
 @keyframes skel {
@@ -299,10 +318,13 @@ a:hover .pixel-logo .lg-slash {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
 }
+.matrix-cell:hover .matrix-dot,
+.matrix-cell:focus-visible .matrix-dot {
+  transform: scale(1.22);
+  filter: brightness(1.1);
+}
 .matrix-cell:hover,
 .matrix-cell:focus-visible {
-  transform: scale(1.45);
-  filter: brightness(1.1);
   z-index: 1;
 }
 
@@ -406,7 +428,7 @@ a:hover .pixel-logo .lg-slash {
     animation-name: fade-only !important;
   }
   .pixel-art .px-cursor:not(.solid) {
-    animation-name: fade-only, px-blink !important;
+    animation-name: px-blink !important;
   }
   .pixel-art:hover .px-on,
   .pixel-hover:hover .pixel-art .px-on,
@@ -415,9 +437,12 @@ a:hover .pixel-logo .lg-slash {
   .group:hover .level-pixels .lp {
     animation: none !important;
   }
+  .matrix-cell:hover .matrix-dot,
+  .matrix-cell:focus-visible .matrix-dot {
+    transform: none;
+  }
   .matrix-cell:hover,
   .matrix-cell:focus-visible {
-    transform: none;
     outline: 2px solid var(--accent);
     outline-offset: 1px;
   }

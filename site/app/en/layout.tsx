@@ -1,3 +1,5 @@
+import "@/styles/globals.css";
+
 import type { Metadata, Viewport } from "next";
 import { RootShell } from "@/components/root-shell";
 import {

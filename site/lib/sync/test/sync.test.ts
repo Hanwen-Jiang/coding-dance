@@ -249,4 +249,77 @@ assert.equal(nextStatus({ status: "曾通过", updatedAt: "2026-11-10" }, [{ res
 assert.deepEqual(nextStatus({ status: "曾通过", updatedAt: "2026-11-10" }, [{ result: "通过", date: "2026-11-11" }]), { status: "已通过", updatedAt: "2026-11-11" });
 assert.equal(nextStatus({ status: "尝试过" }, [{ result: "答案错误", date: "2026-11-11" }]), null);
 assert.equal(nextStatus(undefined, []), null);
+
+// 12) 国际站 leetcode.com：英文标题靠 titleSlug 对上、数字状态归一化、submissionDetails 参数与字段映射、source: leetcode.com
+const comSubs = [
+  { id: 8102, title: "Two Sum", titleSlug: "two-sum", status: 10, statusDisplay: "Accepted", lang: "python3", langName: "Python3", runtime: "3 ms", memory: "18.1 MB", timestamp: T("2026-11-15T10:05:00+08:00"), isPending: "Not Pending" },
+  { id: 8101, title: "Two Sum", titleSlug: "two-sum", status: 11, statusDisplay: "Wrong Answer", lang: "python3", langName: "Python3", runtime: "N/A", memory: "N/A", timestamp: T("2026-11-15T10:00:00+08:00"), isPending: "Not Pending" },
+  { id: 8201, title: "Add Two Numbers", titleSlug: "add-two-numbers", status: "14", statusDisplay: "Time Limit Exceeded", lang: "golang", langName: "Go", runtime: "N/A", memory: "N/A", timestamp: T("2026-11-15T11:00:00+08:00"), isPending: "Not Pending" },
+];
+const comCalls = { list: 0, detail: 0, progress: 0 };
+const comTransport = async (query: string, v: any): Promise<any> => {
+  if (query.includes("userProgressQuestionList")) { comCalls.progress++; throw new Error("leetcode.com 不该调 userProgressQuestionList"); }
+  if (query.includes("submissionList")) {
+    comCalls.list++;
+    return { submissionList: { lastKey: null, hasNext: false, submissions: comSubs } };
+  }
+  if (query.includes("submissionDetails")) {
+    comCalls.detail++;
+    assert.equal(typeof v.id, "number", "leetcode.com submissionDetails 需要 Int 类型 id");
+    const s = comSubs.find((x) => x.id === v.id)!;
+    return {
+      submissionDetails: {
+        code: `// com ${s.id}`,
+        timestamp: s.timestamp,
+        statusCode: s.status,
+        lang: { name: s.lang, verboseName: s.langName },
+        runtimeDisplay: s.runtime,
+        memoryDisplay: s.memory,
+        totalCorrect: s.status === 10 ? 63 : 10,
+        totalTestcases: 63,
+        runtimePercentile: 91.23,
+        memoryPercentile: 42.5,
+      },
+    };
+  }
+  throw new Error("unexpected com query");
+};
+const ghCom = empty();
+const lcCom = createLeetCode(comTransport, { site: "leetcode.com", gap: 0 });
+const planCom = await buildPlan({ repo: client(ghCom), lc: lcCom });
+assert.deepEqual(planCom.added.map((f) => f.path).sort(), [
+  "attempts/0001.两数之和/2026-11-15.1.答案错误.md",
+  "attempts/0001.两数之和/2026-11-15.2.通过.md",
+  "attempts/0002.两数相加/2026-11-15.1.超时.md",
+]);
+assert.equal(comCalls.progress, 0);
+const f8102 = planCom.added.find((f) => f.id === "8102")!.content;
+assert.equal(frontMatter(f8102).source, "leetcode.com");
+assert.ok(f8102.includes("通过 · 用例 63 / 63 · 执行用时 3 ms（击败 91.2%） · 内存 18.1 MB（击败 42.5%）\n"));
+assert.ok(f8102.includes("https://leetcode.com/problems/two-sum/submissions/8102/"));
+await commitPlan({ repo: client(ghCom), lc: lcCom, plan: planCom });
+assert.match(ghCom.log()[0], /数据来自 leetcode\.com。$/);
+
+// 12b) 书签在 leetcode.com 上工作（/graphql、?site=com），非力扣站点弹出提示
+const comListeners: ((e: any) => void)[] = [], comSent: any[] = [], comFetched: any[] = [];
+const comPopup = { postMessage: (m: any, o: string) => comSent.push(JSON.parse(JSON.stringify({ m, o }))) };
+const comSandbox: any = {
+  location: { hostname: "leetcode.com" }, document: { cookie: "csrftoken=COMTOKEN" },
+  alert: (m: string) => { throw new Error("alert: " + m); },
+  addEventListener: (_t: string, fn: (e: any) => void) => comListeners.push(fn),
+  fetch: async (url: string, init: any) => { comFetched.push(JSON.parse(JSON.stringify({ url, init }))); return { status: 200, text: async () => JSON.stringify({ data: { ok: 1 } }) }; },
+  JSON, RegExp, String,
+};
+comSandbox.window = comSandbox;
+comSandbox.window.open = (url: string, name: string) => { comSandbox.opened = { url, name }; return comPopup; };
+vm.runInNewContext(`${bookmarkletSource.replace(/\n/g, "")}(${JSON.stringify(SITE)})`, comSandbox);
+assert.deepEqual({ ...comSandbox.opened }, { url: SITE + "/sync/?from=leetcode&site=com", name: "hot100-sync" });
+for (const fn of comListeners) fn({ data: { type: "hot100:query", id: 1, query: "query { userStatus { isSignedIn } }", variables: {} }, origin: SITE, source: comPopup });
+await new Promise((r) => setTimeout(r, 10));
+assert.equal(comFetched.length, 1);
+assert.equal(comFetched[0].url, "/graphql");
+let alerted = "";
+vm.runInNewContext(`${bookmarkletSource.replace(/\n/g, "")}(${JSON.stringify(SITE)})`, { location: { hostname: "example.com" }, alert: (m: string) => { alerted = m; } });
+assert.match(alerted, /leetcode\.com/);
+
 console.log("sync tests passed");

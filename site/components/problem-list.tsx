@@ -1,17 +1,17 @@
 "use client";
 
-import { Card, Chip, SearchField } from "@heroui/react";
+import { Card, SearchField } from "@heroui/react";
 import { EmptyState, KPIGroup, Segment } from "@heroui-pro/react";
 import clsx from "clsx";
 import NextLink from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 
 import { HistoryIcon, PlayIcon, SearchOffIcon } from "@/components/icons";
 import { LevelPixels, PixelTitle, ProgressMatrix, Skel, StatusPixel, TYPING_WORDS, TYPING_WORDS_EN, TypingPixels } from "@/components/pixel";
-import { BuddyAvatar } from "@/components/practice/companion";
+import { BuddyAvatar } from "@/components/buddy-avatar";
 import { TierChip, TopicChip, langShort } from "@/components/tags";
 import { LoginHint } from "@/components/account";
-import { SetupReminder } from "@/components/onboarding";
+import { SetupReminder } from "@/components/setup-reminder";
 import { useMatrixPreview } from "@/components/matrix-preview";
 import { apiPath, localePath, statusLabel, tierInfo, useLocale } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
@@ -25,9 +25,9 @@ function Kpi({ title, children }: { title: string; children: React.ReactNode }) 
   return (
     <Card className="kpi" data-slot="kpi">
       <div className="kpi__header" data-slot="kpi-header">
-        <dt className="kpi__title" data-slot="kpi-title">
+        <div className="kpi__title" data-slot="kpi-title">
           {title}
-        </dt>
+        </div>
       </div>
       <div className="kpi__content" data-slot="kpi-content">
         {children}
@@ -69,16 +69,16 @@ function usePersisted<T extends string>(key: string, initial: T): [T, (v: T) => 
   return [v, set];
 }
 
-function ProblemCard({ p, groupBy, i }: { p: Problem; groupBy: GroupBy; i: number }) {
+const ProblemCard = memo(function ProblemCard({ p, groupBy }: { p: Problem; groupBy: GroupBy }) {
   const locale = useLocale();
   const isEn = locale === "en";
   return (
     <NextLink
-      className="reveal-item group block h-full rounded-3xl no-underline outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      className="group block h-full rounded-3xl no-underline outline-none focus-visible:ring-2 focus-visible:ring-accent"
       href={localePath(`/p/${p.id}/`, locale)}
-      style={{ "--i": i } as React.CSSProperties}
+      prefetch={false}
     >
-      <Card className="h-full min-h-[118px] gap-3 p-4 transition duration-200 group-hover:-translate-y-0.5 group-hover:shadow-lg">
+      <div className="card card--default h-full min-h-[118px] gap-3 p-4 transition duration-200 group-hover:-translate-y-0.5 group-hover:shadow-lg" data-slot="card">
         <div className="flex items-center justify-between">
           <span className="font-pixel text-[11px] tracking-wider text-muted">#{p.id}</span>
           <StatusPixel status={p.status} />
@@ -102,10 +102,10 @@ function ProblemCard({ p, groupBy, i }: { p: Problem; groupBy: GroupBy; i: numbe
             )}
           </span>
         </div>
-      </Card>
+      </div>
     </NextLink>
   );
-}
+});
 
 /** 首页右侧的打字机：不加卡片，直接落在点阵底纹上；下面一行跟着当前的词换 */
 function HeroTyping() {
@@ -178,6 +178,7 @@ export function ProblemList({ initialData }: { initialData?: IndexData } = {}) {
     () => (data?.problems ?? []).map((p) => ({ ...p, status: statusOf(p.id), langs: langsOf(p.id) })),
     [data, statusOf, langsOf],
   );
+  const sortedProblems = useMemo(() => (problems.length ? problems.slice().sort(byImportance) : null), [problems]);
   const ready = !!data && !sessionLoading;
   const counts = useMemo(() => {
     const c = { 已通过: 0, 曾通过: 0, 尝试过: 0, 未开始: 0, history: 0, spec: 0 };
@@ -224,7 +225,7 @@ export function ProblemList({ initialData }: { initialData?: IndexData } = {}) {
 
   // 智能导学推荐：优先巩固「尝试过」未过题 → 再复盘 Hot 20/P0「曾通过」→ 再推荐下一道重要度最高「未开始」
   const recommendation = useMemo(() => {
-    if (!ready || !problems.length) return null;
+    if (!problems.length) return null;
     const tried = problems.filter((p) => p.status === "尝试过").sort(byImportance);
     const revisit = problems.filter((p) => p.status === "曾通过").sort(byImportance);
     const todo = problems.filter((p) => p.status === "未开始").sort(byImportance);
@@ -243,7 +244,7 @@ export function ProblemList({ initialData }: { initialData?: IndexData } = {}) {
           ? `曾通过的 ${item.tier} 重点题，适合再复习一遍加深肌肉记忆`
           : `${item.tier} 优先级 · ${item.topic}经典题，最适合作为下一站`;
     return { item, reason };
-  }, [ready, problems, pickSeed, isEn]);
+  }, [problems, pickSeed, isEn]);
 
   const groupOptions = isEn
     ? [
@@ -276,11 +277,11 @@ export function ProblemList({ initialData }: { initialData?: IndexData } = {}) {
               <Kpi key={s.title} title={s.title}>
                 {/* 数据到之前用骨架占住同样的高度，不显示一个假的 0 */}
                 {ready ? (
-                  <dd className="kpi__value" data-slot="kpi-value">
+                  <div className="kpi__value" data-slot="kpi-value">
                     {s.value}
-                  </dd>
+                  </div>
                 ) : (
-                  <Skel className="my-1 h-7 w-14" />
+                  <Skel className="h-8 w-14" />
                 )}
               </Kpi>,
             ])}
@@ -308,7 +309,7 @@ export function ProblemList({ initialData }: { initialData?: IndexData } = {}) {
                 <StatusPixel status="未开始" />
               </span>
             </div>
-            <ProgressMatrix cellProps={preview.cellProps} problems={ready ? problems.slice().sort(byImportance) : null} />
+            <ProgressMatrix cellProps={preview.cellProps} problems={sortedProblems} />
             {preview.layer}
           </Card>
           {/* 智能下一步导学 */}
@@ -319,7 +320,7 @@ export function ProblemList({ initialData }: { initialData?: IndexData } = {}) {
                 <div className="flex min-w-0 flex-col gap-0.5">
                   <div className="flex flex-wrap items-center gap-2 text-sm">
                     <span className="font-pixel text-[10px] tracking-wider text-accent">NEXT STEP</span>
-                    <NextLink className="font-semibold text-foreground no-underline hover:text-accent" href={localePath(`/p/${recommendation.item.id}/`, locale)}>
+                    <NextLink className="font-semibold text-foreground no-underline hover:text-accent" href={localePath(`/p/${recommendation.item.id}/`, locale)} prefetch={false}>
                       {recommendation.item.id}. {recommendation.item.name}
                     </NextLink>
                     <TierChip tier={recommendation.item.tier} />
@@ -338,6 +339,7 @@ export function ProblemList({ initialData }: { initialData?: IndexData } = {}) {
                 <NextLink
                   className="inline-flex h-7 items-center gap-1 rounded-lg bg-accent/12 px-3 text-xs font-medium text-accent no-underline transition-colors hover:bg-accent/20"
                   href={localePath(`/p/${recommendation.item.id}/`, locale)}
+                  prefetch={false}
                 >
                   {isEn ? "Solve →" : "去挑战 →"}
                 </NextLink>
@@ -349,7 +351,7 @@ export function ProblemList({ initialData }: { initialData?: IndexData } = {}) {
           <LoginHint />
           {/* 进度仓开通好了：提示可以从力扣同步 */}
           {session?.repo?.exists && session.repo.accessible && (
-            <NextLink className="group flex items-center justify-between gap-3 rounded-2xl border border-dashed border-border px-4 py-3 text-sm text-muted no-underline hover:text-foreground" href="/sync/">
+            <NextLink className="group flex items-center justify-between gap-3 rounded-2xl border border-dashed border-border px-4 py-3 text-sm text-muted no-underline hover:text-foreground" href={localePath("/sync/", locale)} prefetch={false}>
               <span>
                 <span className="font-pixel me-2 text-[10px] tracking-wider text-accent">SYNC</span>
                 {isEn
@@ -411,21 +413,23 @@ export function ProblemList({ initialData }: { initialData?: IndexData } = {}) {
             </EmptyState.Header>
           </EmptyState>
         ) : (
-          groups.map((g) => {
+          groups.map((g, gi) => {
             const tierMeta = groupBy === "tier" ? tierInfo(g.key as Tier, locale) : null;
             const levelTitle = groupBy === "level" ? (isEn ? ({ 简单: "Easy", 中等: "Medium", 困难: "Hard" }[g.key] ?? g.key) : g.key) : g.key;
             return (
-              <div key={g.key} className="flex flex-col gap-3">
+              <div key={g.key} className={clsx("flex flex-col gap-3", gi > 0 && "[content-visibility:auto] [contain-intrinsic-size:auto_700px]")}>
                 <div className="flex items-baseline gap-3">
                   <h2 className="text-lg font-bold">{tierMeta ? tierMeta.label : levelTitle}</h2>
-                  <Chip size="sm" variant="secondary">
-                    {g.items.length}
-                  </Chip>
+                  <span className="chip chip--default chip--sm chip--secondary" data-slot="chip">
+                    <span className="chip__label" data-slot="chip-label">
+                      {g.items.length}
+                    </span>
+                  </span>
                   {tierMeta && <span className="hidden text-sm text-muted sm:inline">{tierMeta.desc}</span>}
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {g.items.map((p, i) => (
-                    <ProblemCard key={p.id} groupBy={groupBy} i={i} p={p} />
+                  {g.items.map((p) => (
+                    <ProblemCard key={p.id} groupBy={groupBy} p={p} />
                   ))}
                 </div>
               </div>

@@ -2,7 +2,7 @@
 // 用户勾选、确认后，一次提交写进仓库。
 import {
   LC_LANG, SKIP_FILE, addSubmissionMeta, cnParts, matchExisting, nextStatus, parseAttemptPath, parseSkip, planProblem, readAttempt, resultOf, writeProgress, writeSkip,
-  type NewFile, type Problem, type ProgressEntry, type ProgressFile, type Result, type Skipped, type Sub, type SubWithDetail,
+  type LeetCodeSite, type NewFile, type Problem, type ProgressEntry, type ProgressFile, type Result, type Skipped, type Sub, type SubWithDetail,
 } from "./core.ts";
 import { isRateLimited, type LeetCode } from "./leetcode.ts";
 
@@ -27,6 +27,7 @@ interface ProblemPlan {
 /** 力扣上的情况：一共多少次提交、热题 100 里多少次、多少道题，其中多少已经在仓库里 */
 export interface Totals { all: number; hot: number; problems: number; known: number; fresh: number }
 interface Base {
+  source: LeetCodeSite;
   head: Awaited<ReturnType<RepoClient["head"]>>;
   progress: ProgressFile; skipText: string | null;
   problems: ProblemPlan[]; skipped: (Skipped & { problem: Problem })[];
@@ -56,6 +57,7 @@ const norm = (s: string) => s.replace(/\s+/g, "").toLowerCase();
 export async function buildPlan({ repo, lc, cache = new Map<string, Cached>(), onProgress = () => {}, only = null }: {
   repo: RepoClient; lc: LeetCode; cache?: Map<string, Cached>; onProgress?: Progress; only?: Set<number> | null;
 }) {
+  const source: LeetCodeSite = lc.site ?? "leetcode.cn";
   onProgress("读取进度仓");
   const head = await repo.head();
   const sha = new Map(head.files.map((f) => [f.path, f.sha]));
@@ -76,22 +78,22 @@ export async function buildPlan({ repo, lc, cache = new Map<string, Cached>(), o
     if (a) (attempts.get(a.id) || attempts.set(a.id, []).get(a.id)!).push(f);
   }
 
-  // 力扣上的全部提交，按题目名对到热题 100 的题
+  // 力扣上的全部提交，按题目名或 slug 对到热题 100 的题
   onProgress("读取力扣上的提交列表");
   const { subs: all, complete } = await lc.all((n) => onProgress(`读取力扣上的提交列表（已读 ${n} 条）`));
   // 列表没读完也照常往下做：读到的是最新的那部分，先把它们同步了
   const listCut = complete ? null : { read: all.length, oldest: Math.min(...all.map((s) => Number(s.timestamp))) };
+  const bySlug = new Map(hot.map((h) => [h.slug, h]));
   const byTitle = new Map(hot.map((h) => [norm(h.name), h]));
-  if (all.some((s) => !byTitle.has(norm(s.title || "")))) {
+  if (source !== "leetcode.com" && all.some((s) => !s.titleSlug && !byTitle.has(norm(s.title || "")))) {
     // 有对不上名字的题（不在热题 100 里，或者力扣改过题名）：用「做过的题」里的 slug 再对一遍。这个接口被限流就算了，按名字对
     try {
-      const bySlug = new Map(hot.map((h) => [h.slug, h]));
       for (const q of await lc.progress()) { const h = bySlug.get(q.titleSlug); if (h && q.translatedTitle) byTitle.set(norm(q.translatedTitle), h); }
     } catch (e) { if (!isRateLimited(e)) throw e; }
   }
   const byProblem = new Map<number, { problem: Problem; subs: Sub[] }>();
   for (const s of all) {
-    const h = byTitle.get(norm(s.title || ""));
+    const h = (s.titleSlug ? bySlug.get(s.titleSlug) : undefined) ?? byTitle.get(norm(s.title || ""));
     if (!h || (only && !only.has(h.id))) continue;
     (byProblem.get(h.id) || byProblem.set(h.id, { problem: h, subs: [] }).get(h.id)!).subs.push(s);
   }
@@ -139,16 +141,16 @@ export async function buildPlan({ repo, lc, cache = new Map<string, Cached>(), o
     }
     // 手写的记录先和力扣提交对上，对上的只补编号。网站练习区记的（source: practice）是本站用例的结果，不算力扣提交，不参与
     const pairs = matchExisting(t.existing.filter((f) => !f.submission && f.source !== "practice"), subs);
-    const linked = [...pairs].map(([path, sub]) => ({ path, content: addSubmissionMeta(t.existing.find((f) => f.path === path)!.text, sub), id: String(sub.id) }));
+    const linked = [...pairs].map(([path, sub]) => ({ path, content: addSubmissionMeta(t.existing.find((f) => f.path === path)!.text, sub, source), id: String(sub.id) }));
     for (const l of linked) t.known.add(l.id);
-    const plan = planProblem({ problem: t.problem, existing: t.existing.map((f) => f.path), known: t.known, subs });
+    const plan = planProblem({ problem: t.problem, existing: t.existing.map((f) => f.path), known: t.known, subs, source });
     skipped.push(...plan.skipped.map((s) => ({ ...s, problem: t.problem })));
     // 语言不支持的提交导不进来，但它们的结果是真的：算状态时要算上
     const uncounted = plan.skipped.filter((s) => !LC_LANG[s.sub.lang]).map((s) => ({ result: resultOf(s.sub.status), date: cnParts(s.sub.timestamp).date }));
     if (plan.files.length || linked.length || uncounted.length) problems.push({ problem: t.problem, files: plan.files, linked, existing: t.existing.map((f) => f.path), subs, known: t.known, uncounted });
   }
   onProgress("", { done: totalDetails, total: totalDetails });
-  return finalize({ head, progress, skipText, problems, skipped, partial, listCut, totals });
+  return finalize({ source, head, progress, skipText, problems, skipped, partial, listCut, totals });
 }
 
 /**
@@ -158,7 +160,7 @@ export async function buildPlan({ repo, lc, cache = new Map<string, Cached>(), o
 export function finalize(plan: Base, excluded = new Set<string>()) {
   const added: NewFile[] = [], linked: Linked[] = [], changes = new Map<number, ProgressEntry>(), perProblem = [];
   for (const p of plan.problems) {
-    const keep = excluded.size ? planProblem({ problem: p.problem, existing: p.existing, known: new Set([...p.known, ...excluded]), subs: p.subs }).files : p.files;
+    const keep = excluded.size ? planProblem({ problem: p.problem, existing: p.existing, known: new Set([...p.known, ...excluded]), subs: p.subs, source: plan.source }).files : p.files;
     const before = plan.progress.problems?.[String(p.problem.id)];
     const st = nextStatus(before, [...keep, ...p.uncounted]);
     if (st) changes.set(p.problem.id, st);
@@ -187,7 +189,7 @@ export function commitMessage(plan: Plan) {
   const t = plan.totals;
   const cut = plan.listCut ? `力扣的提交列表只读到最近 ${plan.listCut.read} 条（最早到 ${cnParts(plan.listCut.oldest).date}），` : "";
   lines.push("", `${cut}力扣上热题 100 共 ${t.hot} 次提交（${t.problems} 道题），同步前仓库里已有 ${t.known} 次` + (plan.partial ? `；这次被限流，还有 ${plan.partial.left} 次没读` : "") + "。");
-  lines.push("由热题 100 网站的「从力扣同步」生成，数据来自 leetcode.cn。");
+  lines.push(`由热题 100 网站的「从力扣同步」生成，数据来自 ${plan.source}。`);
   return lines.join("\n");
 }
 

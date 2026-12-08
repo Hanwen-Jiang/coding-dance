@@ -1,8 +1,8 @@
-// 力扣中国站的只读查询。transport(query, variables) 负责真正发请求：
-// 网站上是让书签在用户已经登录的 leetcode.cn 页面里代发（见 bridge.ts），测试里换成假的。
-import type { Detail, Sub } from "./core.ts";
+// 力扣（中国站 leetcode.cn / 国际站 leetcode.com）的只读查询。transport(query, variables) 负责真正发请求：
+// 网站上是让书签在用户已经登录的力扣页面里代发（见 bridge.ts），测试里换成假的。
+import type { Detail, LeetCodeSite, Sub } from "./core.ts";
 
-const Q = {
+const Q_CN = {
   status: `query { userStatus { isSignedIn username userSlug } }`,
   progress: `query($filters: UserProgressQuestionListInput) { userProgressQuestionList(filters: $filters) {
     totalNum questions { frontendId titleSlug translatedTitle lastSubmittedAt numSubmitted questionStatus } } }`,
@@ -13,6 +13,40 @@ const Q = {
   detail: `query($id: ID!) { submissionDetail(submissionId: $id) {
     id code timestamp lang runtime memory passedTestCaseCnt totalTestCaseCnt runtimePercentile memoryPercentile } }`,
 };
+
+const Q_COM = {
+  status: `query { userStatus { isSignedIn username } }`,
+  list: `query($offset: Int!, $limit: Int!, $lastKey: String, $questionSlug: String!) {
+    submissionList(offset: $offset, limit: $limit, lastKey: $lastKey, questionSlug: $questionSlug) {
+      lastKey hasNext submissions { id title titleSlug status statusDisplay lang langName runtime memory timestamp isPending } } }`,
+  detail: `query($id: Int!) { submissionDetails(submissionId: $id) {
+    code timestamp statusCode lang { name verboseName } runtimeDisplay memoryDisplay totalCorrect totalTestcases runtimePercentile memoryPercentile } }`,
+};
+
+const STATUS_NUM: Record<string, string> = {
+  "10": "AC", "11": "WA", "12": "MLE", "13": "OLE", "14": "TLE", "15": "RE", "16": "IE", "20": "CE",
+};
+const STATUS_DISPLAY: Record<string, string> = {
+  accepted: "AC",
+  "wrong answer": "WA",
+  "time limit exceeded": "TLE",
+  "memory limit exceeded": "MLE",
+  "output limit exceeded": "OLE",
+  "runtime error": "RE",
+  "compile error": "CE",
+  "internal error": "IE",
+};
+const CANONICAL_STATUS = new Set(["AC", "WA", "TLE", "MLE", "OLE", "RE", "CE", "IE"]);
+
+/** 把 leetcode.com / leetcode.cn 的判题状态统一成 AC / WA / TLE / MLE / OLE / RE / CE / IE */
+export function normalizeStatus(status: unknown, statusDisplay?: unknown): string {
+  const raw = status == null ? "" : String(status).trim();
+  if (CANONICAL_STATUS.has(raw)) return raw;
+  if (STATUS_NUM[raw]) return STATUS_NUM[raw];
+  const disp = statusDisplay == null ? "" : String(statusDisplay).trim().toLowerCase();
+  if (STATUS_DISPLAY[disp]) return STATUS_DISPLAY[disp];
+  return raw || (statusDisplay == null ? "" : String(statusDisplay).trim());
+}
 
 export type Transport = (query: string, variables: Record<string, unknown>) => Promise<any>;
 export interface ProgressItem { titleSlug: string; translatedTitle?: string; numSubmitted: number; lastSubmittedAt?: string }
@@ -28,9 +62,14 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * 被限流时先等一会儿再试，每次等的时间翻倍（默认 15、30、60、120 秒），还不行就抛 RateLimited。
  * onWait(秒数) 用来在界面上提示。
  */
-export function createLeetCode(transport: Transport, { gap = 1200, maxGap = 10000, backoff = 15000, retries = 4, onWait = (_s: number) => {} } = {}) {
+export function createLeetCode(
+  transport: Transport,
+  { site = "leetcode.cn" as LeetCodeSite, gap = 1200, maxGap = 10000, backoff = 15000, retries = 4, onWait = (_s: number) => {} } = {},
+) {
   let last = 0;
   const cache = new Map<string, Promise<any>>();
+  const isCom = site === "leetcode.com";
+  const Q = isCom ? Q_COM : Q_CN;
   async function q(query: string, variables: Record<string, unknown>, { retries: max = retries } = {}) {
     for (let k = 0; ; k++) {
       const wait = last + gap - Date.now();
@@ -53,12 +92,14 @@ export function createLeetCode(transport: Transport, { gap = 1200, maxGap = 1000
     return cache.get(key)!;
   };
   return {
+    site,
     status: async (): Promise<{ isSignedIn: boolean; username: string }> => (await q(Q.status, {})).userStatus,
-    /** 做过的所有题（有提交记录的）。这个接口力扣限流很严，被限流时不等，直接抛出，调用方改成逐题查 */
+    /** 做过的所有题（有提交记录的）。leetcode.cn 用来按 slug 兜底改名题；leetcode.com 提交列表自带 titleSlug，无需调用 */
     progress: () => memo("progress", async () => {
+      if (isCom) return [] as ProgressItem[];
       const out: ProgressItem[] = [];
       for (let skip = 0; ; skip += 100) {
-        const p = (await q(Q.progress, { filters: { skip, limit: 100 } }, { retries: 0 })).userProgressQuestionList;
+        const p = (await q(Q_CN.progress, { filters: { skip, limit: 100 } }, { retries: 0 })).userProgressQuestionList;
         if (!p) throw new Error("读不到力扣的做题记录：确认已经登录 leetcode.cn");
         out.push(...p.questions);
         if (!p.questions.length || skip + 100 >= p.totalNum) return out;
@@ -73,21 +114,53 @@ export function createLeetCode(transport: Transport, { gap = 1200, maxGap = 1000
       const out: Sub[] = [];
       let lastKey: string | null = null;
       for (let offset = 0; offset < 10000; offset += 20) {
-        let l: { submissions: Sub[]; lastKey: string | null; hasNext: boolean };
+        let l: { submissions: any[] | null; lastKey: string | null; hasNext: boolean | null } | null;
         try {
           l = (await q(Q.list, { offset, limit: 20, lastKey, questionSlug: "" })).submissionList;
         } catch (e) {
           if (out.length && isRateLimited(e)) return { subs: out, complete: false };
           throw e;
         }
-        out.push(...l.submissions);
+        if (!l || !l.submissions) {
+          if (!out.length) throw new Error(isCom ? "读不到 LeetCode 的提交列表：确认已经登录 leetcode.com" : "读不到力扣的提交列表：确认已经登录 leetcode.cn");
+          break;
+        }
+        const batch: Sub[] = isCom
+          ? l.submissions.map((s) => ({
+            id: s.id,
+            title: s.title,
+            titleSlug: s.titleSlug,
+            status: normalizeStatus(s.status, s.statusDisplay),
+            statusDisplay: s.statusDisplay,
+            lang: s.lang,
+            langVerboseName: s.langName || s.langVerboseName,
+            runtime: s.runtime,
+            memory: s.memory,
+            timestamp: s.timestamp,
+            isPending: s.isPending,
+          }))
+          : l.submissions;
+        out.push(...batch);
         onPage(out.length);
         lastKey = l.lastKey;
         if (!l.hasNext || !l.submissions.length) break;
       }
       return { subs: out, complete: true };
     }),
-    detail: (id: string | number) => memo(`detail:${id}`, async (): Promise<Detail> => (await q(Q.detail, { id: String(id) })).submissionDetail),
+    detail: (id: string | number) => memo(`detail:${id}`, async (): Promise<Detail> => {
+      if (!isCom) return (await q(Q_CN.detail, { id: String(id) })).submissionDetail;
+      const d = (await q(Q_COM.detail, { id: Number(id) })).submissionDetails;
+      return {
+        code: d?.code ?? null,
+        lang: d?.lang?.name,
+        runtime: d?.runtimeDisplay ?? undefined,
+        memory: d?.memoryDisplay ?? undefined,
+        passedTestCaseCnt: d?.totalCorrect ?? undefined,
+        totalTestCaseCnt: d?.totalTestcases ?? undefined,
+        runtimePercentile: d?.runtimePercentile ?? undefined,
+        memoryPercentile: d?.memoryPercentile ?? undefined,
+      };
+    }),
   };
 }
 export type LeetCode = ReturnType<typeof createLeetCode>;

@@ -33,7 +33,7 @@ function ThemeSwitch() {
       }
     } catch { /* 存不了就照旧 */ }
   }, [setTheme]);
-  if (!mounted) return <div aria-hidden className="size-9" />;
+  if (!mounted) return <div aria-hidden className="size-9 md:size-8" />;
   const dark = resolvedTheme === "dark";
   const next = dark ? "light" : "dark";
   const follows = theme === "system";
@@ -54,13 +54,13 @@ export function SiteHeader() {
   const isEn = locale === "en";
   const { ready } = useProgress();
   const inLearn = pathname.startsWith("/learn") || pathname.startsWith("/en/learn");
-  const inSync = pathname.startsWith("/sync");
+  const inSync = pathname.startsWith("/sync") || pathname.startsWith("/en/sync");
   const targetLocale = isEn ? "zh" : "en";
 
   return (
     <header className="sticky top-0 z-40 border-b border-separator bg-background/75 backdrop-blur-xl">
       <div className="site-header-inner mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
-        <NextLink aria-label={isEn ? "CodingDance Home" : "Hot 100"} className="group flex items-center gap-3 no-underline" href={localePath("/", locale)}>
+        <NextLink aria-label={isEn ? "CodingDance Home" : "Hot 100"} className="group flex items-center gap-3 no-underline" href={localePath("/", locale)} prefetch={false}>
           <PixelLogo className="h-6 w-auto" />
           <span className="flex flex-col gap-1 leading-none">
             <PixelTitle cell={1.5} px={12} text={isEn ? "CodingDance" : "Hot 100"} weight={700} />
@@ -78,6 +78,7 @@ export function SiteHeader() {
               inLearn ? "bg-accent/10 text-accent" : "text-muted hover:text-foreground",
             )}
             href={localePath("/learn/", locale)}
+            prefetch={false}
           >
             <PixelTitle cell={1.5} px={12} text={isEn ? "Basics" : "基础"} weight={500} />
           </NextLink>
@@ -89,7 +90,8 @@ export function SiteHeader() {
                 "hidden items-center gap-1.5 rounded-lg px-2 py-1.5 no-underline transition-colors sm:inline-flex sm:px-2.5",
                 inSync ? "bg-accent/10 text-accent" : "text-muted hover:text-foreground",
               )}
-              href="/sync/"
+              href={localePath("/sync/", locale)}
+              prefetch={false}
             >
               <PixelTitle cell={1.5} px={12} text={isEn ? "Sync" : "同步"} weight={500} />
             </NextLink>
@@ -98,6 +100,7 @@ export function SiteHeader() {
             aria-label={isEn ? "Switch to Chinese" : "Switch to English"}
             className="font-pixel inline-flex h-8 items-center rounded-lg px-2 text-[11px] tracking-wider text-muted no-underline transition-colors hover:bg-surface-secondary hover:text-foreground"
             href={switchLocalePath(pathname, targetLocale)}
+            prefetch={false}
           >
             {isEn ? "中文" : "EN"}
           </NextLink>

@@ -1,6 +1,5 @@
 "use client";
 
-import { Chip } from "@heroui/react";
 import clsx from "clsx";
 
 import { levelLabel, statusLabel, useLocale } from "@/lib/i18n";
@@ -11,34 +10,40 @@ const LEVEL_COLOR = { 简单: "success", 中等: "warning", 困难: "danger" } a
 export function LevelChip({ level, size = "sm" }: { level: Level; size?: "sm" | "md" }) {
   const locale = useLocale();
   return (
-    <Chip color={LEVEL_COLOR[level]} size={size} variant="soft">
-      {levelLabel(level, locale)}
-    </Chip>
+    <span className={`chip chip--${LEVEL_COLOR[level]} chip--${size} chip--soft`} data-slot="chip">
+      <span className="chip__label" data-slot="chip-label">
+        {levelLabel(level, locale)}
+      </span>
+    </span>
   );
 }
 
-const TIER_STYLE: Record<Tier, { color: "accent" | "default" | "warning" | "success" | "danger"; variant: "primary" | "soft" | "secondary" }> = {
+const TIER_STYLE: Record<Tier, { color: "accent" | "default" | "warning" | "success" | "danger"; variant: "primary" | "soft" | "secondary" | "tertiary" }> = {
   "Hot 20": { color: "danger", variant: "primary" },
   P0: { color: "accent", variant: "primary" },
   P1: { color: "accent", variant: "soft" },
   P2: { color: "default", variant: "secondary" },
-  P3: { color: "default", variant: "tertiary" as "secondary" },
+  P3: { color: "default", variant: "tertiary" },
 };
 
 export function TierChip({ tier, size = "sm" }: { tier: Tier; size?: "sm" | "md" }) {
   const s = TIER_STYLE[tier];
   return (
-    <Chip color={s.color} size={size} variant={s.variant}>
-      {tier}
-    </Chip>
+    <span className={`chip chip--${s.color} chip--${size} chip--${s.variant}`} data-slot="chip">
+      <span className="chip__label" data-slot="chip-label">
+        {tier}
+      </span>
+    </span>
   );
 }
 
 export function TopicChip({ topic, size = "sm" }: { topic: string; size?: "sm" | "md" }) {
   return (
-    <Chip size={size} variant="secondary">
-      {topic}
-    </Chip>
+    <span className={`chip chip--default chip--${size} chip--secondary`} data-slot="chip">
+      <span className="chip__label" data-slot="chip-label">
+        {topic}
+      </span>
+    </span>
   );
 }
 

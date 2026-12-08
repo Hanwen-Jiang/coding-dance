@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 
 import { ChevronDown, ExternalIcon } from "@/components/icons";
 import { PixelIcon, PixelTitle, StatusPixel } from "@/components/pixel";
-import { statusLabel, useLocale } from "@/lib/i18n";
+import { localePath, statusLabel, useLocale } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 import { setupHref } from "@/lib/setup";
 import type { Status } from "@/lib/types";
@@ -24,9 +24,8 @@ export function AccountButton() {
   const locale = useLocale();
   const isEn = locale === "en";
   const router = useRouter();
-  if (loading) return <span aria-hidden className="h-8 w-16" />;
-  if (!session?.configured) return null;
-  if (!session.user) {
+  if (!loading && !session?.configured) return null;
+  if (loading || !session?.user) {
     return (
       <a className="no-underline" href={loginHref()}>
         <Button size="sm" variant="outline">
@@ -41,8 +40,8 @@ export function AccountButton() {
   const repoUrl = session.repo?.url ?? `https://github.com/${u.login}`;
   const act = (key: React.Key) => {
     if (key === "repo") window.open(repoUrl, "_blank", "noopener");
-    else if (key === "sync") router.push("/sync/");
-    else if (key === "setup") router.push(setupHref());
+    else if (key === "sync") router.push(localePath("/sync/", locale));
+    else if (key === "setup") router.push(setupHref(undefined, locale));
     else if (key === "logout") logout();
   };
   return (
@@ -106,9 +105,10 @@ export function LoginButton({ size, className }: { size?: "sm" | "md" | "lg"; cl
 export function LoginHint() {
   const { loading, session } = useProgress();
   const isEn = useLocale() === "en";
-  if (loading || !session?.configured || session.user) return null;
+  if (!loading && (!session?.configured || session.user)) return null;
+  const repoName = session?.repoName ?? "hot100-progress";
   return (
-    <Card className="reveal p-5 sm:px-6">
+    <Card className="p-5 sm:px-6">
       {/* 说明至少要 18rem 宽：放不下按钮时按钮换到下一行（手机上占满一行），不再把说明挤成一两个字一行 */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex min-w-0 grow basis-72 items-start gap-4">
@@ -117,9 +117,9 @@ export function LoginHint() {
             <span className="text-base font-semibold">{isEn ? "Sign in to track your personal progress" : "登录后，这里显示你自己的进度"}</span>
             <span className="text-sm leading-6 text-muted">
               {isEn ? (
-                <>Your progress and solutions are stored in your own GitHub repository <span className="font-mono">{session.repoName}</span> (can be private).</>
+                <>Your progress and solutions are stored in your own GitHub repository <span className="font-mono">{repoName}</span> (can be private).</>
               ) : (
-                <>进度和题解存在你自己 GitHub 账号下的 <span className="font-mono">{session.repoName}</span> 仓库里，可以设成私有。</>
+                <>进度和题解存在你自己 GitHub 账号下的 <span className="font-mono">{repoName}</span> 仓库里，可以设成私有。</>
               )}
             </span>
           </div>
