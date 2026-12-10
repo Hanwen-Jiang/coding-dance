@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { JsonLd } from "@/components/json-ld";
 import { ProblemList } from "@/components/problem-list";
 import { getSeoIndex, languageAlternates, OG_IMAGE_URL, SITE_DEFAULT_TITLE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo-data";
+import { SITE_KEYWORDS_ZH } from "@/lib/seo-meta";
 
 export const metadata: Metadata = {
   alternates: {
@@ -27,7 +28,9 @@ export default function Home() {
       alternateName: "CodingDance 交互式算法学习平台",
       url: `${SITE_URL}/`,
       description: SITE_DESCRIPTION,
+      keywords: SITE_KEYWORDS_ZH.join(", "),
       inLanguage: "zh-CN",
+      publisher: { "@type": "Organization", name: SITE_NAME, url: `${SITE_URL}/` },
     },
     {
       "@context": "https://schema.org",

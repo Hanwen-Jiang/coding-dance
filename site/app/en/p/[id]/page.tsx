@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
+
 import { JsonLd } from "@/components/json-ld";
-import { ProblemView } from "@/components/problem-view";
+import { ProblemView, type SeoProblemFallback } from "@/components/problem-view";
 import { levelLabel } from "@/lib/i18n-shared";
 import { IDS } from "@/lib/ids";
+import { getSeoProblemEn, languageAlternates, OG_IMAGE_EN_URL, SITE_NAME, SITE_URL } from "@/lib/seo-data";
 import {
-  getSeoProblemEn,
-  languageAlternates,
-  OG_IMAGE_EN_URL,
-  SITE_NAME,
-  SITE_URL,
-} from "@/lib/seo-data";
+  buildProblemDescEn,
+  buildProblemKeywordsEn,
+  problemFullTitleEn,
+  problemTitleEn,
+  SOLUTION_LANGUAGES,
+} from "@/lib/seo-meta";
 
 export const dynamicParams = false;
 
@@ -25,30 +27,35 @@ export async function generateMetadata({
   const { id } = await params;
   const numId = Number(id);
   const p = getSeoProblemEn(numId);
-  const lvl = p ? levelLabel(p.level, "en") : "Algorithm";
-  const title = p
-    ? `${p.id}. ${p.name} (${lvl}) - Visualization & Solutions`
-    : `Problem #${id} - Visualization & Solutions`;
-  const desc = p
-    ? `${p.id}. ${p.name} (${lvl}, ${p.topic}): ${p.excerpt || "Step-by-step interactive visualization, layered hints, concise code, and complexity analysis."}`
-    : `Problem #${id} interactive algorithm visualization, layered hints, and multi-language solutions.`;
+  if (!p) {
+    return {
+      title: `Problem #${id} – Solutions`,
+      alternates: { canonical: `/en/p/${id}/`, languages: languageAlternates(`/p/${id}/`) },
+    };
+  }
+  const lvl = levelLabel(p.level, "en");
+  const title = problemTitleEn(p.id, p.name, lvl);
+  const fullTitle = problemFullTitleEn(p.id, p.name, lvl);
+  const desc = buildProblemDescEn(p.id, p.name, lvl, p.topic, p.excerpt, p.lede);
+  const keywords = buildProblemKeywordsEn(p.id, p.name, p.topic);
   return {
     title,
-    description: desc.slice(0, 165),
+    description: desc,
+    keywords,
     alternates: {
       canonical: `/en/p/${id}/`,
       languages: languageAlternates(`/p/${id}/`),
     },
     openGraph: {
       url: `/en/p/${id}/`,
-      title: `${title} · ${SITE_NAME}`,
-      description: desc.slice(0, 165),
-      images: [{ url: OG_IMAGE_EN_URL, width: 1200, height: 630, alt: title }],
+      title: fullTitle,
+      description: desc,
+      images: [{ url: OG_IMAGE_EN_URL, width: 1200, height: 630, alt: fullTitle }],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${title} · ${SITE_NAME}`,
-      description: desc.slice(0, 165),
+      title: fullTitle,
+      description: desc,
       images: [OG_IMAGE_EN_URL],
     },
   };
@@ -63,7 +70,11 @@ export default async function EnProblemPage({
   const numId = Number(id);
   const p = getSeoProblemEn(numId);
   const name = p ? `${p.id}. ${p.name}` : `Problem #${id}`;
-  const fallback = p
+  const lvl = p ? levelLabel(p.level, "en") : "Intermediate";
+  const desc = p ? buildProblemDescEn(p.id, p.name, lvl, p.topic, p.excerpt, p.lede) : name;
+  const keywords = p ? buildProblemKeywordsEn(p.id, p.name, p.topic) : [];
+
+  const fallback: SeoProblemFallback | undefined = p
     ? {
         id: p.id,
         name: p.name,
@@ -73,8 +84,17 @@ export default async function EnProblemPage({
         excerpt: p.excerpt,
         slug: p.slug,
         relatedTopics: p.relatedTopics,
+        h1: p.h1,
+        lede: p.lede,
+        hints: p.hints,
+        points: p.points,
+        methods: p.methods,
+        prev: p.prev,
+        next: p.next,
+        sameTopicProblems: p.sameTopicProblems,
       }
     : undefined;
+
   const ld = [
     {
       "@context": "https://schema.org",
@@ -88,11 +108,17 @@ export default async function EnProblemPage({
       "@context": "https://schema.org",
       "@type": "LearningResource",
       name,
-      description: p?.excerpt || name,
+      description: desc,
+      keywords: keywords.join(", "),
+      about: p?.topic ?? "Algorithms",
+      teaches: p?.hints.map((h) => h.t) ?? [],
+      programmingLanguage: SOLUTION_LANGUAGES,
       url: `${SITE_URL}/en/p/${id}/`,
       inLanguage: "en",
-      educationalLevel: p ? levelLabel(p.level, "en") : "Intermediate",
+      educationalLevel: lvl,
       learningResourceType: "Interactive Visualization",
+      isAccessibleForFree: true,
+      provider: { "@type": "Organization", name: SITE_NAME, url: `${SITE_URL}/` },
     },
   ];
   return (

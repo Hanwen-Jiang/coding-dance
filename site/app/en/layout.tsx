@@ -9,6 +9,7 @@ import {
   SITE_NAME,
   SITE_URL,
 } from "@/lib/seo-data";
+import { SITE_KEYWORDS_EN } from "@/lib/seo-meta";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -18,18 +19,18 @@ export const metadata: Metadata = {
     template: "%s · CodingDance",
   },
   description: SITE_EN_DESCRIPTION,
-  keywords: [
-    "CodingDance",
-    "algorithm visualization",
-    "data structures",
-    "coding interview",
-    "step-by-step visualization",
-    "LeetCode",
-    "Python",
-    "C++",
-    "Java",
-    "JavaScript",
-  ],
+  keywords: SITE_KEYWORDS_EN,
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-snippet": -1,
+      "max-image-preview": "large",
+      "max-video-preview": -1,
+    },
+  },
   icons: {
     icon: [
       { url: "/favicon.svg", type: "image/svg+xml" },

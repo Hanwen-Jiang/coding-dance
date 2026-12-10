@@ -10,6 +10,7 @@ import {
   SITE_NAME,
   SITE_URL,
 } from "@/lib/seo-data";
+import { SITE_KEYWORDS_EN } from "@/lib/seo-meta";
 
 export const metadata: Metadata = {
   title: { absolute: SITE_EN_TITLE },
@@ -36,6 +37,8 @@ export default function EnHomePage() {
       url: `${SITE_URL}/en/`,
       inLanguage: "en",
       description: SITE_EN_DESCRIPTION,
+      keywords: SITE_KEYWORDS_EN.join(", "),
+      publisher: { "@type": "Organization", name: SITE_NAME, url: `${SITE_URL}/` },
     },
     {
       "@context": "https://schema.org",

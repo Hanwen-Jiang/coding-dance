@@ -146,7 +146,7 @@ body:has(.practice-shell--focus) .problem-bubble { display: none; }
 .practice-console { display: flex; flex: 0 0 var(--practice-console-size, 40%); flex-direction: column; min-height: 96px; overflow: hidden; }
 .practice-console-tabs { display: flex; flex-shrink: 0; align-items: center; height: 30px; padding: 0 4px 0 6px; border-bottom: 1px solid var(--separator); background: color-mix(in oklch, var(--foreground) 2.5%, var(--surface)); }
 .practice-console-segment { height: 24px; min-height: 24px; padding: 2px; }
-.practice-console-segment [role="radio"] { height: 20px; min-height: 20px; padding: 0 8px; font-size: 12px; }
+.practice-console-segment [role="radio"], .practice-console-segment [data-slot="segment-item"] { height: 20px; min-height: 20px; padding: 0 8px; font-size: 12px; }
 .practice-console-body { display: flex; flex: 1 1 auto; flex-direction: column; gap: 8px; min-height: 0; overflow: auto; padding: 8px 10px 10px; }
 /* 状态栏 */
 .practice-statusbar { display: flex; flex-shrink: 0; align-items: center; gap: 10px; height: 24px; padding: 0 4px 0 10px; border-top: 1px solid var(--separator); background: color-mix(in oklch, var(--foreground) 2.5%, var(--surface)); color: var(--muted); font-size: 11px; }

@@ -14,8 +14,22 @@ import { SolutionCode } from "@/components/solution-code";
 import { TierChip } from "@/components/tags";
 import { apiPath, localePath, topicKindInfo, useLocale } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
-import type { ProblemSummary, TopicDetail, TopicSection, TopicSummary } from "@/lib/types";
+import { topicFullTitleEn, topicFullTitleZh } from "@/lib/seo-meta";
+import type { ProblemLink, ProblemSummary, TopicDetail, TopicLink, TopicSection, TopicSummary } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
+
+export interface SeoTopicFallback extends TopicSummary {
+  richSections?: {
+    key: string;
+    t: string;
+    body: string[];
+    points: { t: string; body: string }[];
+    codeTitles: string[];
+  }[];
+  relatedProblems?: ProblemLink[];
+  prev?: TopicLink | null;
+  next?: TopicLink | null;
+}
 
 function SectionTitle({ id, n, children, en }: { id: string; n: number; children: React.ReactNode; en: string }) {
   return (
@@ -154,12 +168,101 @@ function TopicFallbackHeader({ fallback }: { fallback: TopicSummary }) {
   );
 }
 
-function Loading({ fallback }: { fallback?: TopicSummary }) {
+function TopicFallbackBody({ fallback }: { fallback: SeoTopicFallback }) {
+  const locale = useLocale();
+  const isEn = locale === "en";
+  const sections = fallback.richSections;
+  return (
+    <article className="flex flex-col gap-10">
+      {sections && sections.length > 0 && (
+        <div className="flex flex-col gap-8">
+          {sections.map((sec, i) => (
+            <section key={sec.key} className="flex flex-col gap-3 border-t border-separator pt-6">
+              <h2 className="text-lg font-bold">
+                {i + 1}. {sec.t}
+              </h2>
+              {sec.body.length > 0 && (
+                <div className="hint-text flex max-w-3xl flex-col gap-2.5 text-[15px] leading-7 text-foreground/90">
+                  {sec.body.map((p, j) => (
+                    <p key={j} dangerouslySetInnerHTML={{ __html: p }} />
+                  ))}
+                </div>
+              )}
+              {sec.codeTitles.length > 0 && (
+                <p className="text-xs text-muted">
+                  {isEn ? "Templates (6 languages): " : "六语言代码模板："}
+                  {sec.codeTitles.join(" · ")}
+                </p>
+              )}
+              {sec.points.length > 0 && (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {sec.points.map((pt, j) => (
+                    <Card key={j} className="gap-1.5 p-4">
+                      <h3 className="text-sm font-semibold">{pt.t}</h3>
+                      <p className="hint-text text-sm leading-6 text-muted" dangerouslySetInnerHTML={{ __html: pt.body }} />
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </section>
+          ))}
+        </div>
+      )}
+
+      {fallback.relatedProblems && fallback.relatedProblems.length > 0 && (
+        <section className="flex flex-col gap-3 border-t border-separator pt-6">
+          <h2 className="text-lg font-bold">{isEn ? "Related Problems" : "相关热题"}</h2>
+          <div className="flex flex-wrap gap-2.5 text-sm">
+            {fallback.relatedProblems.map((p) => (
+              <NextLink
+                key={p.id}
+                className="rounded-xl border border-border bg-surface/60 px-3 py-1.5 no-underline transition hover:border-accent hover:text-accent"
+                href={localePath(`/p/${p.id}/`, locale)}
+              >
+                {p.id}. {p.name}
+              </NextLink>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <nav
+        aria-label={isEn ? "Topic navigation" : "专题导航"}
+        className="flex flex-wrap items-center justify-between gap-3 border-t border-separator pt-6 text-xs text-muted"
+      >
+        <div className="flex flex-wrap items-center gap-4">
+          {fallback.prev && (
+            <NextLink className="no-underline hover:text-accent" href={localePath(`/learn/${fallback.prev.slug}/`, locale)}>
+              {isEn ? `← ${fallback.prev.name}` : `← 上一个专题：${fallback.prev.name}`}
+            </NextLink>
+          )}
+          <NextLink className="no-underline hover:text-accent" href={localePath("/learn/", locale)}>
+            {isEn ? "All Topics" : "全部基础专题"}
+          </NextLink>
+          <NextLink className="no-underline hover:text-accent" href={localePath("/", locale)}>
+            {isEn ? "Problem List" : "热题 100 列表"}
+          </NextLink>
+        </div>
+        {fallback.next && (
+          <NextLink className="no-underline hover:text-accent" href={localePath(`/learn/${fallback.next.slug}/`, locale)}>
+            {isEn ? `${fallback.next.name} →` : `下一个专题：${fallback.next.name} →`}
+          </NextLink>
+        )}
+      </nav>
+    </article>
+  );
+}
+
+function Loading({ fallback }: { fallback?: SeoTopicFallback }) {
   if (fallback) {
     return (
       <div className="flex flex-col gap-8 pt-8" aria-busy>
         <TopicFallbackHeader fallback={fallback} />
-        <PixelLoader label="LOADING" />
+        <TopicFallbackBody fallback={fallback} />
+        <div aria-hidden className="flex items-center gap-3 py-2">
+          <Skel className="h-3 w-24" />
+          <Skel className="h-3 w-40" />
+        </div>
       </div>
     );
   }
@@ -176,7 +279,7 @@ function Loading({ fallback }: { fallback?: TopicSummary }) {
   );
 }
 
-export function TopicView({ slug, seoFallback }: { slug: string; seoFallback?: TopicSummary }) {
+export function TopicView({ slug, seoFallback }: { slug: string; seoFallback?: SeoTopicFallback }) {
   const locale = useLocale();
   const isEn = locale === "en";
   const { data: d, error, loading } = useApi<TopicDetail>(apiPath(`/api/topic/${slug}`, locale));
@@ -184,9 +287,7 @@ export function TopicView({ slug, seoFallback }: { slug: string; seoFallback?: T
 
   useEffect(() => {
     if (d) {
-      document.title = isEn
-        ? `${d.topic.name} - Data Structures & Algorithms · CodingDance`
-        : `${d.topic.name} - 数据结构与算法基础 · CodingDance`;
+      document.title = isEn ? topicFullTitleEn(d.topic.name) : topicFullTitleZh(d.topic.name);
     }
   }, [d, isEn]);
 

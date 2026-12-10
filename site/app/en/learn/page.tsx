@@ -8,28 +8,26 @@ import {
   SITE_NAME,
   SITE_URL,
 } from "@/lib/seo-data";
-
-const TITLE = "Data Structures & Algorithms";
-const DESC =
-  "22 interactive guides covering fundamental data structures and classic algorithm templates with step-by-step visual walkthroughs and linked problems.";
+import { LEARN_DESC_EN, LEARN_KEYWORDS_EN, LEARN_TITLE_EN } from "@/lib/seo-meta";
 
 export const metadata: Metadata = {
-  title: TITLE,
-  description: DESC,
+  title: LEARN_TITLE_EN,
+  description: LEARN_DESC_EN,
+  keywords: LEARN_KEYWORDS_EN,
   alternates: {
     canonical: "/en/learn/",
     languages: languageAlternates("/learn/"),
   },
   openGraph: {
     url: "/en/learn/",
-    title: `${TITLE} · ${SITE_NAME}`,
-    description: DESC,
-    images: [{ url: OG_IMAGE_EN_URL, width: 1200, height: 630, alt: TITLE }],
+    title: `${LEARN_TITLE_EN} · ${SITE_NAME}`,
+    description: LEARN_DESC_EN,
+    images: [{ url: OG_IMAGE_EN_URL, width: 1200, height: 630, alt: LEARN_TITLE_EN }],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${TITLE} · ${SITE_NAME}`,
-    description: DESC,
+    title: `${LEARN_TITLE_EN} · ${SITE_NAME}`,
+    description: LEARN_DESC_EN,
     images: [OG_IMAGE_EN_URL],
   },
 };
@@ -48,11 +46,13 @@ export default function EnLearnPage() {
     {
       "@context": "https://schema.org",
       "@type": "CollectionPage",
-      name: TITLE,
-      description: DESC,
+      name: LEARN_TITLE_EN,
+      description: LEARN_DESC_EN,
+      keywords: LEARN_KEYWORDS_EN.join(", "),
       url: `${SITE_URL}/en/learn/`,
       inLanguage: "en",
       numberOfItems: topics.length,
+      isAccessibleForFree: true,
     },
   ];
   return (

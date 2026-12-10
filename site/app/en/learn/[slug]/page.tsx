@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
+
 import { JsonLd } from "@/components/json-ld";
 import { TopicView } from "@/components/topic-view";
 import { topicKindInfo } from "@/lib/i18n-shared";
+import { getSeoTopicDetailEn, languageAlternates, OG_IMAGE_EN_URL, SITE_NAME, SITE_URL } from "@/lib/seo-data";
 import {
-  getSeoTopicEn,
-  languageAlternates,
-  OG_IMAGE_EN_URL,
-  SITE_NAME,
-  SITE_URL,
-} from "@/lib/seo-data";
+  buildTopicDescEn,
+  buildTopicKeywordsEn,
+  SOLUTION_LANGUAGES,
+  topicFullTitleEn,
+  topicTitleEn,
+} from "@/lib/seo-meta";
 import { TOPIC_SLUGS } from "@/lib/topic-slugs";
 
 export const dynamicParams = false;
@@ -23,31 +25,40 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const t = getSeoTopicEn(slug);
-  const title = t
-    ? `${t.name} - Data Structures & Algorithms Visualization`
-    : `${slug} - Data Structures & Algorithms`;
-  const kind = t ? topicKindInfo(t.kind, "en").label : "Algorithm";
-  const desc = t
-    ? `${t.name} (${kind}): ${t.lede} Interactive visual walkthrough (${t.sections.length} sections) and ${t.related.length} related problems.`
-    : `Interactive algorithm visualization and core templates for ${slug}.`;
+  const t = getSeoTopicDetailEn(slug);
+  if (!t) {
+    return {
+      title: `${slug} – Visual Guide`,
+      alternates: { canonical: `/en/learn/${slug}/`, languages: languageAlternates(`/learn/${slug}/`) },
+    };
+  }
+  const kind = topicKindInfo(t.kind, "en").label;
+  const title = topicTitleEn(t.name);
+  const fullTitle = topicFullTitleEn(t.name);
+  const desc = buildTopicDescEn(t.name, kind, t.lede, t.sections.length, t.related.length);
+  const keywords = buildTopicKeywordsEn(
+    t.name,
+    kind,
+    t.sections.map((s) => s.t),
+  );
   return {
     title,
-    description: desc.slice(0, 165),
+    description: desc,
+    keywords,
     alternates: {
       canonical: `/en/learn/${slug}/`,
       languages: languageAlternates(`/learn/${slug}/`),
     },
     openGraph: {
       url: `/en/learn/${slug}/`,
-      title: `${title} · ${SITE_NAME}`,
-      description: desc.slice(0, 165),
-      images: [{ url: OG_IMAGE_EN_URL, width: 1200, height: 630, alt: title }],
+      title: fullTitle,
+      description: desc,
+      images: [{ url: OG_IMAGE_EN_URL, width: 1200, height: 630, alt: fullTitle }],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${title} · ${SITE_NAME}`,
-      description: desc.slice(0, 165),
+      title: fullTitle,
+      description: desc,
       images: [OG_IMAGE_EN_URL],
     },
   };
@@ -59,8 +70,11 @@ export default async function EnTopicPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const t = getSeoTopicEn(slug);
+  const t = getSeoTopicDetailEn(slug);
   const name = t ? t.name : slug;
+  const kind = t ? topicKindInfo(t.kind, "en").label : "Algorithm";
+  const desc = t ? buildTopicDescEn(t.name, kind, t.lede, t.sections.length, t.related.length) : name;
+  const keywords = t ? buildTopicKeywordsEn(t.name, kind, t.sections.map((s) => s.t)) : [];
   const ld = [
     {
       "@context": "https://schema.org",
@@ -75,11 +89,17 @@ export default async function EnTopicPage({
       "@context": "https://schema.org",
       "@type": "LearningResource",
       name,
-      description: t?.lede ?? name,
+      description: desc,
+      keywords: keywords.join(", "),
+      about: kind,
+      teaches: t?.sections.map((s) => s.t) ?? [],
+      programmingLanguage: SOLUTION_LANGUAGES,
       url: `${SITE_URL}/en/learn/${slug}/`,
       inLanguage: "en",
       educationalLevel: "Intermediate",
       learningResourceType: "Interactive Visualization",
+      isAccessibleForFree: true,
+      provider: { "@type": "Organization", name: SITE_NAME, url: `${SITE_URL}/` },
     },
   ];
   return (

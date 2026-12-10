@@ -97,12 +97,13 @@ export function SiteHeader() {
             </NextLink>
           )}
           <NextLink
-            aria-label={isEn ? "Switch to Chinese" : "Switch to English"}
-            className="font-pixel inline-flex h-8 items-center rounded-lg px-2 text-[11px] tracking-wider text-muted no-underline transition-colors hover:bg-surface-secondary hover:text-foreground"
+            aria-label={isEn ? "切换到中文" : "Switch to English"}
+            className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-muted no-underline transition-colors hover:bg-surface-secondary hover:text-foreground sm:px-2.5"
             href={switchLocalePath(pathname, targetLocale)}
             prefetch={false}
+            title={isEn ? "切换到中文" : "Switch to English"}
           >
-            {isEn ? "中文" : "EN"}
+            <PixelTitle cell={1.5} px={12} text={isEn ? "中文" : "EN"} weight={500} />
           </NextLink>
           <LangPicker />
           <ThemeSwitch />

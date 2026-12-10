@@ -484,7 +484,7 @@ export const ProgressMatrix = memo(function ProgressMatrix({ problems, count = 1
   const locale = useLocale();
   const n = problems?.length || count;
   return (
-    <div className="grid grid-cols-10 gap-0 sm:grid-cols-[repeat(20,minmax(0,1fr))] md:grid-cols-[repeat(25,minmax(0,1fr))]">
+    <div className="grid grid-cols-[repeat(20,minmax(0,1fr))] gap-[5px] sm:grid-cols-[repeat(25,minmax(0,1fr))] lg:grid-cols-[repeat(50,minmax(0,1fr))]">
       {Array.from({ length: n }, (_, i) => {
         const p = problems?.[i];
         const st = p ? statusLabel(p.status, locale) : "";
@@ -494,24 +494,16 @@ export const ProgressMatrix = memo(function ProgressMatrix({ problems, count = 1
             aria-hidden={!p}
             aria-label={p ? `${p.id}. ${p.name} (${st})` : undefined}
             className={clsx(
-              "matrix-cell flex h-6 items-center justify-center rounded-[4px] p-[3px] outline-none focus-visible:ring-2 focus-visible:ring-accent",
-              !p && "pointer-events-none",
+              "matrix-cell aspect-square rounded-[3px] outline-none focus-visible:ring-2 focus-visible:ring-accent",
+              p ? STATUS_TONE[p.status] : "skel pointer-events-none bg-foreground/10",
             )}
             href={p ? localePath(`/p/${p.id}/`, locale) : localePath("/", locale)}
             prefetch={false}
+            style={{ "--i": i } as React.CSSProperties}
             tabIndex={p ? undefined : -1}
             title={p && !cellProps ? `${p.id}. ${p.name} · ${st}` : undefined}
             {...(p && cellProps ? cellProps(p) : {})}
-          >
-            <span
-              aria-hidden
-              className={clsx(
-                "matrix-dot block h-full w-full rounded-[3px]",
-                p ? STATUS_TONE[p.status] : "skel bg-foreground/10",
-              )}
-              style={{ "--i": i } as React.CSSProperties}
-            />
-          </NextLink>
+          />
         );
       })}
     </div>

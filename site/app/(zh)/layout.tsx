@@ -4,26 +4,25 @@ import type { Metadata, Viewport } from "next";
 
 import { RootShell } from "@/components/root-shell";
 import { OG_IMAGE_URL, SITE_DEFAULT_TITLE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo-data";
+import { SITE_KEYWORDS_ZH } from "@/lib/seo-meta";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: SITE_NAME,
   title: { default: SITE_DEFAULT_TITLE, template: `%s · ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
-  keywords: [
-    "CodingDance",
-    "算法动画演示",
-    "数据结构与算法",
-    "在线刷题",
-    "交互式算法学习",
-    "多语言题解",
-    "在线代码调试",
-    "Python题解",
-    "Java题解",
-    "C++题解",
-    "Go题解",
-    "热题100",
-  ],
+  keywords: SITE_KEYWORDS_ZH,
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-snippet": -1,
+      "max-image-preview": "large",
+      "max-video-preview": -1,
+    },
+  },
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },

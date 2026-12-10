@@ -1,40 +1,27 @@
 "use client";
 
 import clsx from "clsx";
-import {
-  Children,
-  createContext,
-  isValidElement,
-  useCallback,
-  useContext,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type ReactNode,
-} from "react";
+import { createContext, useCallback, useContext, type Key, type ReactNode } from "react";
+import { SelectionIndicator } from "react-aria-components/SelectionIndicator";
+import { ToggleButton, ToggleButtonGroup } from "react-aria-components/ToggleButtonGroup";
 
 export type SegmentSize = "sm" | "md" | "lg";
 export type SegmentVariant = "default" | "ghost";
 
 interface SegmentCtx {
-  selectedKey: string | undefined;
   size: SegmentSize;
   variant: SegmentVariant;
-  select: (id: string) => void;
-  focusRelative: (currentId: string, delta: number | "first" | "last") => void;
-  register: (id: string, el: HTMLButtonElement | null) => void;
 }
 
-const Ctx = createContext<SegmentCtx | null>(null);
+const Ctx = createContext<SegmentCtx>({ size: "md", variant: "default" });
 
 export interface SegmentProps {
   "aria-label"?: string;
   "aria-labelledby"?: string;
   className?: string;
-  selectedKey?: string;
-  defaultSelectedKey?: string;
+  defaultSelectedKey?: Key;
+  selectedKey?: Key;
+  isDisabled?: boolean;
   size?: SegmentSize;
   variant?: SegmentVariant;
   onSelectionChange?: (key: string) => void;
@@ -42,190 +29,89 @@ export interface SegmentProps {
 }
 
 export interface SegmentItemProps {
-  id: string;
+  id: Key;
   isDisabled?: boolean;
   className?: string;
   children: ReactNode;
 }
 
-function collectEnabledIds(children: ReactNode): string[] {
-  const ids: string[] = [];
-  Children.forEach(children, (child) => {
-    if (!isValidElement<SegmentItemProps>(child)) return;
-    if (child.props?.id != null && !child.props.isDisabled) {
-      ids.push(String(child.props.id));
-    }
-  });
-  return ids;
+export interface SegmentSeparatorProps {
+  className?: string;
 }
 
 function SegmentRoot({
+  children,
   className,
-  selectedKey,
   defaultSelectedKey,
+  selectedKey,
+  isDisabled,
   size = "md",
   variant = "default",
   onSelectionChange,
-  children,
   ...aria
 }: SegmentProps) {
-  const [innerKey, setInnerKey] = useState(defaultSelectedKey);
-  const currentKey = selectedKey !== undefined ? String(selectedKey) : innerKey;
-
-  const listRef = useRef<HTMLDivElement>(null);
-  const itemsRef = useRef<Map<string, HTMLButtonElement>>(new Map());
-  const readyRef = useRef(false);
-  const [thumb, setThumb] = useState<{ x: number; y: number; w: number; h: number; animate: boolean } | null>(null);
-
-  const select = useCallback(
-    (id: string) => {
-      if (selectedKey === undefined) setInnerKey(id);
-      onSelectionChange?.(id);
+  const handleChange = useCallback(
+    (keys: Set<Key>) => {
+      const first = keys.values().next().value;
+      if (first != null) onSelectionChange?.(String(first));
     },
-    [onSelectionChange, selectedKey],
+    [onSelectionChange],
   );
-
-  const register = useCallback((id: string, el: HTMLButtonElement | null) => {
-    if (el) itemsRef.current.set(id, el);
-    else itemsRef.current.delete(id);
-  }, []);
-
-  const enabledIds = collectEnabledIds(children);
-
-  const focusRelative = useCallback(
-    (currentId: string, delta: number | "first" | "last") => {
-      if (!enabledIds.length) return;
-      const curIdx = enabledIds.indexOf(currentId);
-      const nextIdx =
-        delta === "first"
-          ? 0
-          : delta === "last"
-            ? enabledIds.length - 1
-            : (curIdx + delta + enabledIds.length) % enabledIds.length;
-      const targetId = enabledIds[nextIdx];
-      if (!targetId) return;
-      select(targetId);
-      itemsRef.current.get(targetId)?.focus();
-    },
-    [enabledIds, select],
-  );
-
-  const measure = useCallback(() => {
-    const list = listRef.current;
-    const active = currentKey !== undefined ? itemsRef.current.get(currentKey) : undefined;
-    if (!list || !active) {
-      setThumb(null);
-      return;
-    }
-    const animate = readyRef.current;
-    readyRef.current = true;
-    setThumb({
-      x: active.offsetLeft,
-      y: active.offsetTop,
-      w: active.offsetWidth,
-      h: active.offsetHeight,
-      animate,
-    });
-  }, [currentKey]);
-
-  useLayoutEffect(() => {
-    measure();
-  }, [measure, size, variant, children]);
-
-  useEffect(() => {
-    const list = listRef.current;
-    if (!list || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => measure());
-    ro.observe(list);
-    for (const el of itemsRef.current.values()) ro.observe(el);
-    return () => ro.disconnect();
-  }, [measure, children]);
 
   return (
-    <Ctx.Provider value={{ selectedKey: currentKey, size, variant, select, focusRelative, register }}>
-      <div
-        ref={listRef}
-        aria-orientation="horizontal"
+    <Ctx.Provider value={{ size, variant }}>
+      <ToggleButtonGroup
         className={clsx(
-          "cd-segment",
-          `cd-segment--${size}`,
-          variant === "ghost" && "cd-segment--ghost",
+          "segment",
+          size === "sm" && "segment--sm",
+          size === "lg" && "segment--lg",
+          variant === "ghost" && "segment--ghost",
           className,
         )}
-        data-fallback={thumb ? undefined : "true"}
         data-slot="segment"
-        role="radiogroup"
+        defaultSelectedKeys={defaultSelectedKey != null ? [String(defaultSelectedKey)] : undefined}
+        disallowEmptySelection
+        isDisabled={isDisabled}
+        orientation="horizontal"
+        selectedKeys={selectedKey != null ? [String(selectedKey)] : undefined}
+        selectionMode="single"
+        onSelectionChange={handleChange}
         {...aria}
       >
-        {thumb && (
-          <span
-            aria-hidden
-            className={clsx(
-              "cd-segment__indicator",
-              variant === "ghost" && "cd-segment__indicator--ghost",
-              thumb.animate && "cd-segment__indicator--anim",
-            )}
-            data-slot="segment-indicator"
-            style={{
-              width: `${thumb.w}px`,
-              height: `${thumb.h}px`,
-              transform: `translate3d(${thumb.x}px, ${thumb.y}px, 0)`,
-            }}
-          />
-        )}
         {children}
-      </div>
+      </ToggleButtonGroup>
     </Ctx.Provider>
   );
 }
 
-function SegmentItem({ id, isDisabled = false, className, children }: SegmentItemProps) {
-  const ctx = useContext(Ctx);
-  const selected = ctx?.selectedKey === String(id);
-  const size = ctx?.size ?? "md";
-  const variant = ctx?.variant ?? "default";
-
-  const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
-    if (!ctx || isDisabled) return;
-    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-      e.preventDefault();
-      ctx.focusRelative(String(id), 1);
-    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-      e.preventDefault();
-      ctx.focusRelative(String(id), -1);
-    } else if (e.key === "Home") {
-      e.preventDefault();
-      ctx.focusRelative(String(id), "first");
-    } else if (e.key === "End") {
-      e.preventDefault();
-      ctx.focusRelative(String(id), "last");
-    }
-  };
-
+function SegmentItem({ id, isDisabled, className, children }: SegmentItemProps) {
+  const { size, variant } = useContext(Ctx);
   return (
-    <button
-      ref={(el) => ctx?.register(String(id), el)}
-      aria-checked={selected}
+    <ToggleButton
       className={clsx(
-        "cd-segment__item",
-        `cd-segment__item--${size}`,
-        variant === "ghost" && "cd-segment__item--ghost",
+        "segment__item",
+        `segment__item--${size}`,
+        variant === "ghost" && "segment__item--ghost",
         className,
       )}
-      data-disabled={isDisabled ? "true" : undefined}
-      data-selected={selected ? "true" : undefined}
       data-slot="segment-item"
-      disabled={isDisabled}
-      role="radio"
-      tabIndex={selected ? 0 : -1}
-      type="button"
-      onClick={() => !isDisabled && ctx?.select(String(id))}
-      onKeyDown={onKeyDown}
+      id={String(id)}
+      isDisabled={isDisabled}
     >
-      <span aria-hidden className="cd-segment__separator" />
+      <SelectionIndicator
+        className={clsx("segment__indicator", variant === "ghost" && "segment__indicator--ghost")}
+        data-slot="segment-indicator"
+      />
       {children}
-    </button>
+    </ToggleButton>
   );
 }
 
-export const Segment = Object.assign(SegmentRoot, { Item: SegmentItem });
+function SegmentSeparator({ className }: SegmentSeparatorProps) {
+  return <span aria-hidden className={clsx("segment__separator", className)} data-slot="segment-separator" />;
+}
+
+export const Segment = Object.assign(SegmentRoot, {
+  Item: SegmentItem,
+  Separator: SegmentSeparator,
+});

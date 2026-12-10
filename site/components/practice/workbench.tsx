@@ -474,23 +474,28 @@ function PracticeSession({ problem, mode, language, onLanguageChange, chrome }: 
   const [cloud, setCloud] = useState<RemoteStatus | null>(null);
   const [cloudPopOpen, setCloudPopOpen] = useState(false);
   const cloudPopTimerRef = useRef<number | null>(null);
-  const openCloudPop = () => {
+  const cancelCloudPopTimer = () => {
     if (cloudPopTimerRef.current !== null) {
       window.clearTimeout(cloudPopTimerRef.current);
       cloudPopTimerRef.current = null;
     }
+  };
+  const openCloudPop = () => {
+    cancelCloudPopTimer();
     setCloudPopOpen(true);
   };
   const scheduleCloseCloudPop = () => {
-    if (cloudPopTimerRef.current !== null) window.clearTimeout(cloudPopTimerRef.current);
+    cancelCloudPopTimer();
     cloudPopTimerRef.current = window.setTimeout(() => {
       cloudPopTimerRef.current = null;
       setCloudPopOpen(false);
-    }, 160);
+    }, 220);
   };
-  useEffect(() => () => {
-    if (cloudPopTimerRef.current !== null) window.clearTimeout(cloudPopTimerRef.current);
-  }, []);
+  const handleCloudPopChange = (open: boolean) => {
+    cancelCloudPopTimer();
+    setCloudPopOpen(open);
+  };
+  useEffect(() => () => cancelCloudPopTimer(), []);
   useEffect(() => {
     if (!inCloud) return;
     let alive = true;
@@ -1564,7 +1569,7 @@ function PracticeSession({ problem, mode, language, onLanguageChange, chrome }: 
             ? "当前云端节点尚未更新该语言的实时 DAP 调试器（节点升级后即可使用）。"
             : "这门语言暂不支持单步调试。";
           return (
-            <Popover isOpen={cloudPopOpen} onOpenChange={setCloudPopOpen}>
+            <Popover isOpen={cloudPopOpen} onOpenChange={handleCloudPopChange}>
               <Button
                 aria-label={`云端运行${q ? `，今日剩余 ${q.remaining}/${q.limit} 次` : ""}（点击或悬停查看详情）`}
                 className="practice-status-where !h-5 !min-h-5 !gap-1.5 !rounded !px-1.5 !text-[11px] !font-normal text-muted hover:!text-foreground"
@@ -1587,14 +1592,16 @@ function PracticeSession({ problem, mode, language, onLanguageChange, chrome }: 
               </Button>
               <Popover.Content
                 className="w-72 max-w-[calc(100vw-24px)]"
+                isNonModal
+                offset={6}
                 onMouseEnter={openCloudPop}
                 onMouseLeave={scheduleCloseCloudPop}
                 placement="top start"
                 style={{ zIndex: 120 }}
               >
-                <Popover.Dialog className="flex flex-col gap-2.5 p-3">
+                <div className="popover__dialog flex flex-col gap-2.5 p-3">
                   <div className="flex items-center justify-between gap-2">
-                    <Popover.Heading className="text-xs font-semibold text-foreground">{langLabel} · 云端沙箱</Popover.Heading>
+                    <div className="popover__heading text-xs font-semibold text-foreground">{langLabel} · 云端沙箱</div>
                     {q && <span className="rounded bg-accent/10 px-1.5 py-0.5 text-[10px] font-medium text-accent">{q.founder ? "首批用户" : "免费版"}</span>}
                   </div>
                   {q ? (
@@ -1641,7 +1648,7 @@ function PracticeSession({ problem, mode, language, onLanguageChange, chrome }: 
                       改在浏览器里运行
                     </Button>
                   )}
-                </Popover.Dialog>
+                </div>
               </Popover.Content>
             </Popover>
           );

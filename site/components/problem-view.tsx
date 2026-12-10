@@ -29,7 +29,8 @@ import { PRACTICE_SAVED_EVENT } from "@/lib/practice/save-queue";
 import { usePrefs } from "@/lib/prefs";
 import { useProgress } from "@/lib/progress";
 import { setupHref } from "@/lib/setup";
-import type { Attempt, AttemptResult, HistoryFile, Level, ProblemDetail, Spec, Tier, TopicLink } from "@/lib/types";
+import { problemFullTitleEn, problemFullTitleZh } from "@/lib/seo-meta";
+import type { Attempt, AttemptResult, HistoryFile, Level, ProblemDetail, ProblemLink, Spec, Tier, TopicLink } from "@/lib/types";
 import { fetchApi, useApi } from "@/lib/use-api";
 
 export interface SeoProblemFallback {
@@ -41,6 +42,14 @@ export interface SeoProblemFallback {
   excerpt: string;
   slug: string | null;
   relatedTopics: TopicLink[];
+  h1?: string;
+  lede?: string;
+  hints?: { t: string; body: string[] }[];
+  points?: { t: string; body: string }[];
+  methods?: { t: string; note: string | null }[];
+  prev?: ProblemLink | null;
+  next?: ProblemLink | null;
+  sameTopicProblems?: ProblemLink[];
 }
 
 type NavDir = "prev" | "next";
@@ -595,25 +604,129 @@ function ProblemFallbackCard({ fallback }: { fallback: SeoProblemFallback }) {
   const locale = useLocale();
   const isEn = locale === "en";
   return (
-    <Card className="gap-3 p-5 sm:p-7">
-      <div className="flex flex-col gap-3">
-        {fallback.excerpt && <p className="text-[15px] leading-7 text-foreground/90">{fallback.excerpt}</p>}
-        <p className="text-xs leading-6 text-muted">
-          {isEn
-            ? "Includes progressive hints, step-by-step code-synced animation, solutions in Python / Java / C++ / Go / JavaScript / TypeScript, and an online 15-language runner & debugger."
-            : "包含分层提示、逐步代码高亮动画与 Python / Java / C++ / Go / JavaScript / TypeScript 六语言标准题解，支持浏览器及云端 15 语言在线运行调试。"}
-        </p>
-        <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-muted">
-          <NextLink className="no-underline hover:text-accent" href={localePath("/", locale)}>{isEn ? "All Problems" : "返回热题 100 列表"}</NextLink>
-          <NextLink className="no-underline hover:text-accent" href={localePath("/learn/", locale)}>{isEn ? "Data Structures & Algorithms" : "数据结构与算法基础"}</NextLink>
+    <article className="flex flex-col gap-6">
+      <Card className="gap-4 p-5 sm:p-7">
+        {fallback.excerpt && (
+          <section className="flex flex-col gap-2">
+            <h2 className="text-base font-semibold">{isEn ? "Problem Overview" : "题目描述"}</h2>
+            <p className="text-[15px] leading-7 text-foreground/90">{fallback.excerpt}</p>
+          </section>
+        )}
+        {(fallback.h1 || fallback.lede) && (
+          <section className="flex flex-col gap-2 border-t border-separator pt-4">
+            <h2 className="text-base font-semibold">
+              {fallback.h1 || (isEn ? "Core Intuition" : "核心思路")}
+            </h2>
+            {fallback.lede && (
+              <div
+                className="hint-text text-[15px] leading-7 text-foreground/90"
+                dangerouslySetInnerHTML={{ __html: fallback.lede }}
+              />
+            )}
+          </section>
+        )}
+        {fallback.hints && fallback.hints.length > 0 && (
+          <section className="flex flex-col gap-3 border-t border-separator pt-4">
+            <h2 className="text-base font-semibold">{isEn ? "Progressive Hints" : "分层思路提示"}</h2>
+            <ol className="flex flex-col gap-3">
+              {fallback.hints.map((h, i) => (
+                <li key={i} className="flex flex-col gap-1.5">
+                  <h3 className="text-sm font-semibold">
+                    {i + 1}. {h.t}
+                  </h3>
+                  <div className="hint-text flex flex-col gap-1.5 text-sm leading-6 text-muted">
+                    {h.body.map((b, j) => (
+                      <p key={j} dangerouslySetInnerHTML={{ __html: b }} />
+                    ))}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+        {fallback.points && fallback.points.length > 0 && (
+          <section className="flex flex-col gap-3 border-t border-separator pt-4">
+            <h2 className="text-base font-semibold">{isEn ? "Key Takeaways & Complexity" : "关键注意点与复杂度"}</h2>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {fallback.points.map((pt, i) => (
+                <div key={i} className="rounded-2xl border border-border bg-surface/60 p-3.5">
+                  <h3 className="text-sm font-semibold">{pt.t}</h3>
+                  <p
+                    className="hint-text mt-1 text-sm leading-6 text-muted"
+                    dangerouslySetInnerHTML={{ __html: pt.body }}
+                  />
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+        <section className="flex flex-col gap-2 border-t border-separator pt-4">
+          <h2 className="text-base font-semibold">
+            {isEn ? "Multi-Language Solutions & Interactive Runner" : "多语言题解与在线练习"}
+          </h2>
+          {fallback.methods && fallback.methods.length > 0 && (
+            <ul className="flex flex-col gap-1.5 text-sm leading-6 text-foreground/90">
+              {fallback.methods.map((m, i) => (
+                <li key={i}>
+                  <span className="font-medium">{m.t}</span>
+                  {m.note && (
+                    <span
+                      className="hint-text text-muted"
+                      dangerouslySetInnerHTML={{ __html: isEn ? ` — ${m.note}` : `：${m.note}` }}
+                    />
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="text-xs leading-6 text-muted">
+            {isEn
+              ? "Includes step-by-step code-synced animation, solutions in Python / Java / C++ / Go / JavaScript / TypeScript, and an online 15-language runner & debugger."
+              : "包含逐步代码高亮动画与 Python / Java / C++ / Go / JavaScript / TypeScript 六语言标准题解，支持浏览器及云端 15 语言在线运行调试。"}
+          </p>
+        </section>
+      </Card>
+
+      <nav
+        aria-label={isEn ? "Related navigation" : "相关题目与专题导航"}
+        className="flex flex-col gap-3 rounded-3xl border border-border bg-surface/50 p-4 text-xs text-muted sm:p-5"
+      >
+        {(fallback.prev || fallback.next) && (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {fallback.prev ? (
+              <NextLink className="no-underline hover:text-accent" href={localePath(`/p/${fallback.prev.id}/`, locale)}>
+                {isEn ? `← Prev: ${fallback.prev.id}. ${fallback.prev.name}` : `← 上一题：${fallback.prev.id}. ${fallback.prev.name}`}
+              </NextLink>
+            ) : (
+              <span />
+            )}
+            {fallback.next && (
+              <NextLink className="no-underline hover:text-accent" href={localePath(`/p/${fallback.next.id}/`, locale)}>
+                {isEn ? `Next: ${fallback.next.id}. ${fallback.next.name} →` : `下一题：${fallback.next.id}. ${fallback.next.name} →`}
+              </NextLink>
+            )}
+          </div>
+        )}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+          <NextLink className="no-underline hover:text-accent" href={localePath("/", locale)}>
+            {isEn ? "All Problems" : "返回热题 100 列表"}
+          </NextLink>
+          <NextLink className="no-underline hover:text-accent" href={localePath("/learn/", locale)}>
+            {isEn ? "Data Structures & Algorithms" : "数据结构与算法基础"}
+          </NextLink>
           {fallback.relatedTopics.map((t) => (
             <NextLink key={t.slug} className="no-underline hover:text-accent" href={localePath(`/learn/${t.slug}/`, locale)}>
               {t.name}
             </NextLink>
           ))}
+          {fallback.sameTopicProblems?.map((sp) => (
+            <NextLink key={sp.id} className="no-underline hover:text-accent" href={localePath(`/p/${sp.id}/`, locale)}>
+              {sp.id}. {sp.name}
+            </NextLink>
+          ))}
         </div>
-      </div>
-    </Card>
+      </nav>
+    </article>
   );
 }
 
@@ -678,13 +791,21 @@ function Loading({ fallback }: { fallback?: SeoProblemFallback }) {
             {fallback ? (
               <ProblemFallbackCard fallback={fallback} />
             ) : (
-              <Card className="gap-3 p-5 sm:p-7">
-                {["w-[92%]", "w-[84%]", "w-[88%]", "w-[60%]", "", "w-[30%]", "w-[72%]", "w-[80%]", "", "w-[30%]", "w-[66%]", "w-[50%]"].map((w, i) =>
-                  w ? <Skel key={i} className={`h-4 ${w}`} /> : <span key={i} className="h-2" />,
-                )}
-              </Card>
+              <>
+                <Card className="gap-3 p-5 sm:p-7">
+                  {["w-[92%]", "w-[84%]", "w-[88%]", "w-[60%]", "", "w-[30%]", "w-[72%]", "w-[80%]", "", "w-[30%]", "w-[66%]", "w-[50%]"].map((w, i) =>
+                    w ? <Skel key={i} className={`h-4 ${w}`} /> : <span key={i} className="h-2" />,
+                  )}
+                </Card>
+                <PixelLoader label="LOADING" />
+              </>
             )}
-            <PixelLoader label="LOADING" />
+            {fallback && (
+              <div aria-hidden className="flex items-center gap-3 py-2">
+                <Skel className="h-3 w-24" />
+                <Skel className="h-3 w-40" />
+              </div>
+            )}
           </div>
           {/* 正文够宽时右边的「本页」目录（规则和真实页面一样：problem-toc） */}
           <aside className="problem-toc">
@@ -1047,8 +1168,8 @@ function ProblemPage({ id, seoFallback }: { id: number; seoFallback?: SeoProblem
   useEffect(() => {
     if (d) {
       document.title = isEn
-        ? `${d.summary.id}. ${d.summary.name} (${levelLabel(d.summary.level, "en")}) - Algorithm Visualization & Solutions · CodingDance`
-        : `${d.summary.id}. ${d.summary.name}（${d.summary.level}）- 动画图解与六语言题解 · CodingDance`;
+        ? problemFullTitleEn(d.summary.id, d.summary.name, levelLabel(d.summary.level, "en"))
+        : problemFullTitleZh(d.summary.id, d.summary.name, d.summary.level);
     }
   }, [d, isEn]);
 
