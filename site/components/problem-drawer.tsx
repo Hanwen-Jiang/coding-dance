@@ -3,6 +3,7 @@
 import { Button, Chip, SearchField } from "@heroui/react";
 import clsx from "clsx";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { LevelPixels, StatusPixel } from "@/components/pixel";
 import { apiPath, useLocale } from "@/lib/i18n";
@@ -128,20 +129,22 @@ export function ProblemDrawer({
         <span className="hidden font-mono text-[10px] opacity-60 sm:inline">⌘K</span>
       </Button>
 
-      {open && (
-        <div
-          aria-label={isEn ? "Problem switcher" : "热题 100 选题列表"}
-          aria-modal="true"
-          className="fixed inset-0 z-[110] flex"
-          data-testid="problem-drawer"
-          role="dialog"
-        >
+      {open &&
+        typeof document !== "undefined" &&
+        createPortal(
           <div
-            aria-hidden
-            className="fixed inset-0 bg-black/40 backdrop-blur-[2px]"
-            onClick={() => setOpen(false)}
-          />
-          <div className="relative z-10 flex h-full w-[min(92vw,380px)] flex-col border-r border-border bg-surface shadow-2xl">
+            aria-label={isEn ? "Problem switcher" : "热题 100 选题列表"}
+            aria-modal="true"
+            className="fixed inset-0 z-[150] flex"
+            data-testid="problem-drawer"
+            role="dialog"
+          >
+            <div
+              aria-hidden
+              className="fixed inset-0 bg-black/40 backdrop-blur-[2px]"
+              onClick={() => setOpen(false)}
+            />
+            <div className="relative z-10 flex h-full w-[min(92vw,380px)] flex-col border-r border-border bg-surface shadow-2xl">
             <div className="flex items-center justify-between gap-2 border-b border-separator px-4 py-3">
               <div className="flex items-center gap-2">
                 <span className="font-pixel text-[11px] tracking-wider text-accent">HOT 100</span>
@@ -233,8 +236,9 @@ export function ProblemDrawer({
               )}
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body,
+        )}
     </>
   );
 }
