@@ -2,6 +2,8 @@
 
 import { Button, Chip, SearchField } from "@heroui/react";
 import clsx from "clsx";
+import { AnimatePresence, LazyMotion, domAnimation, useReducedMotion } from "motion/react";
+import * as m from "motion/react-m";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -34,12 +36,18 @@ export function ProblemDrawer({
   const locale = useLocale();
   const isEn = locale === "en";
   const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<DrawerFilter>("all");
   const { data } = useApi<IndexData>(apiPath("/api/problems", locale));
   const { statusOf, langsOf, ready } = useProgress();
   const activeItemRef = useRef<HTMLButtonElement>(null);
   const searchWrapRef = useRef<HTMLDivElement>(null);
+  const reducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -60,7 +68,7 @@ export function ProblemDrawer({
     if (!open) return;
     const t = window.setTimeout(() => {
       activeItemRef.current?.scrollIntoView({ block: "center" });
-      searchWrapRef.current?.querySelector("input")?.focus();
+      searchWrapRef.current?.querySelector("input")?.focus({ preventScroll: true });
     }, 60);
     return () => window.clearTimeout(t);
   }, [open]);
@@ -129,22 +137,41 @@ export function ProblemDrawer({
         <span className="hidden font-mono text-[10px] opacity-60 sm:inline">⌘K</span>
       </Button>
 
-      {open &&
-        typeof document !== "undefined" &&
+      {mounted &&
         createPortal(
-          <div
-            aria-label={isEn ? "Problem switcher" : "热题 100 选题列表"}
-            aria-modal="true"
-            className="fixed inset-0 z-[150] flex"
-            data-testid="problem-drawer"
-            role="dialog"
-          >
-            <div
-              aria-hidden
-              className="fixed inset-0 bg-black/40 backdrop-blur-[2px]"
-              onClick={() => setOpen(false)}
-            />
-            <div className="relative z-10 flex h-full w-[min(92vw,380px)] flex-col border-r border-border bg-surface shadow-2xl">
+          <LazyMotion features={domAnimation}>
+            <AnimatePresence>
+              {open && (
+                <div
+                  key="problem-drawer"
+                  aria-label={isEn ? "Problem switcher" : "热题 100 选题列表"}
+                  aria-modal="true"
+                  className="fixed inset-0 z-[150] flex"
+                  data-testid="problem-drawer"
+                  role="dialog"
+                >
+                  <m.div
+                    aria-hidden
+                    animate={{ opacity: 1, transition: { duration: reducedMotion ? 0.08 : 0.22, ease: "easeOut" } }}
+                    className="fixed inset-0 bg-black/40 backdrop-blur-[2px]"
+                    exit={{ opacity: 0, transition: { duration: reducedMotion ? 0.06 : 0.18, ease: "easeIn" } }}
+                    initial={{ opacity: 0 }}
+                    onClick={() => setOpen(false)}
+                  />
+                  <m.div
+                    animate={
+                      reducedMotion
+                        ? { opacity: 1, transition: { duration: 0.1, ease: "easeOut" } }
+                        : { x: 0, transition: { duration: 0.28, ease: [0.32, 0.72, 0, 1] } }
+                    }
+                    className="relative z-10 flex h-full w-[min(92vw,380px)] flex-col border-r border-border bg-surface shadow-2xl will-change-transform"
+                    exit={
+                      reducedMotion
+                        ? { opacity: 0, transition: { duration: 0.08, ease: "easeIn" } }
+                        : { x: "-100%", transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }
+                    }
+                    initial={reducedMotion ? { opacity: 0 } : { x: "-100%" }}
+                  >
             <div className="flex items-center justify-between gap-2 border-b border-separator px-4 py-3">
               <div className="flex items-center gap-2">
                 <span className="font-pixel text-[11px] tracking-wider text-accent">HOT 100</span>
@@ -234,9 +261,12 @@ export function ProblemDrawer({
                   })}
                 </ul>
               )}
-            </div>
-          </div>
-        </div>,
+                    </div>
+                  </m.div>
+                </div>
+              )}
+            </AnimatePresence>
+          </LazyMotion>,
           document.body,
         )}
     </>
