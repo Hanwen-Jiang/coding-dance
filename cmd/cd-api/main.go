@@ -91,16 +91,24 @@ func main() {
 		"progressRepo":    cfg.ProgressRepo,
 	})
 
+	drained := make(chan struct{})
 	go func() {
+		defer close(drained)
 		<-ctx.Done()
-		shutCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		shutCtx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 		defer cancel()
-		_ = httpSrv.Shutdown(shutCtx)
-		srv.Worker.FlushReady(context.Background())
+		if err := httpSrv.Shutdown(shutCtx); err != nil {
+			fmt.Fprintln(os.Stderr, "HTTP drain timed out")
+		}
+		// Git writes are durable and picked up by the next healthy replica.
+		srv.Worker.FlushReady(shutCtx)
 	}()
 
 	if err := httpSrv.Serve(ln); err != nil && err != http.ErrServerClosed {
 		fmt.Fprintln(os.Stderr, err.Error())
 		os.Exit(1)
 	}
+	// Serve returns as soon as Shutdown closes the listener. Keep dependencies
+	// alive until HTTP requests and the bounded final flush have finished.
+	<-drained
 }
