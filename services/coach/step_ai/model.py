@@ -45,6 +45,31 @@ def issue(out: Answer, req: Request) -> str:
         line = match.group(1) or match.group(2)
         if not req.code or len(line) > 6 or not 1 <= int(line) <= req.code[:6000].count("\n") + 1:
             return "unsupported_claim"
+    # The primary hint must stand on its own. Quick replies are user actions,
+    # never the only place where a diagnosis or complexity conclusion appears.
+    hint = out.hint.strip()
+    if req.intent == "acm_io" and req.failed_case and not req.failed_case.error:
+        expected = req.failed_case.expected.strip().splitlines()
+        actual = req.failed_case.actual.strip().splitlines()
+        if (
+            len(expected) > 1
+            and expected[1:] == actual
+            and not re.search(
+                r"首行|第一行|缺.*行|数量|个数|长度|first line|count|length|missing line", hint, re.IGNORECASE
+            )
+        ):
+            return "invalid_response"
+    if (
+        req.intent == "review"
+        and req.hint_level == "L4"
+        and not req.code_truncated
+        and req.code.strip()
+        and re.search(r"复杂度|complexity|worst.case", req.question, re.IGNORECASE)
+        and not re.search(
+            r"[Oo]\s*\(|[ΘΩ]|quadratic|linear|logarithmic|constant time|指数|平方|常数|线性|对数", hint
+        )
+    ):
+        return "invalid_response"
     return ""
 
 
@@ -63,6 +88,8 @@ def messages(req: Request, lesson: Lesson, name: str, extra: list[dict], memory:
         "Only claim a completed solution when full_pass is true. Do not equate example results with full acceptance.",
         "Keep the hint within 140 Chinese characters or 85 English words. Respond with JSON only.",
         'Schema: {"title":string,"hint":string,"next_steps":[string],"quick_replies":[string]}.',
+        "The hint itself must explain the observation and its consequence. Never put the main conclusion in quick_replies.",
+        "For a cost question, put the complexity and why in hint. For I/O, identify the exact line or formatting difference there.",
         "Do not add links. Use the same hint level for all fields.",
     ]
     content = {

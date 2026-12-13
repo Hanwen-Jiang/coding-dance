@@ -444,3 +444,39 @@ async def test_pruning_erases_old_details_and_preserves_consent(db):
     finally:
         await db.memory(subject, "erase")
         await provider.close()
+
+
+def test_quick_replies_cannot_replace_the_answer(catalog):
+    """Regression from the three approved December preview trials. No network calls."""
+    from step_ai.model import issue
+    from step_ai.tutor import rule
+    from step_ai.types import Answer
+
+    code = 'while "()" in s:\n    s=s.replace("()","")'
+    review = sample(
+        problem_id=20,
+        intent="review",
+        hint_level="L4",
+        code=code,
+        question="Worst-case time complexity across all passes?",
+    )
+    vague = Answer(
+        title="Time Complexity Analysis",
+        hint="Nested replacements",
+        next_steps=["Analyze loop iterations"],
+        quick_replies=["O(n^2) time", "O(n) space"],
+    )
+    assert issue(vague, review) == "invalid_response"
+    assert "O(n²)" in rule(review, catalog.lesson(20, "en")).hint
+    assert not issue(
+        Answer(title="Worst case", hint="Rebuilding a string for each nested pair costs O(n²)."), review
+    )
+    io = sample(
+        locale="zh",
+        intent="acm_io",
+        practice_mode="acm",
+        failed_case={"expected": "2\n0 1\n", "actual": "0 1\n"},
+    )
+    assert issue(Answer(title="输出格式调整", hint="检查输出格式"), io) == "invalid_response"
+    assert "第一行" in rule(io, catalog.lesson(1, "zh")).hint
+    assert not issue(Answer(title="输出", hint="第一行应先输出元素个数。"), io)
