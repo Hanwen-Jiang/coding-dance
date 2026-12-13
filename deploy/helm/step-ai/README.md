@@ -37,7 +37,7 @@ helm template preview deploy/helm/step-ai \
 
 以 release `preview` 为例，Go 端可配置 `STEP_GRPC_ADDR=preview-step-ai.learning.svc:8811`。私有 CA 配合 `STEP_GRPC_CA_FILE`，同名的 `STEP_SERVICE_TOKEN` 需与服务端保持一致。可选 `STEP_MEMORY_KEY` 仅交给 Go。代理、服务发现与证书需支持 HTTP/2 和 gRPC。启用前先核对 [gRPC 身份验证与 TLS](https://grpc.io/docs/guides/auth/)。
 
-- 默认 2 个 API 副本。每实例有独立连接池和并发预算，扩容时同时检查数据库最大连接数、模型额度与 Kafka 分区数。就绪探针检查当前题库版本，存活探针只看进程。
+- 默认 2 个 API 副本。副本数大于 1 时启用 PodDisruptionBudget。多节点可用时按需开启 `spreadAcrossNodes=true`，滚动发布根据 `pod-template-hash` 对每个版本单独计算分布，退出前预留 6 秒供路由更新。每实例有独立连接池和并发预算，扩容时同时检查数据库最大连接数、模型额度与 Kafka 分区数。就绪探针检查当前题库版本，存活探针只看进程。
 - 按命名空间的网络策略限制 8811 的调用者和 8810 的运维访问。指标按 Pod 抓取 `https://<Pod>:8810/metrics`，使用与证书匹配的服务名称以及独立抓取令牌。可导入 [Grafana 面板](../../observability/step.json)。未连接数据源时图表为空。
 - 默认北京时间 04:15 运行 [清理 CronJob](https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/)，禁止任务重叠。清理旧记录前核对保留期。无 Kafka 的环境可一直关闭 sampler。只有开启保存链路，才有可供抽样的练习事件。
 - 更新 Secret、服务端证书或 CA 后滚动重启对应进程。回退可先把 Pages 的 `companion` 组指回旧路径，再恢复前一镜像。旧版索引保留，部署脚本不会删除业务数据。变更数据库列定义时应另做向后兼容迁移。

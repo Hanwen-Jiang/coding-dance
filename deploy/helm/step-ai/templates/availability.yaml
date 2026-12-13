@@ -1,0 +1,12 @@
+{{- if gt (int .Values.replicas) 1 }}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "step.name" . }}
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      {{- include "step.labels" . | nindent 6 }}
+      app.kubernetes.io/component: server
+{{- end }}

@@ -72,9 +72,15 @@ jobs:
         run: |
           docker compose -f deploy/local/compose.yaml --profile ai config --quiet
           helm lint --strict deploy/helm/step-ai
-          helm template test deploy/helm/step-ai --set sampler.enabled=true --set model.enabled=true --set sampler.caSecret=broker-root > "$RUNNER_TEMP/step-k8s.yaml"
-          uv run --no-project --with pyyaml --with kubernetes-validate python - "$RUNNER_TEMP/step-k8s.yaml" <<'PY'
-          import kubernetes_validate as kube, sys, yaml
+          helm lint --strict deploy/helm/step-ai -f deploy/helm/step-ai/values-preview.yaml
+          python deploy/preview/validate.py
+          bash -n deploy/preview/rehearse.sh
+          python deploy/preview/render.py --phase 4 --replicas 2 --data-node node-b --edge-node node-a --api-image example.invalid/api:test --origin https://step.codingdance-step-preview.pages.dev > "$RUNNER_TEMP/preview.json"
+          helm template test deploy/helm/step-ai --set spreadAcrossNodes=true --set sampler.enabled=true --set model.enabled=true --set sampler.caSecret=broker-root > "$RUNNER_TEMP/step-k8s.yaml"
+          uv run --no-project --with pyyaml --with kubernetes-validate python - "$RUNNER_TEMP/step-k8s.yaml" "$RUNNER_TEMP/preview.json" <<'PY'
+          import json, kubernetes_validate as kube, sys, yaml
+          for obj in json.load(open(sys.argv[2]))["items"]:
+              kube.validate(obj, "1.32.0", strict=True)
           for obj in yaml.safe_load_all(open(sys.argv[1])):
               if obj:
                   kube.validate(obj, "1.32.0", strict=True)
@@ -113,8 +119,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
       - run: npm install --no-audit --no-fund
       - run: npm run build
+      - name: Verify the isolated preview build without network calls
+        working-directory: .
+        run: |
+          python3 deploy/preview/prepare-pages.py "$RUNNER_TEMP/step-preview"
+          node deploy/preview/check-pages.mjs "$RUNNER_TEMP/step-preview"
       - name: Local runner and coach
         run: |
           export CHROME_PATH="$(command -v google-chrome)"

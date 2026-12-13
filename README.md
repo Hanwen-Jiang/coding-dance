@@ -15,6 +15,7 @@
 - [独立 AI 服务、gRPC、PostgreSQL 检索和账号记忆](services/coach/README.md)
 - [本机离线评测与只读 MCP 工具](tools/coach/README.md)
 - [首发资源分配、切流和回退](docs/step-rollout.md)
+- [独立预览部署、四阶段验收和故障演练](deploy/preview/README.md)
 - [小步的容器构建与 Helm 部署](deploy/helm/step-ai/README.md)
 
 ## 资源仓和进度仓

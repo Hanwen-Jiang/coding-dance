@@ -5,6 +5,7 @@ metadata:
   labels: {{- include "step.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.replicas }}
+  minReadySeconds: 4
   strategy:
     rollingUpdate:
       maxUnavailable: 0
@@ -20,11 +21,26 @@ spec:
         app.kubernetes.io/component: server
     spec:
       {{- include "step.security" . | nindent 6 }}
+      {{- if .Values.spreadAcrossNodes }}
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          matchLabelKeys: [pod-template-hash]
+          labelSelector:
+            matchLabels:
+              {{- include "step.labels" . | nindent 14 }}
+              app.kubernetes.io/component: server
+      {{- end }}
       terminationGracePeriodSeconds: 25
       containers:
         - name: tutor
           {{- include "step.container" . | nindent 10 }}
           args: ["serve"]
+          lifecycle:
+            preStop:
+              exec:
+                command: ["python", "-c", "import time; time.sleep(6)"]
           ports:
             - {name: https, containerPort: 8810}
             - {name: grpc, containerPort: 8811}
