@@ -66,7 +66,7 @@ func (h *Hydrator) EnsureHydrated(ctx context.Context, sess *Session) error {
 	if ok, err := h.Store.IsHydrated(ctx, sess.Login); err == nil && ok {
 		return nil
 	}
-	return h.rehydrateLocked(ctx, sess)
+	return h.rehydrateLocked(ctx, sess, true)
 }
 
 func (h *Hydrator) Rehydrate(ctx context.Context, sess *Session) error {
@@ -76,7 +76,7 @@ func (h *Hydrator) Rehydrate(ctx context.Context, sess *Session) error {
 	ul := h.userLock(sess.Login)
 	ul.Lock()
 	defer ul.Unlock()
-	return h.rehydrateLocked(ctx, sess)
+	return h.rehydrateLocked(ctx, sess, false)
 }
 
 func (h *Hydrator) ghGet(ctx context.Context, token, path string) (int, []byte, error) {
@@ -97,22 +97,32 @@ func (h *Hydrator) ghGet(ctx context.Context, token, path string) (int, []byte, 
 	return resp.StatusCode, raw, err
 }
 
-func (h *Hydrator) rehydrateLocked(ctx context.Context, sess *Session) error {
+func (h *Hydrator) rehydrateLocked(ctx context.Context, sess *Session, initial bool) error {
+	replace := h.Store.ReplaceFromHydration
+	if store, ok := h.Store.(*PostgresStore); initial && ok {
+		replace = store.initializeFromHydration
+	}
 	repo := sess.Login + "/" + h.ProgressRepo
 	st, raw, err := h.ghGet(ctx, sess.Token, "/repos/"+repo+"/git/trees/HEAD?recursive=1")
 	if err != nil {
 		return err
 	}
 	if st == http.StatusNotFound || st == http.StatusConflict {
-		// Repo not created yet or still empty: mark hydrated cleanly with empty state so repeated requests stay fast.
-		return h.Store.ReplaceFromHydration(ctx, sess.Login, HydratedRepo{}, time.Now())
+		if !initial {
+			return fmt.Errorf("进度仓不可读，保留已有记录")
+		}
+		if st == http.StatusNotFound {
+			return fmt.Errorf("进度仓尚未创建或不可读取")
+		}
+		return replace(ctx, sess.Login, HydratedRepo{}, time.Now())
 	}
 	if st >= 400 {
 		return fmt.Errorf("读取进度仓目录失败（GitHub %d）", st)
 	}
 
 	var treeResp struct {
-		Tree []struct {
+		Truncated bool `json:"truncated"`
+		Tree      []struct {
 			Path string `json:"path"`
 			Type string `json:"type"`
 			SHA  string `json:"sha"`
@@ -122,6 +132,9 @@ func (h *Hydrator) rehydrateLocked(ctx context.Context, sess *Session) error {
 		return err
 	}
 
+	if treeResp.Truncated || treeResp.Tree == nil {
+		return fmt.Errorf("进度仓目录不完整，已停止导入")
+	}
 	var allPaths []string
 	type blobTarget struct {
 		path string
@@ -161,15 +174,17 @@ func (h *Hydrator) rehydrateLocked(ctx context.Context, sess *Session) error {
 				Encoding string `json:"encoding"`
 				Content  string `json:"content"`
 			}
-			if json.Unmarshal(braw, &blob) != nil {
-				return nil
+			if json.Unmarshal(braw, &blob) != nil || (blob.Encoding != "base64" && blob.Encoding != "utf-8") {
+				return fmt.Errorf("进度文件内容不完整，已停止导入")
 			}
 			txt := blob.Content
 			if blob.Encoding == "base64" {
 				cleaned := strings.ReplaceAll(strings.ReplaceAll(blob.Content, "\n", ""), "\r", "")
-				if dec, err := base64.StdEncoding.DecodeString(cleaned); err == nil {
-					txt = string(dec)
+				dec, err := base64.StdEncoding.DecodeString(cleaned)
+				if err != nil {
+					return fmt.Errorf("进度文件解码失败，已停止导入")
 				}
+				txt = string(dec)
 			}
 			mu.Lock()
 			contents[it.path] = txt
@@ -188,19 +203,21 @@ func (h *Hydrator) rehydrateLocked(ctx context.Context, sess *Session) error {
 
 	if pRaw, ok := contents["progress.json"]; ok {
 		var pf progress.ProgressFile
-		if json.Unmarshal([]byte(strings.TrimPrefix(pRaw, "\uFEFF")), &pf) == nil {
-			for k, v := range pf.Problems {
-				if slices.Contains(progress.ValidStatuses, v.Status) {
-					out.Progress[k] = v
-				}
+		if json.Unmarshal([]byte(strings.TrimPrefix(pRaw, "\uFEFF")), &pf) != nil || pf.Problems == nil {
+			return fmt.Errorf("progress.json 格式无效，已停止导入")
+		}
+		for k, v := range pf.Problems {
+			if slices.Contains(progress.ValidStatuses, v.Status) {
+				out.Progress[k] = v
 			}
 		}
 	}
 	if sRaw, ok := contents["settings.json"]; ok {
 		var sf progress.SettingsFile
-		if json.Unmarshal([]byte(strings.TrimPrefix(sRaw, "\uFEFF")), &sf) == nil {
-			out.Settings = progress.CleanLangs(sf.Langs)
+		if json.Unmarshal([]byte(strings.TrimPrefix(sRaw, "\uFEFF")), &sf) != nil || sf.Langs == nil {
+			return fmt.Errorf("settings.json 格式无效，已停止导入")
 		}
+		out.Settings = progress.CleanLangs(sf.Langs)
 	}
 
 	for path, txt := range contents {
@@ -245,5 +262,5 @@ func (h *Hydrator) rehydrateLocked(ctx context.Context, sess *Session) error {
 		}
 	}
 
-	return h.Store.ReplaceFromHydration(ctx, sess.Login, out, time.Now())
+	return replace(ctx, sess.Login, out, time.Now())
 }

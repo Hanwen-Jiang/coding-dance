@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"database/sql"
+	"database/sql/driver"
 	"encoding/json"
 	"fmt"
 	"slices"
@@ -130,13 +131,49 @@ func (s *PostgresStore) IsHydrated(ctx context.Context, login string) (bool, err
 	return synced.Valid, nil
 }
 
-func (s *PostgresStore) ReplaceFromHydration(ctx context.Context, login string, data HydratedRepo, now time.Time) error {
+// One transaction per learner allocates attempt numbers and builds progress.json
+// from the latest committed version, even when requests reach different API pods.
+func (s *PostgresStore) learnerTx(ctx context.Context, login string) (*sql.Tx, error) {
 	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return nil, err
+	}
+	if _, err = tx.ExecContext(ctx, `SELECT pg_advisory_xact_lock(hashtextextended(current_schema() || ':learner:' || $1,0))`, login); err != nil {
+		_ = tx.Rollback()
+		return nil, err
+	}
+	return tx, nil
+}
+
+// The state check must happen under the same lock as the replacement. A second
+// replica may have finished the first import while this replica was downloading.
+func (s *PostgresStore) initializeFromHydration(ctx context.Context, login string, data HydratedRepo, now time.Time) error {
+	return s.importSnapshot(ctx, login, data, now, true)
+}
+
+func (s *PostgresStore) ReplaceFromHydration(ctx context.Context, login string, data HydratedRepo, now time.Time) error {
+	return s.importSnapshot(ctx, login, data, now, false)
+}
+
+func (s *PostgresStore) importSnapshot(ctx context.Context, login string, data HydratedRepo, now time.Time, initial bool) error {
+	tx, err := s.learnerTx(ctx, login)
 	if err != nil {
 		return err
 	}
 	defer func() { _ = tx.Rollback() }()
 
+	var populated, pending bool
+	if err := tx.QueryRowContext(ctx, `
+        SELECT EXISTS(SELECT 1 FROM user_profiles WHERE login=$1 AND repo_synced_at IS NOT NULL),
+               EXISTS(SELECT 1 FROM git_sync_outbox WHERE login=$1 AND synced_at IS NULL)`, login).Scan(&populated, &pending); err != nil {
+		return err
+	}
+	if initial && populated {
+		return nil
+	}
+	if pending {
+		return fmt.Errorf("仍有本地进度等待写回，暂缓覆盖")
+	}
 	if _, err := tx.ExecContext(ctx, `
 		INSERT INTO user_profiles (login, repo_synced_at, updated_at)
 		VALUES ($1, $2, NOW())
@@ -272,7 +309,7 @@ func (s *PostgresStore) LoadOverview(ctx context.Context, login string) (Progres
 }
 
 func (s *PostgresStore) SaveStatus(ctx context.Context, login, repo, sealedToken string, id int, status string, now time.Time) (ProgressOverview, error) {
-	tx, err := s.db.BeginTx(ctx, nil)
+	tx, err := s.learnerTx(ctx, login)
 	if err != nil {
 		return ProgressOverview{}, err
 	}
@@ -311,7 +348,7 @@ func (s *PostgresStore) SaveStatus(ctx context.Context, login, repo, sealedToken
 }
 
 func (s *PostgresStore) SaveSettings(ctx context.Context, login, repo, sealedToken string, langs []string, now time.Time) ([]string, error) {
-	tx, err := s.db.BeginTx(ctx, nil)
+	tx, err := s.learnerTx(ctx, login)
 	if err != nil {
 		return nil, err
 	}
@@ -366,7 +403,7 @@ func (s *PostgresStore) SavePractice(ctx context.Context, login, repo, sealedTok
 		return PracticeSaveResponse{}, &progress.ValidationError{Message: "这道题不在热题 100 题库里", Status: 404}
 	}
 
-	tx, err := s.db.BeginTx(ctx, nil)
+	tx, err := s.learnerTx(ctx, login)
 	if err != nil {
 		return PracticeSaveResponse{}, err
 	}
@@ -537,9 +574,11 @@ func (s *PostgresStore) LoadProblemHistory(ctx context.Context, login string, id
 
 func (s *PostgresStore) PendingBatchForNextUser(ctx context.Context, now time.Time) (login, repo, sealedToken string, items []OutboxItem, err error) {
 	err = s.db.QueryRowContext(ctx, `
-		SELECT login, repo FROM git_sync_outbox
-		WHERE synced_at IS NULL AND next_retry_at <= $1
-		ORDER BY id ASC LIMIT 1
+        SELECT login, repo FROM git_sync_outbox o
+        WHERE synced_at IS NULL AND next_retry_at <= $1
+          AND NOT EXISTS (SELECT 1 FROM git_sync_outbox prior
+              WHERE prior.login=o.login AND prior.repo=o.repo AND prior.synced_at IS NULL AND prior.id<o.id)
+        ORDER BY id ASC LIMIT 1
 	`, now).Scan(&login, &repo)
 	if err == sql.ErrNoRows {
 		return "", "", "", nil, nil
@@ -551,8 +590,10 @@ func (s *PostgresStore) PendingBatchForNextUser(ctx context.Context, now time.Ti
 	rows, err := s.db.QueryContext(ctx, `
 		SELECT id, login, repo, gh_token_seal, file_path, content, commit_msg, created_at, next_retry_at, attempts, COALESCE(last_error, '')
 		FROM git_sync_outbox
-		WHERE synced_at IS NULL AND next_retry_at <= $1 AND login = $2 AND repo = $3
-		ORDER BY id ASC
+        WHERE synced_at IS NULL AND next_retry_at <= $1 AND login=$2 AND repo=$3
+          AND id < COALESCE((SELECT min(id) FROM git_sync_outbox WHERE synced_at IS NULL
+                             AND login=$2 AND repo=$3 AND next_retry_at > $1),9223372036854775807)
+        ORDER BY id ASC
 	`, now, login, repo)
 	if err != nil {
 		return "", "", "", nil, err
@@ -662,4 +703,33 @@ func loadProblemLangSolutionsTx(ctx context.Context, tx *sql.Tx, login string, i
 		out[p] = c
 	}
 	return out, rows.Err()
+}
+
+// A dedicated PostgreSQL session serializes Git writers across replicas.
+// No database transaction stays open while a network call is in progress.
+func (s *PostgresStore) gitWriter(ctx context.Context) (func(), bool, error) {
+	connection, err := s.db.Conn(ctx)
+	if err != nil {
+		return nil, false, err
+	}
+	discard := func() { _ = connection.Raw(func(any) error { return driver.ErrBadConn }); _ = connection.Close() }
+	var locked bool
+	if err := connection.QueryRowContext(ctx, `SELECT pg_try_advisory_lock(hashtextextended(current_schema() || ':codingdance.git-writer',0))`).Scan(&locked); err != nil {
+		discard()
+		return nil, false, err
+	}
+	if !locked {
+		_ = connection.Close()
+		return nil, false, nil
+	}
+	return func() {
+		cleanup, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		defer cancel()
+		var unlocked bool
+		if err := connection.QueryRowContext(cleanup, `SELECT pg_advisory_unlock(hashtextextended(current_schema() || ':codingdance.git-writer',0))`).Scan(&unlocked); err != nil || !unlocked {
+			discard()
+			return
+		}
+		_ = connection.Close()
+	}, true, nil
 }

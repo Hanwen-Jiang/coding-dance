@@ -88,6 +88,13 @@ func (w *GitSyncWorker) Start(ctx context.Context) {
 
 // FlushReady drains all currently due batches across users.
 func (w *GitSyncWorker) FlushReady(ctx context.Context) {
+	if store, ok := w.Store.(*PostgresStore); ok {
+		release, locked, err := store.gitWriter(ctx)
+		if err != nil || !locked {
+			return
+		}
+		defer release()
+	}
 	for range 32 {
 		if ctx.Err() != nil {
 			return

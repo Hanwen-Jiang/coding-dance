@@ -391,7 +391,10 @@ func (s *Server) handleProgress(w http.ResponseWriter, r *http.Request) {
 		if !ok {
 			return
 		}
-		_ = s.Hydrator.EnsureHydrated(r.Context(), sess)
+		if err := s.Hydrator.EnsureHydrated(r.Context(), sess); err != nil {
+			writePrivateJSON(w, http.StatusBadGateway, map[string]string{"error": "无法完整读取进度仓，已暂停写入，请稍后重试"})
+			return
+		}
 		var body struct {
 			ID     int    `json:"id"`
 			Status string `json:"status"`
@@ -448,7 +451,10 @@ func (s *Server) handlePractice(w http.ResponseWriter, r *http.Request) {
 		if !ok {
 			return
 		}
-		_ = s.Hydrator.EnsureHydrated(r.Context(), sess)
+		if err := s.Hydrator.EnsureHydrated(r.Context(), sess); err != nil {
+			writePrivateJSON(w, http.StatusBadGateway, map[string]string{"error": "无法完整读取进度仓，已暂停写入，请稍后重试"})
+			return
+		}
 		raw, err := io.ReadAll(io.LimitReader(r.Body, 512<<10))
 		if err != nil {
 			writePrivateJSON(w, http.StatusBadRequest, map[string]any{"error": "读取请求失败"})
@@ -487,7 +493,10 @@ func (s *Server) handleSettings(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	_ = s.Hydrator.EnsureHydrated(r.Context(), sess)
+	if err := s.Hydrator.EnsureHydrated(r.Context(), sess); err != nil {
+		writePrivateJSON(w, http.StatusBadGateway, map[string]string{"error": "无法完整读取进度仓，已暂停写入，请稍后重试"})
+		return
+	}
 	var body struct {
 		Langs []string `json:"langs"`
 	}
