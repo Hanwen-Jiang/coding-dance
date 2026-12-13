@@ -1,0 +1,6 @@
+# Apply in a dedicated Preview namespace. Supply the built image and pre-created Secrets there.
+replicas: 1
+model:
+  enabled: false
+sampler:
+  enabled: false

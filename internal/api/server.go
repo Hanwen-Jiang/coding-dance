@@ -52,6 +52,7 @@ type Config struct {
 	FreePaused         bool
 	LearningEvents     bool
 	StepAddress        string
+	StepSessionOwner   string
 	StepRootCA         string
 	StepLegacyFallback bool
 	StepToken          string
@@ -110,6 +111,7 @@ func LoadConfigFromEnv() Config {
 		FreePaused:         os.Getenv("CLOUD_FREE_PAUSED") == "1",
 		LearningEvents:     str("LEARNING_EVENTS", "") == "1",
 		StepAddress:        str("STEP_GRPC_ADDR", ""),
+		StepSessionOwner:   str("STEP_SESSION_OWNER", "go"),
 		StepRootCA:         str("STEP_GRPC_CA_FILE", ""),
 		StepLegacyFallback: str("STEP_LEGACY_FALLBACK", "") == "1",
 		StepToken:          str("STEP_SERVICE_TOKEN", ""),

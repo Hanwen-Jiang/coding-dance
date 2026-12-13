@@ -56,6 +56,11 @@ func stepTransport(cfg Config) (credentials.TransportCredentials, error) {
 }
 
 func ValidateStepConfig(cfg Config) error {
+	switch cfg.StepSessionOwner {
+	case "", "pages", "go":
+	default:
+		return errors.New("STEP_SESSION_OWNER must be pages or go")
+	}
 	if cfg.StepAddress == "" {
 		return nil
 	}
@@ -121,6 +126,20 @@ func (s *stepClient) probe(ctx context.Context) (bool, error) {
 	return resp.Ready && resp.ModelConfigured, nil
 }
 
+// With a companion-only rollout, Pages is the only writer of the login cookie.
+// An expired token is treated as signed out until the owning /api/session renews it.
+func (s *Server) companionSession(w http.ResponseWriter, r *http.Request) *Session {
+	if s.Cfg.StepSessionOwner != "pages" {
+		return s.ResolveSession(r.Context(), w, r)
+	}
+	now := time.Now()
+	session := ReadSessionFromRequest(r, s.Cfg.SessionSecret, now)
+	if session == nil || (session.TokenExpMs != 0 && session.TokenExpMs <= now.UnixMilli()) {
+		return nil
+	}
+	return session
+}
+
 // Limit the migration to the companion route group. Existing HTTP routes retain their handlers.
 func (s *Server) coachRoutes() http.Handler {
 	router := gin.New()
@@ -143,14 +162,14 @@ func (s *Server) coachRoutes() http.Handler {
 		c.Next()
 	})
 	group.GET("/status", func(c *gin.Context) {
-		sess := s.ResolveSession(c.Request.Context(), c.Writer, c.Request)
+		sess := s.companionSession(c.Writer, c.Request)
 		cg := s.Companion
 		writePrivateJSON(c.Writer, 200, map[string]any{"available": cg.Configured(), "authenticated": sess != nil,
 			"llmEnabled": cg.enabled(c.Request.Context()), "memoryAvailable": cg.step.subject(sess) != ""})
 	})
 	for _, endpoint := range []string{"chat", "hint-reveal", "hint-check", "history-analyze"} {
 		group.POST("/"+endpoint, func(c *gin.Context) {
-			sess := s.ResolveSession(c.Request.Context(), c.Writer, c.Request)
+			sess := s.companionSession(c.Writer, c.Request)
 			s.Companion.Forward(c.Writer, c.Request, endpoint, sess, endpoint == "history-analyze")
 		})
 	}
@@ -162,7 +181,7 @@ func (s *Server) coachRoutes() http.Handler {
 
 func (s *Server) handleStepMemory(c *gin.Context) {
 	r, w := c.Request, c.Writer
-	sess := s.ResolveSession(r.Context(), w, r)
+	sess := s.companionSession(w, r)
 	if sess == nil {
 		writePrivateJSON(w, 401, map[string]string{"error": "Sign in to manage study memory"})
 		return

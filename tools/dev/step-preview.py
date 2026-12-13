@@ -154,6 +154,7 @@ def main():
             API_PORT=str(api),
             SITE_ORIGINS=WEB,
             STEP_GRPC_ADDR=f"127.0.0.1:{rpc}",
+            STEP_SESSION_OWNER="pages",
         )
         children.ready(children.launch("api", root / "cd-api", env=gateway), api)
         web = dict(base, CD_LOCAL_API=f"http://127.0.0.1:{api}", CD_API_GROUPS="companion")

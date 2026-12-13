@@ -275,3 +275,68 @@ func TestStepIdentityUsesStableAccountNumber(t *testing.T) {
 		t.Fatal("login alone must not identify a learner")
 	}
 }
+
+func TestPagesOwnsLoginDuringCompanionRollout(t *testing.T) {
+	t.Setenv("STEP_SESSION_OWNER", "pages")
+	if LoadConfigFromEnv().StepSessionOwner != "pages" || ValidateStepConfig(Config{StepSessionOwner: "mistyped"}) == nil {
+		t.Fatal("expected an explicit session owner")
+	}
+	const origin = "https://learning.example"
+	const secret = "local-rollout-synthetic-session-only"
+	var exchanges atomic.Int32
+	provider := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		exchanges.Add(1)
+		w.WriteHeader(http.StatusServiceUnavailable)
+	}))
+	defer provider.Close()
+	srv := NewServer(Config{
+		SessionSecret: secret, SiteOrigins: []string{origin}, StepSessionOwner: "pages",
+		GitHubOAuthBase: provider.URL, GitHubClientID: "fixture", GitHubClientSecret: "fixture",
+	}, nil, nil, nil)
+	defer srv.Close()
+	now := time.Now()
+	for _, tc := range []struct {
+		label                      string
+		tokenExpiry, sessionExpiry int64
+		active                     bool
+	}{
+		{"near expiry", now.Add(time.Minute).UnixMilli(), now.Add(time.Hour).UnixMilli(), true},
+		{"expired token", now.Add(-time.Minute).UnixMilli(), now.Add(time.Hour).UnixMilli(), false},
+		{"expired session", now.Add(time.Hour).UnixMilli(), now.Add(-time.Minute).UnixMilli(), false},
+		{"no provider expiry", 0, now.Add(time.Hour).UnixMilli(), true},
+	} {
+		t.Run(tc.label, func(t *testing.T) {
+			sealed, err := SealData(secret, Session{Login: "learner", GitHubID: 42, Token: "fixture", RefreshToken: "fixture", TokenExpMs: tc.tokenExpiry, ExpMs: tc.sessionExpiry})
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, ep := range []string{"status", "memory", "history-analyze"} {
+				method := http.MethodGet
+				if ep == "history-analyze" {
+					method = http.MethodPost
+				}
+				req := httptest.NewRequest(method, origin+"/api/companion/"+ep, strings.NewReader(`{"user_consented":true,"submissions":[]}`))
+				req.Header.Set("Origin", origin)
+				req.AddCookie(&http.Cookie{Name: SessionCookieName, Value: sealed})
+				rec := httptest.NewRecorder()
+				srv.ServeHTTP(rec, req)
+				if rec.Header().Get("Set-Cookie") != "" {
+					t.Fatalf("%s changed a Pages-owned cookie", ep)
+				}
+				if ep == "status" {
+					var state struct {
+						Authenticated bool `json:"authenticated"`
+					}
+					if rec.Code != 200 || json.Unmarshal(rec.Body.Bytes(), &state) != nil || state.Authenticated != tc.active {
+						t.Fatalf("wrong session state for %s: %d", ep, rec.Code)
+					}
+				} else if (rec.Code == http.StatusUnauthorized) == tc.active {
+					t.Fatalf("%s did not respect login state: %d", ep, rec.Code)
+				}
+			}
+		})
+	}
+	if exchanges.Load() != 0 {
+		t.Fatal("a read-only companion requested a token refresh")
+	}
+}

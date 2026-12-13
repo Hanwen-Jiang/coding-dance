@@ -58,6 +58,7 @@ CD_API_GROUPS=companion tools/dev/backend.sh web
 | 进程 | 配置 | 行为 |
 | --- | --- | --- |
 | Go | `REDIS_TLS=1`、`REDIS_CA_FILE` | 可选，验证 Redis 服务证书。支持 `REDIS_USERNAME` 和 `REDIS_PASSWORD`。Go 侧提供 CA 文件时自动开启 TLS |
+| Go | `STEP_SESSION_OWNER` | 默认 `go`。Pages 管理登录、仅伴学灰度时设置 `pages`，Go 只读取有效会话，续期与清除由 Pages 处理。参见[首发与回退](../../docs/step-rollout.md) |
 | Go | `STEP_GRPC_ADDR` | 可选，使用 `host:port`。留空沿用原有网关。独立 API 仍需 `SESSION_SECRET`，与同源入口采用兼容的登录会话配置 |
 | Go | `STEP_GRPC_CA_FILE` | 私有 CA 的 PEM 文件。非回环地址固定使用 TLS 并校验服务名。回环地址设置此项也开启 TLS |
 | Go | `STEP_MEMORY_KEY` | 账号记忆专用的稳定随机密钥，至少 32 字符。省略时关闭此功能。各副本必须一致，换键需另行设计数据迁移 |

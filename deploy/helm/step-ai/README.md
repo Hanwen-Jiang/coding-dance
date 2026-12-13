@@ -2,6 +2,8 @@
 
 此 Chart 只管理 Python 伴学服务、题库导入、过期数据清理和可选 Kafka 选题进程。Go API、PostgreSQL 17 与 pgvector、Redis 和 Kafka 由现有环境提供。默认只建 ClusterIP，无公开入口。需要 Kubernetes 1.27 以上。
 
+[首发分配与回退方案](../../../docs/step-rollout.md)列出了各组件的资源建议和发布顺序。独立预览命名空间可叠加 `values-preview.yaml`，只启一个伴学副本，关闭外部模型与 Kafka 选题。
+
 ## 准备
 
 从仓库根构建私有镜像。使用经验证的版本标签或由仓库强制不可变的提交标签。构建参数中不传入凭据。镜像按 [uv 的 Docker 部署方式](https://docs.astral.sh/uv/guides/integration/docker/) 使用锁文件，运行身份为 `10001:10001`。构建上下文由 `services/coach/Dockerfile.dockerignore` 限制。

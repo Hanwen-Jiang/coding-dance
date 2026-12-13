@@ -143,6 +143,7 @@ try {
       CODING_AGENT_URL: mockGhUrl,
       CODING_DANCE_API_TOKEN: "local-fixture",
       LEARNING_EVENTS: "0", DATABASE_URL: "", VALKEY_ADDR: "", REDIS_ADDR: "", STEP_GRPC_ADDR: stepAddress,
+      STEP_SESSION_OWNER: "pages",
       STEP_SERVICE_TOKEN: stepAddress ? process.env.TEST_STEP_TOKEN || "" : "",
       STEP_MEMORY_KEY: stepAddress ? "local-fixture-memory-identity-key-only" : "",
       SYNC_GITHUB_API: mockGhUrl,
