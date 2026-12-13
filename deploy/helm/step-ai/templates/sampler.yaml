@@ -1,0 +1,40 @@
+{{- if .Values.sampler.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "step.name" . }}-sampler
+spec:
+  replicas: {{ .Values.sampler.replicas }}
+  selector:
+    matchLabels:
+      {{- include "step.labels" . | nindent 6 }}
+      app.kubernetes.io/component: sampler
+  template:
+    metadata:
+      labels:
+        {{- include "step.labels" . | nindent 8 }}
+        app.kubernetes.io/component: sampler
+    spec:
+      {{- include "step.security" . | nindent 6 }}
+      containers:
+        - name: sampler
+          {{- include "step.container" . | nindent 10 }}
+          args: ["consume"]
+          env:
+            {{- include "step.database" . | nindent 12 }}
+            - name: STEP_KAFKA_BROKERS
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.sampler.secret | quote }}, key: STEP_KAFKA_BROKERS}
+            - {name: KAFKA_TOPIC, value: {{ .Values.sampler.topic | quote }}}
+            - {name: STEP_KAFKA_GROUP, value: {{ .Values.sampler.group | quote }}}
+            - {name: STEP_KAFKA_TLS, value: {{ ternary "1" "0" .Values.sampler.tls | quote }}}
+            {{- if .Values.sampler.caSecret }}
+            {{- if not .Values.sampler.tls }}{{ fail "sampler.caSecret requires sampler.tls" }}{{ end }}
+            - {name: STEP_KAFKA_CA_FILE, value: /broker/ca.crt}
+          volumeMounts:
+            - {name: ca, mountPath: /broker, readOnly: true}
+      volumes:
+        - name: ca
+          secret: {secretName: {{ .Values.sampler.caSecret | quote }}, defaultMode: 0440}
+            {{- end }}
+{{- end }}

@@ -4,7 +4,20 @@ import { clean, getSession, privateJson, type AuthEnv } from "../../_lib/session
 
 type Env = AuthEnv & CoachLlmEnv & { CODING_AGENT_URL?: string; CODING_DANCE_API_TOKEN?: string };
 
-async function upstreamLlmEnabled(env: Env): Promise<boolean> {
+// Only the machine capability is shared. Login state and Set-Cookie stay request-scoped.
+const capabilities = new WeakMap<Env, { expires: number; enabled: Promise<boolean> }>();
+function upstreamLlmEnabled(env: Env): Promise<boolean> {
+  const previous = capabilities.get(env);
+  if (previous && previous.expires > Date.now()) return previous.enabled;
+  const entry = { expires: Date.now() + 30_000, enabled: probe(env) };
+  capabilities.set(env, entry);
+  void entry.enabled.then(enabled => {
+    if (!enabled) entry.expires = Date.now() + 5_000;
+  });
+  return entry.enabled;
+}
+
+async function probe(env: Env): Promise<boolean> {
   const base = clean(env.CODING_AGENT_URL);
   const token = clean(env.CODING_DANCE_API_TOKEN);
   if (!base || !token) return false;

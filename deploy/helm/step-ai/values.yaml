@@ -1,0 +1,35 @@
+# Build this image yourself and override the repository and immutable tag at release.
+image:
+  repository: codingdance-step
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+replicas: 2
+# All Secrets must already exist in the target namespace before the Helm hooks run.
+runtimeSecret: step-ai-runtime
+migrationSecret: step-ai-migration
+tlsSecret: step-ai-tls
+model:
+  enabled: false
+  secret: step-ai-provider
+  concurrency: 8
+  timeout: "5.5"
+sampler:
+  enabled: false
+  secret: step-ai-kafka
+  tls: true
+  caSecret: ""
+  replicas: 1
+  topic: codingdance.learning.v1
+  group: step-curriculum-v1
+prune:
+  enabled: true
+  schedule: "15 4 * * *"
+  timeZone: Asia/Shanghai
+  days: 30
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: "1"
+    memory: 512Mi

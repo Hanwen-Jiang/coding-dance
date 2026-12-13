@@ -5,7 +5,7 @@ import clsx from "clsx";
 export type BuddyMood = "idle" | "thinking" | "curious" | "celebrate";
 
 /**
- * 站点像素风格的小舞 AI 伴学伙伴头像（8×8 SVG 像素矩阵）。
+ * 站点像素风格的伴学伙伴头像（8×8 SVG 像素矩阵）。
  * 根据状态切换表情：idle（微笑）、thinking（运算波纹）、curious（提问眨眼）、celebrate（AC 开心）。
  */
 export function BuddyAvatar({ mood = "idle", size = 24 }: { mood?: BuddyMood; size?: number }) {

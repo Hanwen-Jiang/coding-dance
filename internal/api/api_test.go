@@ -136,6 +136,7 @@ func TestBFFHotSaveAsyncGitCoalescingAnd409Recovery(t *testing.T) {
 		writePrivateJSON(w, 200, map[string]any{
 			"ok":     true,
 			"user":   r.Header.Get("X-Coding-Dance-User"),
+			"hint":   "test reply",
 			"tenant": r.Header.Get("X-Coding-Dance-Tenant"),
 		})
 	}))

@@ -99,11 +99,11 @@ await test("hint-reveal 在边缘侧强制 Consent-First：未同意/off 一律 
   let called = false;
   const mockFetch: typeof fetch = async () => {
     called = true;
-    return new Response(JSON.stringify({ hint_level: "L1", title: "方向提示", hint: "检查哈希表存什么" }), { status: 200 });
+    return new Response(JSON.stringify({ hint_level: "L2", title: "方向提示", hint: "检查哈希表存什么" }), { status: 200 });
   };
 
   const rDenied = await forwardCompanion(
-    postReq("/api/companion/hint-reveal", { consent_mode: "proactive_consent", user_consented: false, hint_level: "L1" }),
+    postReq("/api/companion/hint-reveal", { consent_mode: "proactive_consent", user_consented: false, hint_level: "L2" }),
     makeEnv(),
     "hint-reveal",
     { fetchImpl: mockFetch },
@@ -112,7 +112,7 @@ await test("hint-reveal 在边缘侧强制 Consent-First：未同意/off 一律 
   assert.equal(called, false);
 
   const rOff = await forwardCompanion(
-    postReq("/api/companion/hint-reveal", { consent_mode: "off", user_consented: true, hint_level: "L1" }),
+    postReq("/api/companion/hint-reveal", { consent_mode: "off", user_consented: true, hint_level: "L2" }),
     makeEnv(),
     "hint-reveal",
     { fetchImpl: mockFetch },
@@ -121,7 +121,7 @@ await test("hint-reveal 在边缘侧强制 Consent-First：未同意/off 一律 
   assert.equal(called, false);
 
   const rOk = await forwardCompanion(
-    postReq("/api/companion/hint-reveal", { consent_mode: "proactive_consent", user_consented: true, hint_level: "L1", problem_id: "0001" }),
+    postReq("/api/companion/hint-reveal", { consent_mode: "proactive_consent", user_consented: true, hint_level: "L2", problem_id: "0001" }),
     makeEnv(),
     "hint-reveal",
     { fetchImpl: mockFetch },
@@ -220,7 +220,9 @@ await test("上游返回通用 companion_fast 模板且带题目上下文时，�
     postReq("/api/companion/hint-reveal", {
       consent_mode: "proactive_consent",
       user_consented: true,
-      hint_level: "L1",
+      hint_level: "L2",
+      intent: "debug",
+      failed_case: {label:"示例 2", input:"[3,2,4]",expected:"[1,2]",actual:"[0,0]"},
       problem_id: "1",
       problem_title: "两数之和",
       language: "python",
@@ -239,8 +241,8 @@ await test("上游返回通用 companion_fast 模板且带题目上下文时，�
   const json = (await res.json()) as { source: string; engine: string; hint: string };
   assert.equal(json.source, "context_coach");
   assert.equal(json.engine, "context_coach");
-  assert.match(json.hint, /把找一对数变成找一个数/);
-  assert.match(json.hint, /同一个元素重复使用两次/);
+  assert.match(json.hint, /示例 2/);
+  assert.match(json.hint, /两个下标都是 0/);
 });
 
 await test("chat 接口校验 Consent-First 并支持无 LLM 时的 ACM / 调试智能问答", async () => {
@@ -285,7 +287,7 @@ await test("配置 LLM_API_KEY 时直接走 OpenAI 兼容接口并解析结构�
           {
             message: {
               content: JSON.stringify({
-                title: "小舞提示 · 哈希下标",
+                title: "小步提示 · 哈希下标",
                 hint: "检查第 4 行：内层循环没有跳过 `i == j`，会重复使用同一个元素。",
                 next_steps: ["把内层起始下标改成 i + 1，或改用哈希表一边遍历一边存"],
                 quick_replies: ["哈希表做法的时间复杂度是多少？"],
@@ -330,7 +332,7 @@ await test("未配 LLM_API_KEY 但配置了 CODING_AGENT_URL 时，chat 经 codi
         source: "agent_runtime_gateway",
         engine: "llm",
         model: "a6api/deepseek-v4-flash@2026-10",
-        title: "小舞点拨 · 集群模型",
+        title: "小步点拨 · 集群模型",
         hint: "检查输入切片边界，注意空数组场景。",
         next_steps: ["补充空数组判空"],
       }),

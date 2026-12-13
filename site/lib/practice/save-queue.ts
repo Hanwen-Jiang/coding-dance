@@ -1,3 +1,5 @@
+import { apiFetch } from "../api-base.ts";
+
 // 练习区往用户进度仓写东西的队列（浏览器端）：草稿（Ctrl+S、自动保存）和「测试全部」的记录。
 // - 一次只发一个请求，按先后顺序写，免得两个 commit 抢同一个分支；
 // - 同一份草稿还在排队时又存了一次，只留最新的那份（合并），记录不合并；
@@ -37,7 +39,7 @@ async function post(body: Record<string, unknown>): Promise<SaveResponse> {
   const text = JSON.stringify(body);
   try {
     // keepalive：发出去之后页面关掉，请求也会发完（浏览器只允许 64 KB 以内的请求这么发）
-    r = await fetch(ENDPOINT, { method: "POST", keepalive: text.length < 60_000, headers: { "Content-Type": "application/json" }, body: text });
+    r = await apiFetch(ENDPOINT, { method: "POST", keepalive: text.length < 60_000, headers: { "Content-Type": "application/json" }, body: text });
   } catch {
     throw new HttpFail("网络不通", true);
   }

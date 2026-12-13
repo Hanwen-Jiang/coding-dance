@@ -1,4 +1,4 @@
-import type { Level, Status, Tier, TopicKind } from "@/lib/types";
+import type { Level, Status, Tier, TopicKind } from "./types.ts";
 
 export type Locale = "zh" | "en";
 

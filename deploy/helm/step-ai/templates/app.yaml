@@ -1,0 +1,84 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "step.name" . }}
+  labels: {{- include "step.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicas }}
+  strategy:
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      {{- include "step.labels" . | nindent 6 }}
+      app.kubernetes.io/component: server
+  template:
+    metadata:
+      labels:
+        {{- include "step.labels" . | nindent 8 }}
+        app.kubernetes.io/component: server
+    spec:
+      {{- include "step.security" . | nindent 6 }}
+      terminationGracePeriodSeconds: 25
+      containers:
+        - name: tutor
+          {{- include "step.container" . | nindent 10 }}
+          args: ["serve"]
+          ports:
+            - {name: https, containerPort: 8810}
+            - {name: grpc, containerPort: 8811}
+          env:
+            {{- include "step.database" . | nindent 12 }}
+            - name: STEP_HOST
+              value: "0.0.0.0"
+            - name: STEP_SERVICE_TOKEN
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.runtimeSecret | quote }}, key: STEP_SERVICE_TOKEN}
+            - name: STEP_METRICS_TOKEN
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.runtimeSecret | quote }}, key: STEP_METRICS_TOKEN, optional: true}
+            - name: STEP_TLS_CERT_FILE
+              value: /tls/tls.crt
+            - name: STEP_TLS_KEY_FILE
+              value: /tls/tls.key
+            {{- if .Values.model.enabled }}
+            {{- range $key := list "STEP_MODEL_BASE_URL" "STEP_MODEL" "STEP_MODEL_KEY" }}
+            - name: {{ $key }}
+              valueFrom:
+                secretKeyRef: {name: {{ $.Values.model.secret | quote }}, key: {{ $key }}}
+            {{- end }}
+            - {name: STEP_MODEL_TIMEOUT, value: {{ .Values.model.timeout | quote }}}
+            - {name: STEP_MODEL_CONCURRENCY, value: {{ .Values.model.concurrency | quote }}}
+            {{- end }}
+          startupProbe:
+            httpGet: {scheme: HTTPS, port: https, path: /healthz}
+            periodSeconds: 2
+            failureThreshold: 30
+          livenessProbe:
+            httpGet: {scheme: HTTPS, port: https, path: /healthz}
+            timeoutSeconds: 2
+            periodSeconds: 15
+          readinessProbe:
+            httpGet: {scheme: HTTPS, port: https, path: /readyz}
+            timeoutSeconds: 5
+            periodSeconds: 10
+          volumeMounts:
+            - {name: tls, mountPath: /tls, readOnly: true}
+      volumes:
+        - name: tls
+          secret: {secretName: {{ .Values.tlsSecret | quote }}, defaultMode: 0440}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "step.name" . }}
+  labels: {{- include "step.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "step.labels" . | nindent 4 }}
+    app.kubernetes.io/component: server
+  ports:
+    - {name: https, port: 8810, targetPort: https}
+    - {name: grpc, port: 8811, targetPort: grpc}

@@ -11,13 +11,15 @@ import (
 
 	_ "github.com/jackc/pgx/v5/stdlib"
 
+	"github.com/Hanwen-Jiang/coding-dance/internal/learning"
 	"github.com/Hanwen-Jiang/coding-dance/internal/progress"
 )
 
 // PostgresStore is the zero-CGO PostgreSQL backing store for cd-api hot storage and git_sync_outbox.
 type PostgresStore struct {
-	db       *sql.DB
-	problems map[int]progress.ProblemMeta
+	db            *sql.DB
+	eventsEnabled bool
+	problems      map[int]progress.ProblemMeta
 }
 
 func NewPostgresStore(ctx context.Context, dsn string, problems []progress.ProblemMeta) (*PostgresStore, error) {
@@ -42,6 +44,19 @@ func NewPostgresStore(ctx context.Context, dsn string, problems []progress.Probl
 		return nil, err
 	}
 	return ps, nil
+}
+
+// EnableLearningEvents is called once at startup, before accepting requests.
+func (s *PostgresStore) EnableLearningEvents(ctx context.Context) error {
+	if _, err := s.db.ExecContext(ctx, learning.Schema); err != nil {
+		return err
+	}
+	s.eventsEnabled = true
+	return nil
+}
+
+func (s *PostgresStore) recordCoachEvent(ctx context.Context, event learning.Event) error {
+	return learning.Enqueue(ctx, s.db, event)
 }
 
 func (s *PostgresStore) EnsureSchema(ctx context.Context) error {
@@ -460,6 +475,12 @@ func (s *PostgresStore) SavePractice(ctx context.Context, login, repo, sealedTok
 			}
 		}
 		if err := insertOutboxTx(ctx, tx, login, repo, sealedToken, f.Path, f.Content, plan.Message, now); err != nil {
+			return PracticeSaveResponse{}, err
+		}
+	}
+	if s.eventsEnabled && save.Kind == "run" && plan.Attempt != "" {
+		event := learning.Practice(save.ID, save.Scope, save.Result, save.Duration, now)
+		if err := learning.Enqueue(ctx, tx, event); err != nil {
 			return PracticeSaveResponse{}, err
 		}
 	}

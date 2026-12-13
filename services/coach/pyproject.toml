@@ -1,0 +1,33 @@
+[project]
+name = "codingdance-step"
+version = "0.1.0"
+description = "Independent bilingual tutoring service for CodingDance"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+    "aiokafka[snappy]>=0.12,<1",
+    "fastapi>=0.115,<1",
+    "grpcio>=1.86,<2",
+    "httpx>=0.28,<1",
+    "prometheus-client>=0.22,<1",
+    "protobuf>=7.35.1,<8",
+    "psycopg[binary,pool]>=3.2,<4",
+    "pydantic>=2.11,<3",
+    "uvicorn>=0.35,<1",
+]
+
+[dependency-groups]
+dev = ["grpcio-tools>=1.86,<2", "pytest>=8,<10", "pytest-asyncio>=1,<2", "ruff>=0.14,<1"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 110
+extend-exclude = ["*_pb2.py", "*_pb2_grpc.py"]

@@ -1,24 +1,26 @@
 package api
 
 import (
-	"bufio"
 	"context"
+	"crypto/rand"
+	"crypto/sha256"
+	"crypto/tls"
 	"errors"
 	"fmt"
-	"io"
-	"math"
-	"net"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/redis/go-redis/v9"
 )
 
 // KVStore abstracts Valkey/Redis atomic operations with an in-memory fallback for local dev & tests.
 type KVStore interface {
 	Get(ctx context.Context, key string) (string, bool, error)
 	Set(ctx context.Context, key, value string, ttl time.Duration) error
-	IncrWithTTL(ctx context.Context, key string, ttl time.Duration) (int64, error)
+	// Reserve returns the new usage, or -1 if the reservation would exceed the cap.
+	Reserve(ctx context.Context, key string, limit int, ttl time.Duration) (int64, error)
 	DecrFloorZero(ctx context.Context, key string) (int64, error)
 }
 
@@ -61,7 +63,7 @@ func (m *MemoryKV) Set(_ context.Context, key, value string, ttl time.Duration) 
 	return nil
 }
 
-func (m *MemoryKV) IncrWithTTL(_ context.Context, key string, ttl time.Duration) (int64, error) {
+func (m *MemoryKV) Reserve(_ context.Context, key string, limit int, ttl time.Duration) (int64, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	now := time.Now()
@@ -74,6 +76,9 @@ func (m *MemoryKV) IncrWithTTL(_ context.Context, key string, ttl time.Duration)
 	} else if ttl > 0 {
 		exp = now.Add(ttl)
 	}
+	if cur >= int64(limit) {
+		return -1, nil
+	}
 	cur++
 	m.data[key] = memEntry{val: strconv.FormatInt(cur, 10), exp: exp}
 	return cur, nil
@@ -83,7 +88,8 @@ func (m *MemoryKV) DecrFloorZero(_ context.Context, key string) (int64, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	e, ok := m.data[key]
-	if !ok {
+	if !ok || (!e.exp.IsZero() && !time.Now().Before(e.exp)) {
+		delete(m.data, key)
 		return 0, nil
 	}
 	cur, _ := strconv.ParseInt(e.val, 10, 64)
@@ -97,124 +103,82 @@ func (m *MemoryKV) DecrFloorZero(_ context.Context, key string) (int64, error) {
 	return cur, nil
 }
 
-// ValkeyClient implements KVStore over standard RESP2 TCP connections.
+// ValkeyClient uses a pooled Redis connection. The existing VALKEY_* settings and
+// REDIS_* settings refer to the same service. All counters have a TTL.
 type ValkeyClient struct {
+	TLS      *tls.Config
+	Username string
 	Addr     string
 	Password string
 	Timeout  time.Duration
+	once     sync.Once
+	pool     *redis.Client
 }
 
-func (v *ValkeyClient) execRESP(ctx context.Context, args ...string) (any, error) {
-	timeout := v.Timeout
-	if timeout <= 0 {
-		timeout = 2 * time.Second
-	}
-	d := net.Dialer{Timeout: timeout}
-	conn, err := d.DialContext(ctx, "tcp", v.Addr)
-	if err != nil {
-		return nil, err
-	}
-	defer conn.Close()
-	_ = conn.SetDeadline(time.Now().Add(timeout))
-	br := bufio.NewReader(conn)
-
-	if v.Password != "" {
-		if err := writeRESPArray(conn, []string{"AUTH", v.Password}); err != nil {
-			return nil, err
+func (v *ValkeyClient) client() *redis.Client {
+	v.once.Do(func() {
+		timeout := v.Timeout
+		if timeout <= 0 {
+			timeout = 350 * time.Millisecond
 		}
-		if _, err := readRESPValue(br); err != nil {
-			return nil, err
-		}
-	}
-	if err := writeRESPArray(conn, args); err != nil {
-		return nil, err
-	}
-	return readRESPValue(br)
+		v.pool = redis.NewClient(&redis.Options{
+			Addr: v.Addr, Username: v.Username, Password: v.Password, TLSConfig: v.TLS, Protocol: 2, PoolSize: 16, MaxRetries: -1,
+			ContextTimeoutEnabled: true, DialTimeout: timeout, ReadTimeout: timeout, WriteTimeout: timeout, PoolTimeout: timeout,
+		})
+	})
+	return v.pool
 }
-
-func writeRESPArray(w io.Writer, args []string) error {
-	var b strings.Builder
-	fmt.Fprintf(&b, "*%d\r\n", len(args))
-	for _, a := range args {
-		fmt.Fprintf(&b, "$%d\r\n%s\r\n", len(a), a)
-	}
-	_, err := io.WriteString(w, b.String())
-	return err
-}
-
-func readRESPValue(r *bufio.Reader) (any, error) {
-	line, err := r.ReadString('\n')
-	if err != nil {
-		return nil, err
-	}
-	line = strings.TrimRight(line, "\r\n")
-	if line == "" {
-		return nil, errors.New("empty RESP reply")
-	}
-	switch line[0] {
-	case '+':
-		return line[1:], nil
-	case '-':
-		return nil, errors.New(line[1:])
-	case ':':
-		return strconv.ParseInt(line[1:], 10, 64)
-	case '$':
-		n, err := strconv.Atoi(line[1:])
-		if err != nil {
-			return nil, err
-		}
-		if n < 0 {
-			return nil, nil
-		}
-		buf := make([]byte, n+2)
-		if _, err := io.ReadFull(r, buf); err != nil {
-			return nil, err
-		}
-		return string(buf[:n]), nil
-	default:
-		return nil, fmt.Errorf("unsupported RESP prefix %q", line[0])
-	}
-}
-
+func (v *ValkeyClient) Close() error { return v.client().Close() }
 func (v *ValkeyClient) Get(ctx context.Context, key string) (string, bool, error) {
-	res, err := v.execRESP(ctx, "GET", key)
-	if err != nil || res == nil {
-		return "", false, err
+	value, err := v.client().Get(ctx, key).Result()
+	if errors.Is(err, redis.Nil) {
+		return "", false, nil
 	}
-	s, ok := res.(string)
-	return s, ok, nil
+	return value, err == nil, err
 }
-
 func (v *ValkeyClient) Set(ctx context.Context, key, value string, ttl time.Duration) error {
-	sec := int(math.Max(1, ttl.Seconds()))
-	_, err := v.execRESP(ctx, "SET", key, value, "EX", strconv.Itoa(sec))
-	return err
+	return v.client().Set(ctx, key, value, ttl).Err()
 }
 
-func (v *ValkeyClient) IncrWithTTL(ctx context.Context, key string, ttl time.Duration) (int64, error) {
-	res, err := v.execRESP(ctx, "INCR", key)
-	if err != nil {
-		return 0, err
-	}
-	n, _ := res.(int64)
-	if n == 1 && ttl > 0 {
-		sec := int(math.Max(1, ttl.Seconds()))
-		_, _ = v.execRESP(ctx, "EXPIRE", key, strconv.Itoa(sec))
-	}
-	return n, nil
-}
+// Mutate and expire in one operation, including keys left without a TTL by old releases.
+var incrCounter = redis.NewScript(`
+local current = tonumber(redis.call('get', KEYS[1]) or '0')
+if current >= tonumber(ARGV[2]) then return -1 end
+local n = redis.call('incr', KEYS[1])
+if tonumber(ARGV[1]) > 0 and redis.call('pttl', KEYS[1]) < 0 then
+  redis.call('pexpire', KEYS[1], ARGV[1])
+end
+return n`)
 
+var refundCounter = redis.NewScript(`
+local current = tonumber(redis.call('get', KEYS[1]) or '0')
+if current <= 1 then
+  redis.call('del', KEYS[1])
+  return 0
+end
+return redis.call('decr', KEYS[1])`)
+
+func (v *ValkeyClient) Reserve(ctx context.Context, key string, limit int, ttl time.Duration) (int64, error) {
+	return incrCounter.Run(ctx, v.client(), []string{key}, ttl.Milliseconds(), limit).Int64()
+}
 func (v *ValkeyClient) DecrFloorZero(ctx context.Context, key string) (int64, error) {
-	res, err := v.execRESP(ctx, "DECR", key)
-	if err != nil {
-		return 0, err
-	}
-	n, _ := res.(int64)
-	if n < 0 {
-		_, _ = v.execRESP(ctx, "SET", key, "0", "EX", "60")
-		return 0, nil
-	}
-	return n, nil
+	return refundCounter.Run(ctx, v.client(), []string{key}).Int64()
+}
+
+// Redis time avoids clock skew between API replicas. Only admitted requests enter the sliding window.
+var admitCall = redis.NewScript(`
+local t = redis.call('time')
+local now = t[1]*1000 + math.floor(t[2]/1000)
+redis.call('zremrangebyscore', KEYS[1], '-inf', now-tonumber(ARGV[1]))
+if redis.call('zcard', KEYS[1]) >= tonumber(ARGV[2]) then return 0 end
+redis.call('zadd', KEYS[1], now, ARGV[3])
+redis.call('pexpire', KEYS[1], ARGV[1])
+return 1`)
+
+func (v *ValkeyClient) Admit(ctx context.Context, actor string, limit int, window time.Duration) (bool, error) {
+	digest := sha256.Sum256([]byte(actor))
+	key := fmt.Sprintf("cd:coach:window:v1:%x", digest[:16])
+	return admitCall.Run(ctx, v.client(), []string{key}, window.Milliseconds(), limit, rand.Text()).Bool()
 }
 
 // —— Cloud Daily Quota (100% compatible with site/functions/_lib/quota.ts) ——
@@ -316,18 +280,19 @@ func (qm *QuotaManager) Status(ctx context.Context, login string, p QuotaProfile
 }
 
 func (qm *QuotaManager) Consume(ctx context.Context, login string, p QuotaProfile, now time.Time) (ok bool, httpStatus int, code, errMsg string, q CloudQuota) {
-	cur := qm.Status(ctx, login, p, now)
+	cur := qm.buildQuota(p, 0, now)
 	switch cur.BlockedReason {
 	case "free_paused":
 		return false, 503, "free_paused", "免费云端运行因全站预算限制已暂时关闭，Python / JavaScript / TypeScript 可先切换回浏览器运行。", cur
 	case "account_too_new":
 		return false, 403, "account_too_new", fmt.Sprintf("为防止滥用，免费云端运行要求 GitHub 账号注册满 %d 天；Python / JavaScript / TypeScript 可直接免费在浏览器里运行。", qm.Cfg.MinAccountDays), cur
-	case "quota_exceeded":
-		return false, 429, "quota_exceeded", fmt.Sprintf("今日云端运行额度已用完（%d/%d 次），北京时间 0 点自动重置；Python / JavaScript / TypeScript 可改回浏览器运行。", cur.Used, cur.Limit), cur
 	}
-	nextUsed, err := qm.KV.IncrWithTTL(ctx, quotaDayKey(cur.Day, login), 48*time.Hour)
+	nextUsed, err := qm.KV.Reserve(ctx, quotaDayKey(cur.Day, login), cur.Limit, 48*time.Hour)
 	if err != nil {
-		nextUsed = int64(cur.Used + 1)
+		return false, 503, "quota_unavailable", "暂时无法确认云端额度，请稍后再试。", cur
+	}
+	if nextUsed < 0 {
+		return false, 429, "quota_exceeded", fmt.Sprintf("今日云端运行额度已用完（%d/%d 次），北京时间 0 点自动重置。", cur.Limit, cur.Limit), qm.buildQuota(p, cur.Limit, now)
 	}
 	return true, 200, "", "", qm.buildQuota(p, int(nextUsed), now)
 }

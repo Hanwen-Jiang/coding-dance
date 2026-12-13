@@ -1,5 +1,7 @@
 "use client";
 
+import { apiFetch } from "@/lib/api-base.ts";
+
 import { Accordion, Breadcrumbs, Button, Card, Tabs } from "@heroui/react";
 import clsx from "clsx";
 import NextLink from "next/link";
@@ -20,6 +22,7 @@ import { StatusPicker } from "@/components/account";
 import { LevelPixels, PixelBullet, PixelIcon, PixelLoader, PixelText, Skel } from "@/components/pixel";
 import { SolutionCode } from "@/components/solution-code";
 import { TierChip, TopicChip } from "@/components/tags";
+import { coachName, OPEN_DEMO_EVENT, STUDY_HELP_EVENT } from "@/lib/coach/contract";
 import { useCompanionMode } from "@/lib/companion";
 import { apiPath, levelLabel, localePath, tierInfo, topicKindInfo, useLocale } from "@/lib/i18n";
 import { IDS } from "@/lib/ids";
@@ -183,7 +186,7 @@ function Hints({ spec }: { spec: Spec }) {
       {spec.hints.map((h, i) => (
         <Accordion.Item key={i} id={`hint-${i}`}>
           <Accordion.Heading>
-            <Accordion.Trigger>
+            <Accordion.Trigger onPress={() => window.dispatchEvent(new Event(STUDY_HELP_EVENT))}>
               <span className="me-3 shrink-0 rounded-full bg-accent/10 px-2 py-0.5 font-mono text-xs font-semibold text-accent">{isEn ? `Hint ${i + 1}` : `提示 ${i + 1}`}</span>
               <span className="text-left">{h.t}</span>
               <Accordion.Indicator>
@@ -323,7 +326,7 @@ function useMine(id: number) {
   useEffect(() => {
     if (!canRead) return;
     let alive = true;
-    fetch(`/api/solutions/${id}`, { cache: "no-store" })
+    apiFetch(`/api/solutions/${id}`, { cache: "no-store" })
       .then(async (r) => {
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(j.error || `请求失败（${r.status}）`);
@@ -463,7 +466,7 @@ function Attempts({ d, mine }: { d: ProblemDetail; mine: Mine }) {
       />
     );
   }
-  return <AttemptList attempts={attempts} slug={d.slug} topic={d.summary.topic} />;
+  return <AttemptList problemId={d.summary.id} attempts={attempts} slug={d.slug} topic={d.summary.topic} />;
 }
 
 /** 一次尝试点开后的内容：笔记、代码、文件路径 */
@@ -494,7 +497,7 @@ const SHOW_RECENT = 5;
  * 尝试记录默认折叠：上面一行汇总（每次一个色块，从旧到新），下面每次尝试只占一行，点开才看笔记和代码。
  * 次数多时只列最近几次，更早的点一下再展开。
  */
-function AttemptList({ attempts, slug, topic }: { attempts: Attempt[]; slug: string | null | undefined; topic: string }) {
+function AttemptList({ attempts, slug, topic, problemId }: { problemId: number; attempts: Attempt[]; slug: string | null | undefined; topic: string }) {
   const [showAll, setShowAll] = useState(false);
   const [companionMode] = useCompanionMode();
   const counts = attempts.reduce<Partial<Record<AttemptResult, number>>>((m, a) => ({ ...m, [a.result]: (m[a.result] ?? 0) + 1 }), {});
@@ -521,7 +524,7 @@ function AttemptList({ attempts, slug, topic }: { attempts: Attempt[]; slug: str
           ))}
         </div>
       </div>
-      <AttemptsCompanionReview attempts={attempts} consentMode={companionMode} topic={topic} />
+      <AttemptsCompanionReview problemId={problemId} attempts={attempts} consentMode={companionMode} topic={topic} />
       {hidden > 0 && (
         <Button className="self-start" size="sm" variant="ghost" onPress={() => setShowAll(true)}>
           显示更早的 {hidden} 次
@@ -987,7 +990,7 @@ function StudyBar({ entries, open, onOpen, label = true }: { entries: StudyEntry
           variant="ghost"
         >
           <BulbIcon aria-hidden />
-          {isEn ? "AI Coach" : "AI 助教"}
+          {isEn ? "Coach · " + coachName.en : "AI 助教 · " + coachName.zh}
         </Button>
       )}
     </div>
@@ -1153,9 +1156,21 @@ function ProblemPage({ id, seoFallback }: { id: number; seoFallback?: SeoProblem
   const [sheet, setSheet] = useState<StudyKey | null>(null);
   const openSheet = useCallback((key: StudyKey | null) => {
     setSheet(key);
+    if (key === "hints" || key === "demo") window.dispatchEvent(new Event(STUDY_HELP_EVENT));
     if (key === "solution") setRevealed(true); // 点了「题解」就是要看，不再盖一层
   }, []);
   useEffect(() => setSheet(null), [id, coding]);
+  useEffect(() => {
+    const demo = () => {
+      if (coding) openSheet("demo");
+      else document.getElementById("demo")?.scrollIntoView({ block: "start" });
+    };
+    window.addEventListener(OPEN_DEMO_EVENT, demo);
+    return () => window.removeEventListener(OPEN_DEMO_EVENT, demo);
+  }, [coding, openSheet]);
+  useEffect(() => {
+    if (revealed) window.dispatchEvent(new Event(STUDY_HELP_EVENT));
+  }, [revealed]);
   const nav = useProblemNav(d);
   // 从上一页的「上一题 / 下一题」过来的：从前进的方向滑进来（只读，不在这里清：开发模式下初始化函数会跑两遍）
   const [enter] = useState(() => enterFrom);

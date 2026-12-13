@@ -1,9 +1,12 @@
 import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
 
 const require = createRequire(import.meta.url);
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // 允许客户端和 Go 后端共享 contracts/ 下的题库首问。
+  turbopack: { root: fileURLToPath(new URL("../", import.meta.url)) },
   // 静态导出到 out/，由 Cloudflare Pages 托管；数据在运行时由 functions/ 里的 Pages Functions 从 GitHub 读取
   output: "export",
   trailingSlash: true,

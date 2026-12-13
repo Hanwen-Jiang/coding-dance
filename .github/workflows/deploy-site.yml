@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - 'site/**'
+      - 'contracts/coach/**'
       - 'tools/practice-runtime/**'
       - '.github/workflows/deploy-site.yml'
 
@@ -25,6 +26,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '24'
+
+      - name: Set up Go for the BFF integration test
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
 
       - name: Install site dependencies
         working-directory: site

@@ -1,0 +1,125 @@
+syntax = "proto3";
+package codingdance.step.v1;
+
+option go_package = "github.com/Hanwen-Jiang/coding-dance/contracts/step/v1;stepv1";
+
+// Internal service. Only the Go edge derives a pseudonymous subject from an authenticated session.
+service Tutor {
+  rpc Status(StatusRequest) returns (StatusReply);
+  rpc Coach(CoachRequest) returns (CoachReply);
+  rpc Analyze(ReviewRequest) returns (ReviewReply);
+  rpc Memory(MemoryRequest) returns (MemoryReply);
+}
+
+message StatusRequest {}
+message StatusReply {
+  bool ready = 1;
+  bool model_configured = 2;
+  string catalog_version = 3;
+}
+
+message Turn { string role = 1; string content = 2; }
+message Variable { string name = 1; string value = 2; }
+message Frame {
+  uint32 step = 1;
+  uint32 line = 2;
+  string event = 3;
+  repeated Variable changes = 4;
+}
+message Run {
+  string run_id = 1;
+  string revision = 2;
+  string scope = 3;
+  string verdict = 4;
+  uint32 passed = 5;
+  uint32 total = 6;
+  string case_id = 7;
+  repeated Frame trace = 8;
+  bool truncated = 9;
+}
+message FailedCase {
+  string label = 1;
+  string input = 2;
+  string expected = 3;
+  string actual = 4;
+  string error = 5;
+}
+message CoachRequest {
+  string request_id = 1;
+  uint32 problem_id = 2;
+  string locale = 3;
+  string language = 4;
+  string practice_mode = 5;
+  string hint_level = 6;
+  string intent = 7;
+  string question = 8;
+  string code = 9;
+  repeated Turn history = 10;
+  Run run = 11;
+  FailedCase failed_case = 12;
+  string subject = 13;
+  bool user_consented = 14;
+  bool code_truncated = 15;
+}
+message Reference {
+  string label = 1;
+  string path = 2;
+}
+message CoachReply {
+  string request_id = 1;
+  string engine = 2;
+  string source = 3;
+  string hint_level = 4;
+  string title = 5;
+  string hint = 6;
+  repeated string next_steps = 7;
+  repeated string quick_replies = 8;
+  repeated Reference references = 9;
+  string fallback_reason = 10;
+  bool memory_used = 11;
+}
+message Submission {
+  uint32 problem_id = 1;
+  string attempt_id = 2;
+  string status = 3;
+  string error_type = 4;
+}
+message ReviewRequest {
+  string locale = 1;
+  repeated Submission submissions = 2;
+  bool user_consented = 3;
+}
+message Drill {
+  string focus_tag = 1;
+  string goal = 2;
+  string recommended_level = 3;
+}
+message ReviewReply {
+  uint32 total = 1;
+  uint32 accepted = 2;
+  map<string, uint32> error_breakdown = 3;
+  repeated string recommendations = 4;
+  repeated Drill suggested_drills = 5;
+}
+
+message MemoryRequest {
+  enum Operation {
+    READ = 0;
+    ENABLE = 1;
+    ERASE = 2;
+  }
+  Operation operation = 1;
+  string subject = 2;
+  bool user_consented = 3;
+}
+message StudyRecord {
+  uint32 problem_id = 1;
+  uint32 requests = 2;
+  uint32 failed_runs = 3;
+  string latest_category = 4;
+  string updated_at = 5;
+}
+message MemoryReply {
+  bool enabled = 1;
+  repeated StudyRecord records = 2;
+}

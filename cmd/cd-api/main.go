@@ -12,10 +12,25 @@ import (
 
 	"github.com/Hanwen-Jiang/coding-dance/internal/api"
 	"github.com/Hanwen-Jiang/coding-dance/internal/runner"
+	"github.com/Hanwen-Jiang/coding-dance/internal/transport"
+	"github.com/gin-gonic/gin"
 )
 
 func main() {
+	gin.SetMode(gin.ReleaseMode)
 	cfg := api.LoadConfigFromEnv()
+	if cfg.ValkeyAddr != "" {
+		clientTLS, err := transport.ClientTLS("REDIS")
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		cfg.ValkeyTLS = clientTLS
+	}
+	if err := api.ValidateStepConfig(cfg); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
 	if len(cfg.SessionSecret) < 16 {
 		fmt.Fprintln(os.Stderr, "SESSION_SECRET 必须配置（用于兼容加解密 hot100_session Cookie 及加密 Git 同步令牌）")
 		os.Exit(1)
@@ -26,6 +41,10 @@ func main() {
 
 	problems := api.LoadProblemsFromDir(cfg.ProblemsDir)
 	var store api.Store
+	if cfg.LearningEvents && cfg.DatabaseURL == "" {
+		fmt.Fprintln(os.Stderr, "LEARNING_EVENTS=1 requires DATABASE_URL")
+		os.Exit(1)
+	}
 	if cfg.DatabaseURL != "" {
 		pgStore, err := api.NewPostgresStore(ctx, cfg.DatabaseURL, problems)
 		if err != nil {
@@ -33,10 +52,17 @@ func main() {
 			os.Exit(1)
 		}
 		defer pgStore.Close()
+		if cfg.LearningEvents {
+			if err := pgStore.EnableLearningEvents(ctx); err != nil {
+				fmt.Fprintf(os.Stderr, "learning events: %v\n", err)
+				os.Exit(1)
+			}
+		}
 		store = pgStore
 	}
 
 	srv := api.NewServerWithStore(cfg, problems, store, nil, runner.DefaultJSONLogger)
+	defer srv.Close()
 	srv.Worker.Start(ctx)
 	srv.Metrics.StartOTLPPusher(ctx, cfg.OTLPEndpoint, 15*time.Second)
 
@@ -52,16 +78,17 @@ func main() {
 		os.Exit(1)
 	}
 	runner.DefaultJSONLogger(map[string]any{
-		"event":        "listening",
-		"binary":       "cd-api",
-		"host":         cfg.Host,
-		"port":         cfg.Port,
-		"postgres":     cfg.DatabaseURL != "",
-		"runnerNodes":  len(cfg.RunnerNodes),
-		"valkey":       cfg.ValkeyAddr != "",
-		"companion":    srv.Companion.Configured(),
-		"siteOrigins":  cfg.SiteOrigins,
-		"progressRepo": cfg.ProgressRepo,
+		"event":           "listening",
+		"binary":          "cd-api",
+		"host":            cfg.Host,
+		"port":            cfg.Port,
+		"postgres":        cfg.DatabaseURL != "",
+		"learning_events": cfg.LearningEvents,
+		"runnerNodes":     len(cfg.RunnerNodes),
+		"valkey":          cfg.ValkeyAddr != "",
+		"companion":       srv.Companion.Configured(),
+		"siteOrigins":     cfg.SiteOrigins,
+		"progressRepo":    cfg.ProgressRepo,
 	})
 
 	go func() {

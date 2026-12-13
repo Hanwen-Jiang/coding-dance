@@ -61,6 +61,8 @@ export interface Session {
   te?: number;
   /** 用户名 */
   l: string;
+  /** 新登录时写入的账号编号。旧会话仍可浏览和同步。 */
+  uid?: number;
   /** 头像 */
   a: string;
   /** 会话过期时间（毫秒） */

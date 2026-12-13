@@ -48,7 +48,7 @@ async function mode(name) {
 }
 async function run(all = false) {
   await page.getByRole("button", { name: all ? /^全量测试/ : "运行示例", exact: !all }).click();
-  const verdict = page.getByText("全部通过", { exact: true }).or(page.getByText("有用例未通过", { exact: true }));
+  const verdict = page.getByText(all ? "全部通过" : "示例通过", { exact: true }).or(page.getByText("有用例未通过", { exact: true }));
   await verdict.first().waitFor({ timeout: 90000 });
   assert.equal(await page.getByText("有用例未通过", { exact: true }).count(), 0, await page.locator("#practice").innerText());
 }
@@ -113,6 +113,10 @@ try {
     const rail = page.getByRole("button", { name: "展开练习区", exact: true });
     await rail.waitFor();
     await page.waitForFunction(() => document.querySelector(".practice-rail")?.classList.contains("is-hinting"), null, { timeout: 6000 });
+    const intro = page.getByTestId("practice-mode-intro-modal");
+    await intro.waitFor();
+    await page.keyboard.press("Escape");
+    await intro.waitFor({ state: "hidden" });
     await rail.click();
     await waitEditor();
     await page.reload();
@@ -188,7 +192,7 @@ try {
 
   await writeCode("function threeSum(nums) { while (true) {} }");
   await page.getByRole("button", { name: "运行示例", exact: true }).click();
-  await page.getByRole("button", { name: "停止运行", exact: true }).click();
+  await page.getByRole("button", { name: "停止", exact: true }).click();
   await page.getByText("已停止", { exact: true }).waitFor();
   await page.getByRole("button", { name: "运行示例", exact: true }).click();
   await page.getByText(/运行超时/).waitFor({ timeout: 20000 });
@@ -196,7 +200,7 @@ try {
 
   await writeCode(`${spec.codes[0].langs.javascript.code}\nconsole.log("debug-fixture");`);
   await page.getByRole("button", { name: "运行示例", exact: true }).click();
-  await page.getByText("全部通过", { exact: true }).waitFor();
+  await page.getByText("示例通过", { exact: true }).waitFor();
   await page.getByText("标准输出 / 调试信息", { exact: true }).waitFor();
   assert((await page.locator("#practice").innerText()).includes("debug-fixture"));
 
@@ -216,7 +220,7 @@ try {
   // 重置在标签栏的「⋯」（编辑器设置）菜单里
   const resetCode = async () => { await page.locator("#practice").getByRole("button", { name: "编辑器设置", exact: true }).click(); await page.getByRole("menuitem", { name: /重置代码/ }).click(); };
   await resetCode();
-  await page.getByRole("button", { name: "取消", exact: true }).click();
+  await page.getByTestId("practice-reset-modal").getByRole("button", { name: "取消", exact: true }).click();
   assert((await page.locator(".cm-content").innerText()).includes("debug-fixture"));
   await resetCode();
   await page.getByRole("button", { name: "确认重置", exact: true }).click();
@@ -225,7 +229,7 @@ try {
 
   await writeCode(spec.codes[0].langs.javascript.code);
   await page.getByRole("textbox", { name: "代码编辑器", exact: true }).press("ControlOrMeta+Enter");
-  await page.getByText("全部通过", { exact: true }).waitFor();
+  await page.getByText("示例通过", { exact: true }).waitFor();
   console.log("✓ Keyboard shortcut runs once");
 
   // 编辑器提示程度：用真实按键验证（整段插入文字会绕过回车缩进和括号配对）。
@@ -346,7 +350,7 @@ try {
     await language("Python");
     await writeCode(spec.codes[0].code);
     await quick.click();
-    await page.getByText("全部通过", { exact: true }).waitFor({ timeout: 90000 });
+    await page.getByText("精简测试通过", { exact: true }).waitFor({ timeout: 90000 });
     assert.match(await page.locator("#practice").innerText(), new RegExp(`${n} / ${n}`), "Quick test runs only the quick cases");
     await page.reload();
     await waitEditor();

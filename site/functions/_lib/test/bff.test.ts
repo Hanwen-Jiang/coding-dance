@@ -11,13 +11,15 @@ import { fileURLToPath } from "node:url";
 
 import { onRequest } from "../../api/_middleware.ts";
 
+const stepAddress = process.env.TEST_STEP_GRPC_ADDR || "";
+if (stepAddress && !/^127\.0\.0\.1:\d+$/.test(stepAddress)) throw new Error("Use a local test instance of Step");
 const repoRoot = fileURLToPath(new URL("../../../../", import.meta.url));
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "cd-bff-test-"));
 const cdApiBin = path.join(tmpDir, process.platform === "win32" ? "cd-api.exe" : "cd-api");
 
 const gitBlobSha = (content: string) => {
   const buf = Buffer.from(content, "utf8");
-  return crypto.createHash("sha1").update(`blob ${buf.length}\0`).update(buf).digest("hex");
+  return crypto.createHash("sha1").update(`blob ${buf.length}\0`).update(content, "utf8").digest("hex");
 };
 
 const reservePort = (): Promise<number> =>
@@ -48,11 +50,18 @@ const treeSHA = "2".repeat(40);
 const mockGh = http.createServer((req, res) => {
   const u = new URL(req.url || "/", "http://127.0.0.1");
   const p = u.pathname;
+  if (p.startsWith("/api/integrations/coding-dance/v1/")) {
+    const ep=p.split("/").at(-1);
+    if(ep==="status")return sendJson(res,200,{llm_enabled:true});
+    if(ep==="hint-check")return sendJson(res,200,{should_prompt:true,spoiler_free:true});
+    if(ep==="history-analyze")return sendJson(res,200,{summary:{total_submissions:1,accepted:0,pass_rate:0},recommendations:["Try again"]});
+    if(ep==="chat"||ep==="hint-reveal")return sendJson(res,200,{source:"agent_runtime_gateway",engine:"llm",hint_level:"L2",hint:"Check the previous index."});
+  }
   if (req.method === "POST" && p === "/login/oauth/access_token") {
     return sendJson(res, 200, { access_token: "ghu_bff_token", refresh_token: "ghr_bff_token", expires_in: 28800 });
   }
   if (req.method === "GET" && p === "/user") {
-    return sendJson(res, 200, { login: "octocat", avatar_url: "https://avatars.example/octo.png", created_at: "2020-01-01T00:00:00Z" });
+    return sendJson(res, 200, { id: 424242, login: "octocat", avatar_url: "https://avatars.example/octo.png", created_at: "2020-01-01T00:00:00Z" });
   }
   if (req.method === "GET" && p === "/user/installations") {
     return sendJson(res, 200, {
@@ -123,7 +132,7 @@ try {
   child = spawn(cdApiBin, [], {
     cwd: repoRoot,
     env: {
-      ...process.env,
+      PATH:process.env.PATH, HOME:process.env.HOME, SystemRoot:process.env.SystemRoot,
       API_HOST: "127.0.0.1",
       API_PORT: String(apiPort),
       SESSION_SECRET: "edge-bff-test-session-secret-0123456789",
@@ -131,6 +140,11 @@ try {
       GITHUB_APP_CLIENT_SECRET: "edgebff-secret",
       GITHUB_APP_SLUG: "coding-dance",
       GITHUB_OAUTH_BASE: mockGhUrl,
+      CODING_AGENT_URL: mockGhUrl,
+      CODING_DANCE_API_TOKEN: "local-fixture",
+      LEARNING_EVENTS: "0", DATABASE_URL: "", VALKEY_ADDR: "", REDIS_ADDR: "", STEP_GRPC_ADDR: stepAddress,
+      STEP_SERVICE_TOKEN: stepAddress ? process.env.TEST_STEP_TOKEN || "" : "",
+      STEP_MEMORY_KEY: stepAddress ? "local-fixture-memory-identity-key-only" : "",
       SYNC_GITHUB_API: mockGhUrl,
       SITE_ORIGINS: "https://codingdance.cn,https://codexdance.cn",
       PROBLEMS_DIR: path.join(repoRoot, "problems"),
@@ -188,6 +202,17 @@ try {
     assert.equal(nextCalls, beforeNext + 1);
   });
 
+  await test("按服务灰度，公开题库和 Pages 专用跨域同步路由不进入 Go", async () => {
+    const origin = "https://codingdance.cn";
+    const env = { CD_API_UPSTREAM: upstream, CD_API_GROUPS: "companion, runner" };
+    for (const path of ["/api/session", "/api/progress", "/api/problems", "/api/auth/bridge", "/api/auth/spread", "/api/auth/signout"]) {
+      assert.equal(await (await callEdge(origin + path, {}, env)).text(), "edge-next");
+    }
+    const status = await callEdge(origin + "/api/companion/status", {}, env);
+    assert.equal((await status.json() as {llmEnabled:boolean}).llmEnabled, !stepAddress);
+    assert.equal(await (await callEdge(origin + "/api/auth/accept", {}, {CD_API_UPSTREAM:upstream})).text(), "edge-next");
+  });
+
   const cookieMap = new Map<string, string>();
   const storeSetCookies = (res: Response) => {
     const getSetCookie = (res.headers as Headers & { getSetCookie?: () => string[] }).getSetCookie;
@@ -231,6 +256,54 @@ try {
     storeSetCookies(cbRes);
     assert.ok(!cookieMap.has("hot100_oauth"), "callback must clear hot100_oauth");
     assert.ok(cookieMap.has("hot100_session"), "callback must set hot100_session");
+  });
+
+  if (stepAddress) {
+    await test("Edge 回调登录后经 Go 和 Python 读写账号记忆，退出前删除", async () => {
+      const origin = "https://codingdance.cn";
+      const memory = (method: string) => callEdge(origin + "/api/companion/memory", {
+        method,
+        headers: { Origin: origin, Cookie: cookieHeader(), "Content-Type": "application/json" },
+        body: method === "PUT" ? JSON.stringify({user_consented: true, consent_mode: "on_demand"}) : undefined,
+      }, { CD_API_UPSTREAM: upstream, CD_API_GROUPS: "companion" });
+      assert.equal((await memory("DELETE")).status, 200);
+      assert.deepEqual(await (await memory("PUT")).json(), {enabled:true,records:[]});
+      const reply = await callEdge(origin + "/api/companion/chat", {
+        method:"POST",
+        headers:{ Origin: origin, Cookie: cookieHeader(), "Content-Type":"application/json" },
+        body:JSON.stringify({user_consented:true,consent_mode:"on_demand",problem_id:"1",intent:"hint",hint_level:"L2"}),
+      }, {CD_API_UPSTREAM:upstream, CD_API_GROUPS:"companion"});
+      assert.equal(reply.status, 200);
+      assert.equal((await reply.json() as {source:string}).source,"step_rules");
+      const state = await (await memory("GET")).json() as {records:{problem_id:number;requests:number}[]};
+      assert.equal(state.records.length,1);
+      assert.equal(state.records[0].problem_id,1);
+      assert.equal(state.records[0].requests,1);
+      assert.deepEqual(await (await memory("DELETE")).json(),{enabled:false,records:[]});
+      assert.deepEqual(await (await memory("GET")).json(),{enabled:false,records:[]});
+    });
+  } else await test("伴学五个端点经真实 Go BFF 与本地上游往返，登录态不缓存", async () => {
+    const origin="https://codingdance.cn";
+    const env={ CD_API_UPSTREAM:upstream };
+    const post=(ep:string,authenticated:boolean,consent=true)=>callEdge(origin+"/api/companion/"+ep,{
+      method:"POST",
+      headers:{Origin:origin,"Content-Type":"application/json",...(authenticated?{Cookie:cookieHeader()}:{})},
+      body:JSON.stringify({consent_mode:"on_demand",user_consented:consent,hint_level:"L2",problem_id:"1",submissions:[{problem_id:"1",status:"wrong_answer"}]}),
+    },env);
+    for(const authenticated of [true,false]){
+      const st=await callEdge(origin+"/api/companion/status",{method:"GET",headers:authenticated?{Cookie:cookieHeader()}:{}},env);
+      assert.deepEqual(await st.json(),{authenticated,available:true,llmEnabled:true,memoryAvailable:false});
+    }
+    assert.equal((await post("chat",true,false)).status,403);
+    assert.equal((await post("history-analyze",false)).status,401);
+    for(const endpoint of ["chat","hint-reveal","hint-check","history-analyze"]){
+      const r=await post(endpoint,true);
+      assert.equal(r.status,200);
+      const o=await r.json() as Record<string,unknown>;
+      if(endpoint==="hint-check")assert.equal(o.should_prompt,true);
+      else if(endpoint==="history-analyze")assert.ok(o.summary);
+      else {assert.equal(o.engine,"llm");assert.equal(o.hint_level,"L2");assert.equal(typeof o.response_id,"string")}
+    }
   });
 
   await test("已登录态经 Edge BFF 访问 /api/session、冷启动 /api/progress、/api/solutions/1 与热写草稿", async () => {

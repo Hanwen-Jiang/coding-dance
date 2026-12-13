@@ -144,6 +144,12 @@ body:has(.practice-shell--focus) .problem-bubble { display: none; }
 .practice-notice[role="status"] { border-top: 0; border-bottom: 1px solid var(--separator); background: color-mix(in oklch, var(--warning) 10%, transparent); }
 /* 控制台：从编辑器底部弹出来的子窗口 */
 .practice-console { display: flex; flex: 0 0 var(--practice-console-size, 40%); flex-direction: column; min-height: 96px; overflow: hidden; }
+.practice-console--coach { min-height: min(296px, 65%); }
+.step-coach [data-testid="coach-assistant"], .step-coach [data-testid="coach-user"] { flex-shrink: 0; }
+@container (max-width: 460px) {
+  .practice-console--coach { flex-basis: max(var(--practice-console-size, 40%), 58%); }
+  .step-coach input[type="text"] { font-size: 16px; }
+}
 .practice-console-tabs { display: flex; flex-shrink: 0; align-items: center; height: 30px; padding: 0 4px 0 6px; border-bottom: 1px solid var(--separator); background: color-mix(in oklch, var(--foreground) 2.5%, var(--surface)); }
 .practice-console-segment { height: 24px; min-height: 24px; padding: 2px; }
 .practice-console-segment [role="radio"], .practice-console-segment [data-slot="segment-item"] { height: 20px; min-height: 20px; padding: 0 8px; font-size: 12px; }
@@ -472,7 +478,6 @@ html[data-practice="closed"] .practice-rail.is-hinting:not([hidden]) { animation
   .practice-shell--focus[data-statement="only"] .practice-editor-column > :not(:first-child),
   .practice-shell--focus[data-statement="only"] .practice-editor-column > #practice { display: none; }
   .practice-shell--focus[data-statement="only"] .practice-editor-column > :first-child { border-top: 1px solid var(--separator); border-bottom: 0; }
-  .practice-shell--focus .practice-focus-statement-heading,
-  .practice-shell--focus .practice-editor-column > :first-child { min-height: 49px; padding: 8px 8px 8px 14px; }
+  .practice-shell--focus .practice-focus-statement-heading { min-height: 49px; padding: 8px 8px 8px 14px; }
   .practice-focus-statement-body { padding: 16px; }
 }

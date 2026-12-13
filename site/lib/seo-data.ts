@@ -82,7 +82,8 @@ const cachedTopicDetails = new Map<string, SeoTopicDetailInfo | null>();
 
 function readUtf8(relPath: string): string | null {
   try {
-    return fs.readFileSync(path.join(REPO_ROOT, relPath), "utf8");
+    // Static-export inputs are present at build time. Avoid tracing the entire monorepo per page.
+    return fs.readFileSync(path.join(/* turbopackIgnore: true */ REPO_ROOT, relPath), "utf8");
   } catch {
     return null;
   }

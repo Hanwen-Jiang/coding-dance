@@ -16,29 +16,18 @@ import { APPLY_CODE_EVENT, LOAD_EXAMPLE_EVENT, OPEN_COMPANION_EVENT, PracticeMod
 import { type DebugRun, LiveDapDebugger, PracticeDebugger } from "@/components/practice/debugger";
 import { PracticeResults } from "@/components/practice/results";
 import { ResizeHandle, useMedia, useStoredFraction } from "@/components/practice/resize";
-import {
-  COMPANION_MODES,
-  type CompanionConsentMode,
-  type CompanionHintLevel,
-  type CompanionIntent,
-  type CompanionMessage,
-  type FailedCaseContext,
-  type HintCheckResponse,
-  type ProblemCoachContext,
-  chatCompanion,
-  checkCompanionHint,
-  fetchCompanionStatus,
-  revealCompanionHint,
-  useCompanionMode,
-} from "@/lib/companion";
-import { apiWsUrl } from "@/lib/api-base";
+import { companionModes, type CompanionConsentMode, type CompanionIntent } from "@/lib/companion";
+import { coachName, OPEN_DEMO_EVENT } from "@/lib/coach/contract";
+import type { RunReport } from "@/lib/coach/evidence";
+import { useCoach } from "./use-coach";
+import { apiFetch, apiWsUrl } from "@/lib/api-base";
 import { decodeAcmInput, encodeAcmInput, encodeAcmOutput, parseAcmOutput } from "@/lib/practice/acm";
 import { DapClient, DapConnectError, type DapSnapshot } from "@/lib/practice/dap-client";
 import { DISCOVERED_KEY, usePracticeDock } from "@/lib/practice/dock";
 import { runPractice } from "@/lib/practice/runner";
 import { isRemote, readTarget, remoteLacks, RemoteLoginError, RemoteQuotaError, remoteStatus, REMOTE_DEBUG_LANGUAGES, REMOTE_TRACE_LANGUAGES, writeTarget, type RemoteStatus } from "@/lib/practice/remote";
 import { PRACTICE_SAVED_EVENT, practiceSaves, type SaveJobState } from "@/lib/practice/save-queue";
-import type { PracticeCase, PracticeHints, PracticeLanguage, PracticeMode, PracticeProblem, PracticeRunProgress, PracticeRunResult, PracticeTarget } from "@/lib/practice/types";
+import type { PracticeCase, PracticeHints, PracticeLanguage, PracticeMode, PracticeProblem, PracticeRunProgress, PracticeTarget } from "@/lib/practice/types";
 import type { RunScope, SolutionLabel } from "@/lib/practice/record";
 import { practiceVerdict } from "@/lib/practice/verdict";
 import { formatPracticeInput, formatPracticeResult, formatPracticeValue, parsePracticeFields, practiceInputFields, starterHash, type PracticeInputField } from "@/lib/practice/format";
@@ -120,8 +109,6 @@ function readLevel(): TestLevel {
   try { return localStorage.getItem(LEVEL_KEY) === "quick" ? "quick" : "full"; } catch { return "full"; }
 }
 /** 精简边界：练习数据里标了 quick 的几组（示例、预设、边界）；旧数据没有标记时退回到题目示例 */
-/** 一次运行：结果、跑的是哪组用例、当时的代码；unchecked 是没填预期的自定义用例（只运行，不对答案） */
-type RunReport = { result: PracticeRunResult; cases: PracticeCase[]; code: string; unchecked: boolean; scope: RunScope };
 const SCOPE_NAME: Record<RunScope, string> = { full: "全量测试", quick: "精简测试", sample: "运行示例", custom: "自定义用例" };
 /** 标签栏上的文件名后缀 */
 const FILE_EXT: Record<PracticeLanguage, string> = { python: "py", javascript: "js", typescript: "ts", java: "java", cpp: "cpp", go: "go", c: "c", csharp: "cs", kotlin: "kt", swift: "swift", rust: "rs", ruby: "rb", php: "php", scala: "scala", dart: "dart" };
@@ -363,7 +350,7 @@ export function PracticeWorkbench() {
         value={wide ? splitX : splitY}
       />
       <div className="practice-editor-column" key="editor">
-        {problem ? <PracticeSession chrome={windowButtons} key={`${problem.id}:${mode}:${language}`} language={language} mode={mode} onLanguageChange={(value) => select(mode, value)} problem={problem} /> : (
+        {problem ? <PracticeSession showDemo={active ? undefined : () => window.dispatchEvent(new Event(OPEN_DEMO_EVENT))} chrome={windowButtons} key={`${problem.id}:${mode}:${language}`} language={language} mode={mode} onLanguageChange={(value) => select(mode, value)} problem={problem} /> : (
           <Card className="min-w-0 items-center justify-center gap-4 px-6 py-14">
             {error ? <><p className="text-sm text-danger" role="alert">{error}</p><Button onPress={retry} size="sm" variant="outline">重新加载练习</Button></> : <><CodeIcon height={24} width={24} /><p className="text-sm text-muted">正在准备练习…</p><Skel className="h-56 w-full rounded-2xl" /></>}
           </Card>
@@ -420,7 +407,8 @@ export function PracticeWorkbench() {
 }
 
 /** chrome：标签栏最右边的窗口按钮（专注、收起），由外面传进来 */
-function PracticeSession({ problem, mode, language, onLanguageChange, chrome }: {
+function PracticeSession({ problem, mode, language, onLanguageChange, chrome, showDemo }: {
+  showDemo?: () => void;
   problem: PracticeProblem;
   mode: PracticeMode;
   language: PracticeLanguage;
@@ -505,7 +493,7 @@ function PracticeSession({ problem, mode, language, onLanguageChange, chrome }: 
   /** 全量测试跑完自动记进尝试记录的那一次（手动「存为尝试记录」时不再重复记） */
   const autoRecorded = useRef<RunReport | null>(null);
   // 调试：一组输入的执行记录、当前看到第几步、编辑器里的断点；调试用的输入跟着上一次看的是「示例」还是「自定义」
-  const [debugRun, setDebugRun] = useState<DebugRun | null>(null);
+  const [debugRun, setDebugRun] = useState<(DebugRun & { test: PracticeCase }) | null>(null);
   const [debugIndex, setDebugIndex] = useState(0);
   const [dapSnap, setDapSnap] = useState<DapSnapshot | null>(null);
   const [cloudDebugMode, setCloudDebugMode] = useState<"dap" | "trace">("dap");
@@ -519,165 +507,15 @@ function PracticeSession({ problem, mode, language, onLanguageChange, chrome }: 
   const codeRef = useRef(code);
 
   const { detail } = usePractice();
-  // —— Consent-First AI 伴学小舞（proactive_consent / on_demand / off）——
-  const [companionMode, setCompanionMode] = useCompanionMode();
-  const [companionLevel, setCompanionLevel] = useState<CompanionHintLevel>("L1");
-  const [companionPrompt, setCompanionPrompt] = useState<HintCheckResponse | null>(null);
-  const [companionDismissed, setCompanionDismissed] = useState(false);
-  const [companionMessages, setCompanionMessages] = useState<CompanionMessage[]>([]);
-  const [companionBusy, setCompanionBusy] = useState(false);
-  const [companionError, setCompanionError] = useState<string | null>(null);
-  const [llmEnabled, setLlmEnabled] = useState<boolean | null>(null);
-  const failStreakRef = useRef(0);
-  const startedAtRef = useRef(Date.now());
-  const companionMsgSeq = useRef(0);
-
-  useEffect(() => {
-    let alive = true;
-    void fetchCompanionStatus().then((st) => {
-      if (alive && st) setLlmEnabled(!!st.llmEnabled);
-    });
-    return () => { alive = false; };
-  }, []);
-
-  useEffect(() => {
-    setCompanionPrompt(null);
-    setCompanionDismissed(false);
-    setCompanionMessages([]);
-    setCompanionError(null);
-    failStreakRef.current = 0;
-    startedAtRef.current = Date.now();
-  }, [problem.id]);
-
-  useEffect(() => {
-    if (companionMode === "off") {
-      setCompanionPrompt(null);
-      if (tab === "companion") setTab("results");
-    } else if (companionMode === "on_demand") {
-      setCompanionPrompt(null);
-    }
-  }, [companionMode, tab]);
-
-  const problemContext = useMemo<ProblemCoachContext>(() => {
-    const spec = detail.spec;
-    return {
-      topic: detail.summary.topic,
-      level: detail.summary.level,
-      lede: spec?.lede,
-      hints: spec?.hints?.slice(0, 3).map((h) => ({ t: h.t, body: h.body.join(" ") })),
-      points: spec?.points?.slice(0, 4).map((p) => ({ t: p.t, body: p.body })),
-      acm_io: mode === "acm" ? `${problem.acm.input}\n${problem.acm.output}` : undefined,
-    };
-  }, [detail.spec, detail.summary.level, detail.summary.topic, mode, problem.acm.input, problem.acm.output]);
-
-  const buildFailedCase = useCallback((caseIndex?: number): FailedCaseContext | undefined => {
-    if (!report) return undefined;
-    const picked = typeof caseIndex === "number"
-      ? report.result.results[caseIndex]
-      : report.result.results.find((r) => r.error || (!report.unchecked && !r.passed));
-    if (!picked) return undefined;
-    const c = report.cases[picked.index];
-    return {
-      label: c?.label || `用例 ${picked.index + 1}`,
-      input: c ? (mode === "acm" ? c.stdin : formatPracticeInput(problem, c)) : "",
-      expected: c ? (mode === "acm" ? c.stdout : formatPracticeResult(problem, c.expected)) : "",
-      actual: mode === "acm" ? picked.stdout : formatPracticeResult(problem, picked.actual),
-      error: picked.error,
-    };
-  }, [mode, problem, report]);
-
-  const appendMessage = useCallback((msg: Omit<CompanionMessage, "id">) => {
-    const id = `cm-${++companionMsgSeq.current}`;
-    setCompanionMessages((prev) => [...prev.slice(-11), { ...msg, id }]);
-  }, []);
-
-  const askCompanionHint = useCallback(async (
-    level: CompanionHintLevel,
-    opts?: { intent?: CompanionIntent; explicitToken?: string; caseIndex?: number; userLabel?: string },
-  ) => {
-    if (companionMode === "off") return;
-    setCompanionLevel(level);
-    setCompanionBusy(true);
-    setCompanionError(null);
-    setPanelOpen(true);
-    setTab("companion");
-    if (opts?.userLabel) appendMessage({ role: "user", content: opts.userLabel });
-    const failedCase = buildFailedCase(opts?.caseIndex);
-    try {
-      const res = await revealCompanionHint({
-        consent_mode: companionMode,
-        user_consented: true,
-        consent_token: opts?.explicitToken ?? companionPrompt?.consent_token,
-        hint_level: level,
-        intent: opts?.intent ?? "hint",
-        mode,
-        problem_id: String(problem.id),
-        problem_title: problem.name,
-        language,
-        code: codeRef.current,
-        error_output: failedCase?.error || (failedCase ? `期望 ${failedCase.expected}，实际 ${failedCase.actual}` : undefined),
-        problem_context: problemContext,
-        failed_case: failedCase,
-      });
-      appendMessage({
-        role: "assistant",
-        title: res.title,
-        content: res.hint,
-        hint_level: res.hint_level,
-        engine: res.engine,
-        next_steps: res.next_steps,
-        quick_replies: res.quick_replies,
-      });
-      setCompanionPrompt(null);
-    } catch (e) {
-      setCompanionError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setCompanionBusy(false);
-    }
-  }, [appendMessage, buildFailedCase, companionMode, companionPrompt?.consent_token, language, mode, problem.id, problem.name, problemContext]);
-
-  const sendCompanionChat = useCallback(async (question: string) => {
-    const q = question.trim();
-    if (!q || companionMode === "off") return;
-    setCompanionBusy(true);
-    setCompanionError(null);
-    setPanelOpen(true);
-    setTab("companion");
-    const history = companionMessages.slice(-4).map((m) => ({ role: m.role, content: m.content }));
-    appendMessage({ role: "user", content: q });
-    const failedCase = buildFailedCase();
-    try {
-      const res = await chatCompanion({
-        consent_mode: companionMode,
-        user_consented: true,
-        hint_level: companionLevel,
-        intent: "chat",
-        mode,
-        problem_id: String(problem.id),
-        problem_title: problem.name,
-        language,
-        code: codeRef.current,
-        error_output: failedCase?.error,
-        question: q,
-        history,
-        problem_context: problemContext,
-        failed_case: failedCase,
-      });
-      appendMessage({
-        role: "assistant",
-        title: res.title,
-        content: res.hint,
-        hint_level: res.hint_level,
-        engine: res.engine,
-        next_steps: res.next_steps,
-        quick_replies: res.quick_replies,
-      });
-    } catch (e) {
-      setCompanionError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setCompanionBusy(false);
-    }
-  }, [appendMessage, buildFailedCase, companionLevel, companionMessages, companionMode, language, mode, problem.id, problem.name, problemContext]);
+  const openCoach = useCallback(() => { setPanelOpen(true); setTab("companion"); }, []);
+  const closeCoach = useCallback(() => setTab("results"), []);
+  const coach = useCoach({
+    problem, detail, mode, language, code, report, recording: debugRun,
+    visible: panelOpen && tab === "companion", open: openCoach, close: closeCoach,
+  });
+  const { consent: companionMode, ask: askCoach, onRun: recordCoachRun } = coach;
+  const en = coach.locale === "en";
+  const name = coachName[coach.locale];
 
   useEffect(() => {
     try {
@@ -792,16 +630,10 @@ function PracticeSession({ problem, mode, language, onLanguageChange, chrome }: 
       }
     };
     const onOpenCompanion = (e: Event) => {
-      if (companionMode === "off") {
-        setCompanionDismissed(false);
-        setCompanionMode("on_demand");
-      }
-      setPanelOpen(true);
-      setTab("companion");
+      if (companionMode === "off") return;
+      openCoach();
       const intent = (e as CustomEvent<{ intent?: CompanionIntent }>).detail?.intent;
-      if (intent && intent !== "hint") {
-        void askCompanionHint(intent === "review" ? "L4" : "L2", { intent });
-      }
+      if (intent && intent !== "hint") void askCoach({ intent, level: intent === "review" ? "L4" : "L2" });
     };
     window.addEventListener(LOAD_EXAMPLE_EVENT, onLoadExample);
     window.addEventListener(APPLY_CODE_EVENT, onApplyCode);
@@ -811,13 +643,13 @@ function PracticeSession({ problem, mode, language, onLanguageChange, chrome }: 
       window.removeEventListener(APPLY_CODE_EVENT, onApplyCode);
       window.removeEventListener(OPEN_COMPANION_EVENT, onOpenCompanion);
     };
-  }, [applyCode, askCompanionHint, companionMode, language, mode, problem, samples, setCompanionMode]);
+  }, [applyCode, askCoach, companionMode, language, mode, problem, samples, openCoach]);
 
   // 打开时看一眼进度仓里有没有这道题的草稿（可能是在别的设备上写的）：本地没改过就直接换上，改过就问一下
   useEffect(() => {
     if (!ready || !repoReady) return;
     let alive = true;
-    fetch(`/api/progress/practice?id=${problem.id}&lang=${language}&mode=${mode}`, { cache: "no-store" })
+    apiFetch(`/api/progress/practice?id=${problem.id}&lang=${language}&mode=${mode}`, { cache: "no-store" })
       .then((r) => (r.ok ? (r.json() as Promise<{ code?: string | null }>) : null))
       .then((j) => {
         if (!alive || !j?.code) return;
@@ -898,35 +730,11 @@ function PracticeSession({ problem, mode, language, onLanguageChange, chrome }: 
         onProgress: (progress) => { if (sequenceRef.current === token) setRunProgress(progress); },
       });
       if (result.quota) setCloud((prev) => (prev ? { ...prev, quota: result.quota } : prev));
-      const rep: RunReport = { result, cases, code: snapshot, unchecked, scope };
+      const rep: RunReport = { result, cases, code: snapshot, unchecked, scope, runId: String(token) };
       if (sequenceRef.current === token) setReport(rep);
       // 全量测试相当于一次提交：自动记进进度仓的尝试记录（示例、精简、自定义用例只是运行，要记就点「保存」）
       if (scope === "full" && !unchecked && recordRef.current(rep)) autoRecorded.current = rep;
-      if (sequenceRef.current === token && !result.cancelled && !unchecked) {
-        const failedList = result.results.filter((r) => r.error || !r.passed);
-        if (failedList.length === 0 && result.results.length > 0) {
-          failStreakRef.current = 0;
-          setCompanionPrompt(null);
-        } else if (failedList.length > 0) {
-          failStreakRef.current += 1;
-          const hasRuntimeErr = failedList.some((r) => !!r.error);
-          if (companionMode === "proactive_consent" && !companionDismissed && (failStreakRef.current >= 2 || hasRuntimeErr)) {
-            const stuckSeconds = Math.max(0, Math.round((Date.now() - startedAtRef.current) / 1000));
-            void checkCompanionHint({
-              consent_mode: companionMode,
-              problem_id: String(problem.id),
-              problem_title: problem.name,
-              language,
-              stuck_seconds: stuckSeconds,
-              attempt_count: failStreakRef.current,
-              error_output: failedList.find((r) => r.error)?.error,
-              failed_tests: failedList.length,
-            }).then((chk) => {
-              if (sequenceRef.current === token && chk.should_prompt) setCompanionPrompt(chk);
-            }).catch(() => { /* 伴学不可用时不打断主流程 */ });
-          }
-        }
-      }
+      if (sequenceRef.current === token && snapshot === codeRef.current) recordCoachRun(rep);
     } catch (e) {
       if (sequenceRef.current === token) {
         if (e instanceof RemoteLoginError) setNeedLogin(true);
@@ -939,7 +747,7 @@ function PracticeSession({ problem, mode, language, onLanguageChange, chrome }: 
     } finally {
       if (sequenceRef.current === token) { setRunning(false); setRunProgress(null); abortRef.current = null; }
     }
-  }, [cloudOnly, companionDismissed, companionMode, inCloud, language, mode, problem, ready, running, signedOut, starter, target]);
+  }, [cloudOnly, recordCoachRun, inCloud, language, mode, problem, ready, running, signedOut, starter, target]);
 
   /** 按「自定义」里填的内容拼一组用例；填得不对抛出中文错误 */
   const customCase = (): { test: PracticeCase; unchecked: boolean } => {
@@ -1009,11 +817,11 @@ function PracticeSession({ problem, mode, language, onLanguageChange, chrome }: 
   const canTrace = !inCloud || REMOTE_TRACE_LANGUAGES.includes(language);
 
   /** 调试：全部 15 门云端语言优先连 /api/dap 实时调试（支持表达式实时求值），支持录制的语言可切换录制回放 */
-  const runDebug = async (overrideMode?: "dap" | "trace") => {
+  const runDebug = async (overrideMode?: "dap" | "trace", selectedCase?: PracticeCase) => {
     if (!ready || running || abortRef.current) return;
     let test: PracticeCase;
     try {
-      test = caseTab.current === "custom" ? customCase().test : samples[Math.min(sample, samples.length - 1)];
+      test = selectedCase ?? (caseTab.current === "custom" ? customCase().test : samples[Math.min(sample, samples.length - 1)]);
     } catch (e) { setPanelOpen(true); setError(e instanceof Error ? e.message : String(e)); return; }
     if (codeRef.current.trim() === starter.trim()) {
       setPanelOpen(true);
@@ -1119,7 +927,7 @@ function PracticeSession({ problem, mode, language, onLanguageChange, chrome }: 
       if (result.quota) setCloud((prev) => (prev ? { ...prev, quota: result.quota } : prev));
       if (sequenceRef.current !== token) return;
       const r = result.results[0];
-      setDebugRun({ trace: r?.trace ?? null, stdout: r?.stdout ?? "", error: r?.error, code: snapshot, label, cancelled: result.cancelled });
+      setDebugRun({ test, trace: r?.trace ?? null, stdout: r?.stdout ?? "", error: r?.error, code: snapshot, label, cancelled: result.cancelled });
       // 有断点就直接停在第一个断点上，没有就从第一步开始
       const steps = r?.trace?.steps ?? [];
       const firstBreak = steps.findIndex((s) => s.event === "line" && breakpoints.includes(s.line));
@@ -1136,6 +944,23 @@ function PracticeSession({ problem, mode, language, onLanguageChange, chrome }: 
       if (sequenceRef.current === token) { setRunning(false); setRunProgress(null); abortRef.current = null; }
     }
   };
+  const loadCase = (test: PracticeCase) => {
+    setCustomInput(test.stdin);
+    setCustomFields(practiceInputFields(problem, test.input));
+    setCustomExpected(mode === "leetcode" ? formatPracticeValue(test.expected) : test.stdout);
+    setError(null);
+    caseTab.current = "custom";
+    setTab("custom");
+  };
+  const focusCase = coach.current.test;
+  const replay = focusCase && (canTrace || canUseDap)
+    ? () => void runDebug(canTrace ? "trace" : "dap", focusCase)
+    : undefined;
+  // An edited solution can recheck the same input without silently submitting a full test run.
+  const retryCase = coach.retryCase;
+  const rerun = retryCase
+    ? () => void execute([retryCase], "custom")
+    : report && coach.current.stale ? () => void execute(samples, "sample") : undefined;
   const liveDebugging = tab === "debug" && !!dapSnap && dapSnap.code === code;
   const debugging = tab === "debug" && !!debugRun && debugRun.code === code;
   const debugLine = liveDebugging
@@ -1283,11 +1108,11 @@ function PracticeSession({ problem, mode, language, onLanguageChange, chrome }: 
                 </Dropdown.Menu>
               </Dropdown.Popover>
             </Dropdown>
-            {/* AI 助教小舞 */}
+            {/* 伴学入口 */}
             {companionMode !== "off" && (
               <Tooltip delay={350}>
                 <Button
-                  aria-label="打开 AI 助教小舞"
+                  aria-label={en ? "Open coach " + name : "打开 AI 助教" + name}
                   className={clsx("practice-tb-icon relative", tab === "companion" && panelOpen && "text-accent")}
                   isDisabled={!ready}
                   isIconOnly
@@ -1296,9 +1121,9 @@ function PracticeSession({ problem, mode, language, onLanguageChange, chrome }: 
                   variant="ghost"
                 >
                   <SparkleIcon />
-                  {companionPrompt?.should_prompt && !companionDismissed && <span aria-hidden className="practice-tb-ai-dot" />}
+                  {coach.prompt && <span aria-hidden className="practice-tb-ai-dot" />}
                 </Button>
-                <Tooltip.Content className="text-xs">AI 助教小舞</Tooltip.Content>
+                <Tooltip.Content className="text-xs">{en ? "Coach · " + name : "AI 助教 · " + name}</Tooltip.Content>
               </Tooltip>
             )}
           </>}
@@ -1312,7 +1137,7 @@ function PracticeSession({ problem, mode, language, onLanguageChange, chrome }: 
               else if (key === "reset") setConfirmReset(true);
               else if (key === "target:browser" || key === "target:cloud") changeTarget(key.slice(7) as PracticeTarget);
               else if (typeof key === "string" && key.startsWith("hints:")) changeHints(key.slice(6) as PracticeHints);
-              else if (typeof key === "string" && key.startsWith("companion:")) { setCompanionDismissed(false); setCompanionMode(key.slice(10) as CompanionConsentMode); }
+              else if (typeof key === "string" && key.startsWith("companion:")) { coach.setConsent(key.slice(10) as CompanionConsentMode); }
             }}>
               <Dropdown.Section>
                 <Header>运行环境</Header>
@@ -1340,9 +1165,9 @@ function PracticeSession({ problem, mode, language, onLanguageChange, chrome }: 
               </Dropdown.Section>
               <Separator />
               <Dropdown.Section>
-                <Header>AI 伴学助教</Header>
-                {COMPANION_MODES.map((entry) => (
-                  <Dropdown.Item className="flex items-center justify-between gap-3" id={`companion:${entry.id}`} key={entry.id} textValue={`AI 伴学：${entry.label}`}>
+                <Header>{en ? "Coach · " + name : "AI 助教 · " + name}</Header>
+                {companionModes(en).map((entry) => (
+                  <Dropdown.Item className="flex items-center justify-between gap-3" id={`companion:${entry.id}`} key={entry.id} textValue={entry.label}>
                     <span className="flex flex-col"><span className="text-sm">{entry.label}</span><span className="text-[11px] text-muted">{entry.desc}</span></span>{companionMode === entry.id && <CheckIcon />}
                   </Dropdown.Item>
                 ))}
@@ -1400,20 +1225,13 @@ function PracticeSession({ problem, mode, language, onLanguageChange, chrome }: 
           </span>
         </p>
       )}
-      {companionMode === "proactive_consent" && companionPrompt?.should_prompt && !companionDismissed && (
-        <CompanionPromptBanner
-          loading={companionBusy}
-          onAccept={(lvl) => { void askCompanionHint(lvl, { intent: "hint", explicitToken: companionPrompt.consent_token }); }}
-          onDismiss={() => { setCompanionDismissed(true); setCompanionPrompt(null); }}
-          prompt={companionPrompt}
-        />
-      )}
+      {coach.prompt && <CompanionPromptBanner coach={coach} />}
       {/* 控制台：从编辑器底部弹出来的子窗口，拖上沿调高度，✕ 或者状态栏上的「控制台」整个收起 */}
       {panelOpen && <ResizeHandle axis="y" className="practice-console-handle" container={() => document.getElementById("practice")} fallback={0.4} invert label="调整控制台高度" max={0.75} min={0.15} onChange={setConsoleSize} onCommit={commitConsole} value={consoleSize} />}
-      {panelOpen && <div className="practice-console" data-testid="practice-test-panel">
+      {panelOpen && <div className={clsx("practice-console",tab==="companion" && "practice-console--coach")} data-testid="practice-test-panel">
         <div className="practice-console-tabs">
           <Segment aria-label="测试面板" className="practice-console-segment" onSelectionChange={(key) => { const next = String(key) as TestTab; if (next === "examples" || next === "custom") caseTab.current = next; setTab(next); }} selectedKey={tab} size="sm" variant="ghost">
-            <Segment.Item id="examples">示例</Segment.Item><Segment.Item id="custom">自定义</Segment.Item><Segment.Item id="results">运行结果</Segment.Item><Segment.Item id="debug">调试</Segment.Item>{companionMode !== "off" && <Segment.Item id="companion">伴学</Segment.Item>}
+            <Segment.Item id="examples">示例</Segment.Item><Segment.Item id="custom">自定义</Segment.Item><Segment.Item id="results">运行结果</Segment.Item><Segment.Item id="debug">调试</Segment.Item>{companionMode !== "off" && <Segment.Item id="companion">{name}</Segment.Item>}
           </Segment>
           <span className="flex-1" />
           <Button aria-label="收起控制台" className="practice-tb-icon" isIconOnly onPress={() => setPanelOpen(false)} size="sm" variant="ghost"><CloseSmallIcon /></Button>
@@ -1453,18 +1271,13 @@ function PracticeSession({ problem, mode, language, onLanguageChange, chrome }: 
               cases={report.cases}
               key={report.result.duration}
               mode={mode}
-              onAskAiDebug={companionMode !== "off" ? (ci) => { void askCompanionHint("L2", { intent: "debug", caseIndex: ci, userLabel: `帮我分析「${report.cases[report.result.results[ci]?.index ?? 0]?.label || `用例 ${(report.result.results[ci]?.index ?? 0) + 1}`}」的错因` }); } : undefined}
-              onAskAiReview={companionMode !== "off" ? () => { void askCompanionHint("L4", { intent: "review", userLabel: "请点评我这道题的写法与复杂度" }); } : undefined}
-              onEditCase={(caseIdx) => {
-                const targetCase = report.cases[caseIdx];
-                if (!targetCase) return;
-                setCustomInput(targetCase.stdin);
-                setCustomFields(practiceInputFields(problem, targetCase.input));
-                setCustomExpected(mode === "leetcode" ? formatPracticeValue(targetCase.expected) : targetCase.stdout);
-                setError(null);
-                caseTab.current = "custom";
-                setTab("custom");
-              }}
+              scope={report.scope}
+              onAskAiDebug={coach.enabled && !report.unchecked && !report.result.cancelled ? (ci) => {
+                void askCoach({ intent: "debug", level: "L2", caseIndex: ci, label: en ? "Explain this failure" : "分析这个用例的错因" });
+              } : undefined}
+              onAskAiReview={coach.enabled ? () => { void askCoach({ intent: "review", level: "L4", label: en ? "Review this implementation" : "点评这份代码的写法和复杂度" }); } : undefined}
+              onRerun={() => void execute(report.cases, report.scope, report.unchecked)}
+              onEditCase={(i) => { if (report.cases[i]) loadCase(report.cases[i]); }}
               problem={problem}
               result={report.result}
               stale={report.code !== code}
@@ -1516,7 +1329,7 @@ function PracticeSession({ problem, mode, language, onLanguageChange, chrome }: 
                   index={debugIndex}
                   modeToggle={debugModeToggle}
                   onIndex={setDebugIndex}
-                  onRerunDebug={() => void runDebug("trace")}
+                  onRerunDebug={() => void runDebug("trace", debugRun.test)}
                   onWatch={setWatch}
                   run={debugRun}
                   stale={debugRun.code !== code}
@@ -1538,17 +1351,16 @@ function PracticeSession({ problem, mode, language, onLanguageChange, chrome }: 
           })()}
           {tab === "companion" && companionMode !== "off" && (
             <PracticeCompanionPanel
-              allPassedRun={!!report && !report.result.cancelled && !report.unchecked && report.result.results.length === report.cases.length && report.result.results.length > 0 && report.result.results.every((r) => r.passed && !r.error)}
-              consentMode={companionMode}
-              error={companionError}
-              hasFailedRun={!!report && report.result.results.some((r) => r.error || (!report.unchecked && !r.passed))}
-              llmEnabled={llmEnabled}
-              loading={companionBusy}
-              messages={companionMessages}
+              coach={coach}
               mode={mode}
-              onSelectAndReveal={(lvl) => { void askCompanionHint(lvl, { intent: "hint" }); }}
-              onSendQuestion={(q) => { void sendCompanionChat(q); }}
-              selectedLevel={companionLevel}
+              problemId={problem.id}
+              cloud={inCloud}
+              canRun={ready && !running}
+              onRerun={rerun}
+              onLoadCase={focusCase ? () => loadCase(focusCase) : undefined}
+              onReplay={replay}
+              onTraceStep={debugRun?.test === focusCase && debugRun?.code === code ? (i) => { setDebugIndex(i); setTab("debug"); } : undefined}
+              onDemo={detail.spec?.demo ? showDemo : undefined}
             />
           )}
         </div>
@@ -1671,13 +1483,13 @@ function PracticeSession({ problem, mode, language, onLanguageChange, chrome }: 
           <span className="practice-status-shortcut">⌘↵ 运行</span>
           {companionMode !== "off" && (
             <button
-              aria-label="打开 AI 伴学提示面板"
+              aria-label={en ? "Open coach panel" : "打开 AI 伴学提示面板"}
               className={clsx("practice-console-toggle", tab === "companion" && panelOpen && "text-accent")}
               data-testid="practice-companion-toggle"
               onClick={() => { setPanelOpen(true); setTab("companion"); }}
               type="button"
             >
-              AI 助教
+              {en ? "Coach · " + name : "AI 助教 · " + name}
             </button>
           )}
           <button aria-expanded={panelOpen} aria-label="控制台" className="practice-console-toggle" onClick={() => setPanelOpen((open) => !open)} type="button"><TerminalIcon />控制台<ChevronDown className={clsx("transition-transform", !panelOpen && "rotate-180")} height={11} width={11} /></button>

@@ -363,8 +363,10 @@ func (s *Server) userInstallation(ctx context.Context, token, login string) *ghI
 	}
 	var resp struct {
 		Installations []struct {
-			ID          int64             `json:"id"`
-			Account     struct{ Login string `json:"login"` } `json:"account"`
+			ID      int64 `json:"id"`
+			Account struct {
+				Login string `json:"login"`
+			} `json:"account"`
 			Selection   string            `json:"repository_selection"`
 			Permissions map[string]string `json:"permissions"`
 			CreatedAt   string            `json:"created_at"`
@@ -537,6 +539,7 @@ func (s *Server) handleAuthCallback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var ghUser struct {
+		ID        int64  `json:"id"`
 		Login     string `json:"login"`
 		AvatarURL string `json:"avatar_url"`
 		CreatedAt string `json:"created_at"`
@@ -552,6 +555,7 @@ func (s *Server) handleAuthCallback(w http.ResponseWriter, r *http.Request) {
 		RefreshToken: tok.R,
 		TokenExpMs:   tok.TE,
 		Login:        ghUser.Login,
+		GitHubID:     ghUser.ID,
 		Avatar:       ghUser.AvatarURL,
 		ExpMs:        now.Add(sessionDays * 24 * time.Hour).UnixMilli(),
 		Family:       randomTokenB64(12),
@@ -657,7 +661,10 @@ func (s *Server) handleSession(w http.ResponseWriter, r *http.Request) {
 		wg             sync.WaitGroup
 	)
 	wg.Add(3 + len(starsList))
-	go func() { defer wg.Done(); meSt, meRaw, _ = s.ghRequest(r.Context(), sess.Token, http.MethodGet, "/user", nil) }()
+	go func() {
+		defer wg.Done()
+		meSt, meRaw, _ = s.ghRequest(r.Context(), sess.Token, http.MethodGet, "/user", nil)
+	}()
 	go func() {
 		defer wg.Done()
 		repoSt, repoRaw, _ = s.ghRequest(r.Context(), sess.Token, http.MethodGet, "/repos/"+repoName, nil)

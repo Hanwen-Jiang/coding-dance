@@ -1,5 +1,7 @@
 "use client";
 
+import { apiFetch } from "./api-base.ts";
+
 // 用户的常用语言（一个或几个，第一个是默认语言）。题解、演示里的代码、专题都按它显示。
 // 没登录：存在浏览器里。登录并开通了进度仓：以进度仓的 settings.json 为准，改动会写回去，换设备也跟着账号走。
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
@@ -41,7 +43,7 @@ export function PrefsProvider({ children }: { children: React.ReactNode }) {
   const save = useCallback(async (next: string[]) => {
     setSaving(true);
     try {
-      const r = await fetch("/api/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ langs: next }) });
+      const r = await apiFetch("/api/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ langs: next }) });
       const j = (await r.json().catch(() => ({}))) as { error?: string };
       if (!r.ok) throw new Error(j.error || `保存失败（${r.status}）`);
       setError(null);

@@ -1,0 +1,22 @@
+[
+  ["p/4", "求两个有序序列合并后的中间值", "middle value of two sorted sequences"],
+  ["p/11", "选两条线让容器的容量尽可能大", "choose two walls to hold the most water"],
+  ["p/15", "怎么让三个不同位置上的数相加得到零", "choose three values that add up to zero"],
+  ["p/19", "去掉从尾部数过来的第几个节点", "unlink the nth node counting from the tail"],
+  ["p/34", "重复元素在排序数组中的出现范围", "locate the range of equal values in a sorted array"],
+  ["p/46", "按所有可能的次序排列这些数字", "enumerate every possible ordering of the numbers"],
+  ["p/55", "每个位置最多能跳的距离不同，最后能到终点吗", "can the jumps reach the final index"],
+  ["p/72", "插入删除替换的最少操作数", "minimum insertions deletions and replacements to change a word"],
+  ["p/98", "左小右大的约束怎么传给整棵子树", "check if all descendants obey the search tree ordering"],
+  ["p/121", "只允许买卖一次怎样让利润最高", "maximize profit from one purchase and sale"],
+  ["p/136", "只有一个数没有出现两次", "every number occurs twice except one"],
+  ["p/155", "用常数时间得到栈中的最小值", "get the smallest item from a stack in constant time"],
+  ["p/198", "相邻两间房子不能一起选", "cannot take money from adjacent houses"],
+  ["p/206", "让每个节点指向原来的前驱", "make each node point to its previous node"],
+  ["p/239", "固定长度区间右移时维护最大值", "largest number in each moving window of size k"],
+  ["p/322", "凑足金额最少要几枚硬币", "fewest coins to make up an amount"],
+  ["p/560", "连续的一段数字加起来等于目标值，有几种", "count contiguous segments that sum to a target"],
+  ["p/994", "新鲜水果每分钟被相邻的传染", "how many minutes for the infection to spread to all oranges"],
+  ["learn/prefix-sum", "大量区间求和查询怎么预处理", "precompute answers to range sum queries"],
+  ["learn/backtracking", "撤销刚才的选择再尝试另一个分支", "undo the previous choice when exploring a different branch"]
+]

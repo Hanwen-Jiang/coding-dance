@@ -2,7 +2,9 @@ package api
 
 import (
 	"context"
+	"crypto/tls"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"maps"
@@ -40,12 +42,20 @@ type Config struct {
 	RunnerAccessID     string
 	RunnerAccessSecret string
 	AdminToken         string
+	ValkeyTLS          *tls.Config
+	ValkeyUsername     string
 	ValkeyAddr         string
 	ValkeyPassword     string
 	QuotaFree          int
 	QuotaPro           int
 	MinAccountDays     int
 	FreePaused         bool
+	LearningEvents     bool
+	StepAddress        string
+	StepRootCA         string
+	StepLegacyFallback bool
+	StepToken          string
+	StepMemoryKey      string
 	CompanionURL       string
 	CompanionToken     string
 	WebhookURL         string
@@ -71,6 +81,7 @@ func LoadConfigFromEnv() Config {
 		return def
 	}
 	return Config{
+		ValkeyUsername:     str("REDIS_USERNAME", str("VALKEY_USERNAME", "")),
 		Host:               str("API_HOST", "127.0.0.1"),
 		Port:               num("API_PORT", 8788),
 		DatabaseURL:        str("DATABASE_URL", ""),
@@ -91,12 +102,18 @@ func LoadConfigFromEnv() Config {
 		RunnerAccessID:     str("RUNNER_ACCESS_ID", ""),
 		RunnerAccessSecret: str("RUNNER_ACCESS_SECRET", ""),
 		AdminToken:         str("RUNNER_ADMIN_TOKEN", ""),
-		ValkeyAddr:         str("VALKEY_ADDR", ""),
-		ValkeyPassword:     str("VALKEY_PASSWORD", ""),
+		ValkeyAddr:         str("REDIS_ADDR", str("VALKEY_ADDR", "")),
+		ValkeyPassword:     str("REDIS_PASSWORD", str("VALKEY_PASSWORD", "")),
 		QuotaFree:          num("CLOUD_QUOTA_FREE", 30),
 		QuotaPro:           num("CLOUD_QUOTA_PRO", 2000),
 		MinAccountDays:     num("CLOUD_MIN_ACCOUNT_DAYS", 30),
 		FreePaused:         os.Getenv("CLOUD_FREE_PAUSED") == "1",
+		LearningEvents:     str("LEARNING_EVENTS", "") == "1",
+		StepAddress:        str("STEP_GRPC_ADDR", ""),
+		StepRootCA:         str("STEP_GRPC_CA_FILE", ""),
+		StepLegacyFallback: str("STEP_LEGACY_FALLBACK", "") == "1",
+		StepToken:          str("STEP_SERVICE_TOKEN", ""),
+		StepMemoryKey:      str("STEP_MEMORY_KEY", ""),
 		CompanionURL:       str("CODING_AGENT_URL", ""),
 		CompanionToken:     str("CODING_DANCE_API_TOKEN", ""),
 		WebhookURL:         str("CODING_DANCE_WEBHOOK_URL", ""),
@@ -130,16 +147,17 @@ func LoadProblemsFromDir(dir string) []progress.ProblemMeta {
 }
 
 type Server struct {
-	Cfg        Config
-	Store      Store
-	Worker     *GitSyncWorker
-	Hydrator   *Hydrator
-	Quota      *QuotaManager
-	Cluster    *ClusterRouter
-	Companion  *CompanionGateway
-	Metrics    *otel.Registry
-	HTTPClient *http.Client
-	ProfileFn  func(sess *Session) QuotaProfile
+	Cfg          Config
+	Store        Store
+	Worker       *GitSyncWorker
+	Hydrator     *Hydrator
+	Quota        *QuotaManager
+	Cluster      *ClusterRouter
+	Companion    *CompanionGateway
+	coachHandler http.Handler
+	Metrics      *otel.Registry
+	HTTPClient   *http.Client
+	ProfileFn    func(sess *Session) QuotaProfile
 }
 
 func NewServer(cfg Config, problems []progress.ProblemMeta, kv KVStore, logFn func(map[string]any)) *Server {
@@ -173,7 +191,7 @@ func NewServerWithStore(cfg Config, problems []progress.ProblemMeta, store Store
 	}
 	if kv == nil {
 		if cfg.ValkeyAddr != "" {
-			kv = &ValkeyClient{Addr: cfg.ValkeyAddr, Password: cfg.ValkeyPassword}
+			kv = &ValkeyClient{Addr: cfg.ValkeyAddr, Username: cfg.ValkeyUsername, Password: cfg.ValkeyPassword, TLS: cfg.ValkeyTLS}
 		} else {
 			kv = NewMemoryKV()
 		}
@@ -192,6 +210,13 @@ func NewServerWithStore(cfg Config, problems []progress.ProblemMeta, store Store
 	}
 	cluster := NewClusterRouter(cfg.RunnerNodes, cfg.RunnerSecret, cfg.RunnerAccessID, cfg.RunnerAccessSecret)
 	comp := NewCompanionGateway(cfg.CompanionURL, cfg.CompanionToken, cfg.WebhookURL, cfg.WebhookSecret)
+	comp.metrics, comp.logFn, comp.step = metrics, logFn, newStepClient(cfg)
+	if pg, ok := store.(*PostgresStore); ok && pg.eventsEnabled {
+		comp.events = pg.recordCoachEvent
+	}
+	if shared, ok := kv.(*ValkeyClient); ok {
+		comp.shared = shared
+	}
 	srv := &Server{
 		Cfg:        cfg,
 		Store:      store,
@@ -211,7 +236,20 @@ func NewServerWithStore(cfg Config, problems []progress.ProblemMeta, store Store
 		}
 		return QuotaProfile{Tier: "free", Founder: false}
 	}
+	srv.coachHandler = srv.coachRoutes()
 	return srv
+}
+
+// Close releases the gRPC channel and the Redis connection pool.
+func (s *Server) Close() error {
+	var err error
+	if step := s.Companion.step; step != nil && step.conn != nil {
+		err = step.conn.Close()
+	}
+	if client, ok := s.Quota.KV.(*ValkeyClient); ok {
+		return errors.Join(err, client.Close())
+	}
+	return err
 }
 
 func (s *Server) applyCORS(w http.ResponseWriter, r *http.Request) bool {
@@ -220,7 +258,7 @@ func (s *Server) applyCORS(w http.ResponseWriter, r *http.Request) bool {
 		h := w.Header()
 		h.Set("Access-Control-Allow-Origin", origin)
 		h.Set("Access-Control-Allow-Credentials", "true")
-		h.Set("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS")
+		h.Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
 		h.Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
 		h.Set("Vary", "Origin")
 	}
@@ -302,21 +340,8 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case r.Method == http.MethodGet && path == "/api/dap":
 		s.handleDAP(w, r)
 
-	case r.Method == http.MethodGet && path == "/api/companion/status":
-		writePrivateJSON(w, http.StatusOK, map[string]any{"available": s.Companion.Configured()})
-
-	case r.Method == http.MethodPost && strings.HasPrefix(path, "/api/companion/"):
-		if !CheckWriteOrigin(r, s.Cfg.SiteOrigins) {
-			writePrivateJSON(w, http.StatusForbidden, map[string]any{"error": "不接受跨站请求"})
-			return
-		}
-		ep := strings.TrimPrefix(path, "/api/companion/")
-		if ep != "hint-check" && ep != "hint-reveal" && ep != "history-analyze" {
-			writePrivateJSON(w, http.StatusNotFound, map[string]any{"error": "没有这个接口"})
-			return
-		}
-		sess := s.ResolveSession(r.Context(), w, r)
-		s.Companion.Forward(w, r, ep, sess, ep == "history-analyze")
+	case strings.HasPrefix(path, "/api/companion/"):
+		s.coachHandler.ServeHTTP(w, r)
 
 	default:
 		writePrivateJSON(w, http.StatusNotFound, map[string]any{"error": "没有这个接口"})

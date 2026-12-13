@@ -1,8 +1,10 @@
+import { apiGroup, usesBackend } from "../../lib/api-routes.ts";
 import { requestOrigin } from "./session.ts";
 
 // Cloudflare Pages 边缘 BFF 反向代理：将认证、进度、设置、题解、同步、运行与伴学路由透明转发至 Go 统一后端 cd-api。
 export interface BffEnv {
   CD_API_UPSTREAM?: string;
+  CD_API_GROUPS?: string;
   CD_API_ACCESS_ID?: string;
   CD_API_ACCESS_SECRET?: string;
   TEMPLATE_REPO?: string;
@@ -11,15 +13,8 @@ export interface BffEnv {
   EDGE_PROXY_KEY?: string;
 }
 
-const BFF_EXACT_PATHS = new Set(["/api/session", "/api/progress", "/api/settings", "/api/run", "/api/dap", "/api/admin/runner"]);
-const BFF_PREFIX_PATHS = ["/api/auth/", "/api/progress/", "/api/solutions/", "/api/sync/", "/api/companion/"];
-
 export function isBffPath(pathname: string): boolean {
-  return BFF_EXACT_PATHS.has(pathname) || BFF_PREFIX_PATHS.some((prefix) => pathname.startsWith(prefix));
-}
-
-export function isEdgeFallbackPath(pathname: string): boolean {
-  return pathname === "/api/run" || pathname === "/api/dap" || pathname === "/api/admin/runner" || pathname.startsWith("/api/companion/");
+  return apiGroup(pathname) !== null;
 }
 
 const FORWARD_HEADERS = [
@@ -78,19 +73,9 @@ function copyResponseWithCookies(upstreamRes: Response): Response {
   });
 }
 
-function privateJson(data: unknown, status = 200): Response {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "private, no-store",
-    },
-  });
-}
-
 export async function handleBffRequest(ctx: { request: Request; env: BffEnv; next: () => Promise<Response> }): Promise<Response> {
   const url = new URL(ctx.request.url);
-  if (!isBffPath(url.pathname)) return ctx.next();
+  if (!usesBackend(url.pathname, ctx.env.CD_API_GROUPS)) return ctx.next();
 
   const upstream = (ctx.env.CD_API_UPSTREAM || "").trim().replace(/\/+$/, "");
   // 渐进灰度保护：未配置 CD_API_UPSTREAM 时全部回退到既有 Pages Functions，保障线上生产零中断
@@ -109,6 +94,7 @@ export async function handleBffRequest(ctx: { request: Request; env: BffEnv; nex
     method: ctx.request.method,
     headers,
     body,
+    signal: ctx.request.signal,
     redirect: "manual",
   });
   return copyResponseWithCookies(upstreamRes);

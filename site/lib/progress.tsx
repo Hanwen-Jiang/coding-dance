@@ -3,6 +3,7 @@
 // 当前用户的登录状态和进度。题目资源对所有人都一样；进度来自用户自己的 hot100-progress 仓库，没登录时就是 0 进度。
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
+import { apiFetch, apiUrl } from "./api-base.ts";
 import type { ProgressData, SessionInfo, StarResult, Status } from "@/lib/types";
 
 interface Ctx {
@@ -46,7 +47,7 @@ async function reachable(origin: string): Promise<boolean> {
 }
 
 async function getJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const r = await fetch(url, { cache: "no-store", ...init });
+  const r = await apiFetch(url, { cache: "no-store", ...init });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error((j as { error?: string }).error || `请求失败（${r.status}）`);
   return j as T;
@@ -133,7 +134,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
 
   const createRepo = useCallback(async (isPrivate: boolean) => {
     try {
-      const r = await fetch("/api/progress/create", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ private: isPrivate }) });
+      const r = await apiFetch("/api/progress/create", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ private: isPrivate }) });
       const j = (await r.json().catch(() => ({}))) as { error?: string; code?: string };
       if (!r.ok) return { code: j.code || "failed", error: j.error || `请求失败（${r.status}）` };
     } catch (e) {
@@ -153,7 +154,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(async () => {
     const back = location.pathname + location.search + location.hash;
-    const r = await fetch(`/api/auth/logout?return=${encodeURIComponent(back)}`, { method: "POST" });
+    const r = await apiFetch(`/api/auth/logout?return=${encodeURIComponent(back)}`, { method: "POST" });
     // 网站有几个域名时，顺路把其余域名的登录也清掉，最后回到这一页
     const j = (await r.json().catch(() => ({}))) as { next?: string };
     if (j.next) {
@@ -164,9 +165,9 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     await load();
   }, [load]);
 
-  const here = () => encodeURIComponent(typeof window === "undefined" ? "/" : location.pathname + location.search);
-  const loginHref = useCallback(() => `/api/auth/login?return=${here()}`, []);
-  const installHref = useCallback(() => `/api/auth/install?return=${here()}`, []);
+  const here = () => encodeURIComponent(typeof window === "undefined" ? "/" : (apiUrl("/api/auth/login") !== "/api/auth/login" ? location.origin : "") + location.pathname + location.search);
+  const loginHref = useCallback(() => apiUrl(`/api/auth/login?return=${here()}`), []);
+  const installHref = useCallback(() => apiUrl(`/api/auth/install?return=${here()}`), []);
   const ready = !!(session?.user && session.repo?.exists && session.repo.accessible && progress);
 
   const value = useMemo(

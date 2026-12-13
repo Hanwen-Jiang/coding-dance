@@ -1,0 +1,12 @@
+**
+!services/coach/pyproject.toml
+!services/coach/uv.lock
+!services/coach/step_ai/**/*.py
+!services/coach/step_ai/*.sql
+!services/coach/step_ai/*.json
+!contracts/coach/*.json
+!tools/illustrations/data/*.json
+!tools/illustrations/data/topics/*.json
+!tools/practice/data/*.json
+!site/public/i18n/en/problems/*.json
+!site/public/i18n/en/topics/*.json

@@ -35,10 +35,11 @@ export const onRequestGet = async ({ request, env }: { request: Request; env: Au
   const ur = await fetch("https://api.github.com/user", {
     headers: { Authorization: `Bearer ${tok.t}`, Accept: "application/vnd.github+json", "User-Agent": "lc-hot100-site" },
   });
-  const u = (await ur.json().catch(() => ({}))) as { login?: string; avatar_url?: string };
+  const u = (await ur.json().catch(() => ({}))) as { id?: number; login?: string; avatar_url?: string };
   if (!u.login) return go(withFlag(to, "failed"), [clear]);
 
   const sess = newSession(s, tok, u.login, u.avatar_url || "");
+  if (typeof u.id === "number" && Number.isSafeInteger(u.id) && u.id > 0) sess.uid = u.id;
   const session = await sessionCookie(env, sess);
   const inst = await userInstallation(tok.t, u.login);
   // 刚从授权页回来（带 setup_action）就不再跳了；否则没授权过的用户接着去授权页，回来还是到这里

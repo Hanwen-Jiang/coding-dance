@@ -1,0 +1,63 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "step.name" . }}-catalog
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 180
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels:
+        {{- include "step.labels" . | nindent 8 }}
+        app.kubernetes.io/component: catalog
+    spec:
+      restartPolicy: Never
+      {{- include "step.security" . | nindent 6 }}
+      containers:
+        - name: bootstrap
+          {{- include "step.container" . | nindent 10 }}
+          args: ["bootstrap"]
+          env:
+            - name: STEP_DATABASE_URL
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.migrationSecret | quote }}, key: STEP_DATABASE_URL}
+            - name: STEP_RUNTIME_DB_ROLE
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.migrationSecret | quote }}, key: STEP_RUNTIME_DB_ROLE, optional: true}
+{{- if .Values.prune.enabled }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "step.name" . }}-prune
+spec:
+  schedule: {{ .Values.prune.schedule | quote }}
+  timeZone: {{ .Values.prune.timeZone | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 900
+      template:
+        metadata:
+          labels:
+            {{- include "step.labels" . | nindent 12 }}
+            app.kubernetes.io/component: prune
+        spec:
+          {{- include "step.security" . | nindent 10 }}
+          restartPolicy: Never
+          containers:
+            - name: prune
+              {{- include "step.container" . | nindent 14 }}
+              args: ["prune"]
+              env:
+                {{- include "step.database" . | nindent 16 }}
+                - name: STEP_RETENTION_DAYS
+                  value: {{ .Values.prune.days | quote }}
+{{- end }}

@@ -24,6 +24,7 @@ type Session struct {
 	RefreshToken string `json:"r,omitempty"`
 	TokenExpMs   int64  `json:"te,omitempty"`
 	Login        string `json:"l"`
+	GitHubID     int64  `json:"uid,omitempty"`
 	Avatar       string `json:"a"`
 	ExpMs        int64  `json:"exp"`
 	Family       string `json:"f,omitempty"`
