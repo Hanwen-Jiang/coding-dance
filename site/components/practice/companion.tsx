@@ -68,7 +68,8 @@ const engines: Record<Engine, [string, string]> = {
   upstream: ["伴学服务", "Coach service"],
 };
 const reasons: Record<FallbackReason, [string, string]> = {
-  not_configured: ["未连接模型", "Model not connected"],
+  not_configured: ["本次使用题库和规则，未调用模型", "Using the lesson library and rules. No model call."],
+  budget_exhausted: ["本轮模型额度已用完，已转为规则诊断", "Model allowance used up. Using rule-based guidance."],
   upstream_template: ["上游只返回了通用提示", "Service returned a generic hint"],
   timeout: ["模型响应超时", "Model timed out"],
   rate_limited: ["模型繁忙", "Rate limited"],
@@ -318,6 +319,11 @@ export function PracticeCompanionPanel({
                   <span className="rounded bg-surface-secondary px-1.5 text-[11px] text-muted" data-testid="coach-source">
                     {engines[m.engine ?? "upstream"][slot]} · {m.hint_level}
                   </span>
+                  {m.model_remaining !== undefined && (
+                    <span className="text-[11px] text-muted" data-testid="coach-model-balance">
+                      {en ? `Preview · ${m.model_remaining} model calls left` : `预览模型剩余 ${m.model_remaining} 次`}
+                    </span>
+                  )}
                   {m.run && (
                     <span className="font-mono text-[11px] text-muted">
                       {scopeLabel(m.run.scope, locale)} {m.run.passed}/{m.run.total}
@@ -351,7 +357,7 @@ export function PracticeCompanionPanel({
                     {reasons[m.fallback_reason]?.[slot] ?? (en ? "Using built-in guidance" : "使用内置提示")}
                   </summary>
                   {m.response_id ? (
-                    <span className="select-all font-mono">{m.response_id}</span>
+                    <span>{en ? "Reply ID " : "回复编号 "}<span className="select-all font-mono">{m.response_id}</span></span>
                   ) : en ? (
                     "Local response"
                   ) : (

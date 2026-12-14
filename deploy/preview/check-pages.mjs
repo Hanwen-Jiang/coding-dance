@@ -64,3 +64,24 @@ const login=await catalog.onRequest(ctx);
 assert.equal(login.status,200);
 assert.match(await login.text(),/step-demo/);
 console.log("Preview rejects missing service bindings and explains synthetic login");
+
+assert.match(await (await catalog.onRequest(ctx)).text(), /Workers AI/);
+const observed=[];
+globalThis.fetch = async (url, init) => {
+  const path = new URL(url).pathname;
+  observed.push([path, init.headers.get("X-Step-Preview-Inference")]);
+  return Response.json({ok:true});
+};
+ctx.env.CD_API_GROUPS = "companion,auth,progress";
+for (const path of ["/api/companion/status", "/api/companion/hint-check", "/api/companion/chat",
+  "/api/companion/hint-reveal", "/api/companion/memory", "/api/progress/practice"]) {
+  ctx.request = new Request(preview + path, {
+    method: path.endsWith("status") ? "GET" : "POST",
+    headers: {"X-Step-Preview-Inference":"caller-supplied","Content-Type":"application/json"},
+    body: path.endsWith("status") ? undefined : "{}",
+  });
+  const answer=await catalog.onRequest(ctx);
+  assert.equal(answer.status,200);
+}
+assert.deepEqual(observed.map(r=>r[1]),[null,null,"owner-grant-v1","owner-grant-v1",null,null]);
+console.log("Only preview chat and hint-reveal carry the server-side inference marker.");

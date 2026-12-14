@@ -294,6 +294,7 @@ export function useCoach({ problem, detail, mode, language, code, report, record
           next_steps: out.next_steps,
           quick_replies: out.quick_replies,
           response_id: out.response_id,
+          model_remaining: out.model_remaining,
           references: out.references,
           memory_used: out.memory_used,
           fallback_reason: out.fallback_reason,

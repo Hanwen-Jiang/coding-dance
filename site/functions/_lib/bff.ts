@@ -7,6 +7,8 @@ export interface BffEnv {
   CD_API_GROUPS?: string;
   CD_API_ACCESS_ID?: string;
   CD_API_ACCESS_SECRET?: string;
+  /** Set only by the dedicated owner-only preview entry, never copied from browser headers. */
+  meteredPreview?: boolean;
   TEMPLATE_REPO?: string;
   PROGRESS_REPO?: string;
   SITE_ORIGINS?: string;
@@ -48,6 +50,10 @@ function buildForwardHeaders(request: Request, _url: URL, env: BffEnv): Headers 
   if (accessId && accessSecret) {
     headers.set("CF-Access-Client-Id", accessId);
     headers.set("CF-Access-Client-Secret", accessSecret);
+    if (env.meteredPreview === true && request.method === "POST" &&
+        /^\/api\/companion\/(chat|hint-reveal)$/.test(_url.pathname)) {
+      headers.set("X-Step-Preview-Inference", "owner-grant-v1");
+    }
   }
   return headers;
 }

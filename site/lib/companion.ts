@@ -66,6 +66,7 @@ export interface CompanionMessage extends ChatTurn {
   next_steps?: string[];
   quick_replies?: string[];
   response_id?: string;
+  model_remaining?: number;
   fallback_reason?: FallbackReason;
   run?: RunEvidence;
   revision?: string;

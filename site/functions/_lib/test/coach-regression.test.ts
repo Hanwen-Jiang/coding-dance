@@ -334,3 +334,11 @@ assert.equal(
     .drills[0].independent,
   0,
 );
+
+// A zero balance must not be discarded by truthiness checks.
+const depleted = readReply({hint:"Use the selected example.",engine:"context_coach",fallback_reason:"budget_exhausted",model_remaining:0},"en","L2");
+assert.equal(depleted?.model_remaining,0);
+assert.equal(depleted?.fallback_reason,"budget_exhausted");
+for (const bad of [-1,21,0.5,"0",true]) {
+  assert.equal(readReply({hint:"Test",model_remaining:bad},"en","L3")?.model_remaining,undefined);
+}

@@ -17,7 +17,8 @@ function notice(target: string) {
   <style>body{font:16px/1.7 system-ui,sans-serif;color:#14233b;background:#f5f7fb;margin:0}main{max-width:31rem;margin:14vh auto;padding:2rem}small{color:#1454bf}h1{font-size:1.75rem}a{color:#1454bf;text-decoration:none}a.primary{display:inline-block;padding:.65rem 1rem;border-radius:.65rem;background:#155bd1;color:white;margin:.6rem 1rem .6rem 0}</style></head>
   <body><main><small>CODINGDANCE · PREVIEW</small><h1>使用演示账号体验小步</h1>
   <p>这里使用独立的 <b>step-demo</b> 账号，不会连接你的 GitHub。预览库会保存演示草稿和练习记录，请只使用测试内容。</p>
-  <p>账号记忆需要另行开启，可以随时删除。当前使用题库与规则诊断，不会调用付费模型。</p>
+  <p>方向首问留在浏览器。主动提问时，问题、代码和选中的错例会提交给 Workers AI。仅在你选择分享时才会附上调试步骤。预览共用 20 次模型额度，包含 1 次合成验收，用完后继续提供规则提示。</p>
+  <p>账号记忆默认关闭，可以随时删除。</p>
   <a class="primary" href="${href}">进入演示账号</a><a href="/p/1/">继续访客练习</a></main></body></html>`, {
     headers: { ...privateHeaders, "content-type": "text/html;charset=UTF-8", "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'" },
   });
@@ -44,7 +45,7 @@ export async function onRequest(ctx: Context) {
   headers.delete("authorization");
   if (cookies.length) headers.set("Cookie", cookies.join("; "));
   const request = new Request(ctx.request, { headers });
-  const result = await handleBffRequest({ env: credentials, request, next: () => ctx.next() });
+  const result = await handleBffRequest({ env: { ...credentials, meteredPreview: true }, request, next: () => ctx.next() });
   if (!login || result.status !== 302) return result;
   const path = new URL(result.headers.get("location") ?? "/", url);
   if (path.origin !== "http://preview-git:8080" || path.pathname !== "/login/oauth/authorize") {

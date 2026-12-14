@@ -17,6 +17,7 @@ const reasons = [
   "upstream_template",
   "timeout",
   "rate_limited",
+  "budget_exhausted",
   "unavailable",
   "invalid_response",
   "network",
@@ -90,6 +91,7 @@ export interface CoachReference {
   path: string;
 }
 export interface CoachOutput {
+  model_remaining?: number;
   references?: CoachReference[];
   memory_used?: boolean;
   hint_level: HintLevel;
@@ -139,6 +141,9 @@ export function readReply(raw: unknown, locale: Locale, requested: HintLevel): C
     source,
     engine,
     memory_used: raw.memory_used === true,
+    ...(typeof raw.model_remaining === "number" && Number.isSafeInteger(raw.model_remaining)
+      && raw.model_remaining >= 0 && raw.model_remaining <= 20
+      ? { model_remaining: raw.model_remaining } : {}),
     references:
       requested !== "L1" && Array.isArray(raw.references)
         ? raw.references

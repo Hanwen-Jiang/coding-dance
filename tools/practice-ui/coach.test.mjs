@@ -96,6 +96,7 @@ const launch = async (route, opts = {}) => {
           json: {
             engine: "llm",
             source: "agent_runtime_gateway",
+            model_remaining: 19,
             title: "Step",
             hint_level: body.hint_level,
             hint: "Try one more case.",
@@ -227,6 +228,7 @@ try {
   assert.equal(requests.at(-1).body.locale, "en");
   assert.equal(requests.at(-1).body.problem_title, "Two Sum");
   assert.match(await tid("coach-source").last().innerText(), /Model/);
+  assert.match(await tid("coach-model-balance").last().innerText(), /19 model calls left/);
   assert.equal(await tid("coach-references").locator("a").count(), 1);
   assert.equal(await tid("coach-references").locator("a").getAttribute("href"), "/en/learn/hash-table/");
   await screenshot(page, "coach-en");
