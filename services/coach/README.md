@@ -105,6 +105,10 @@ curl -fsS 'http://127.0.0.1:8810/v1/report?days=7'
 
 `/healthz` 表示进程存活。`/readyz` 另检查当前索引是否齐备，启动前须先运行 `bootstrap`。`GET /v1/evaluations/{id}` 返回逐项检查结果。无失败活动样本时选题接口返回 409，单实例已有评测运行时返回 429。`/v1/report` 汇总近 1–90 天内的调用次数、P95、token 和练习分布。只有供应商返回用量时才累计 token，不能直接换算账单。`/metrics` 暴露 Prometheus 指标，配套 [Grafana 面板](../../deploy/observability/step.json)需同时采集 Go 与各 Python 实例。
 
+## 独立预览的模型额度
+
+`STEP_PREVIEW_METERED=1` 仅适用于专用的 `coding-dance-preview`。Python 将校验服务身份和固定模型地址，只批准来自受保护预览入口的显式问答。独立 Worker 在转交 Workers AI 前持久化扣减，使用完后返回 `budget_exhausted`。一次请求最多执行一次推理，超时与输出未通过校验都不会自动重试。检索、诊断、调用统计与账号记忆仍由 PostgreSQL 管理。详见[模型中继与验收](../../deploy/preview/model/README.md)。
+
 ## 独立验证
 
 下列测试会建表、写入合成样本和执行过期清理。使用专用测试库。CI 使用全新容器。本机如要保留开发数据，先另建独立数据库并替换连接串。

@@ -21,7 +21,7 @@ helm template preview deploy/helm/step-ai --set sampler.enabled=true --set model
 | `step-ai-migration` | `STEP_DATABASE_URL`，可选 `STEP_RUNTIME_DB_ROLE` | 安装或升级前的 Job。允许建 schema 和表。若无安装扩展权限，请 DBA 提前安装 vector。可指定已存在的运行角色，由导入事务授予数据权限 |
 | `step-ai-runtime` | `STEP_DATABASE_URL`、`STEP_SERVICE_TOKEN`，可选 `STEP_METRICS_TOKEN` | 运行角色使用独立连接串，服务端和 Go 共享内部令牌。建议单独设置只读的抓取令牌 |
 | `step-ai-tls` | `tls.crt`、`tls.key` | HTTP 与 gRPC 共用。服务证书 SAN 必须包含 Go 使用的 DNS 名称 |
-| `step-ai-provider` | `STEP_MODEL_BASE_URL`、`STEP_MODEL`、`STEP_MODEL_KEY` | 仅在 `model.enabled=true` 时引用 |
+| `step-ai-provider` | `STEP_MODEL_BASE_URL`、`STEP_MODEL`、`STEP_MODEL_KEY` | 仅在 `model.enabled=true` 时引用。专用预览开启 `model.meteredPreview=true` 时还需 `STEP_MODEL_ACCESS_ID` 和 `STEP_MODEL_ACCESS_SECRET`，详见[一次性额度](../../preview/model/README.md) |
 | `step-ai-kafka` | `STEP_KAFKA_BROKERS` | 仅在 `sampler.enabled=true` 时引用。独立组默认验证 broker 证书，私有 CA 可在 `sampler.caSecret` 指定含 `ca.crt` 的 Secret |
 
 ## 发布与回退

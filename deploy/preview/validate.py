@@ -27,7 +27,11 @@ def render(phase):
             "https://step.codingdance-step-preview.pages.dev",
             "--replicas",
             "2" if phase == 4 else "1",
-            *(["--connector-origins", "10.10.0.1", "10.10.0.2", "10.10.0.3"] if phase == 4 else []),
+            *(
+                ["--connector-origins", "10.10.0.1", "10.10.0.2", "10.10.0.3", "--model-ip", "192.0.2.37"]
+                if phase == 4
+                else []
+            ),
         ],
         text=True,
     )
@@ -48,7 +52,7 @@ def render(phase):
             assert not spec["automountServiceAccountToken"]
             assert not spec.get("hostNetwork")
             assert all("hostPath" not in m for m in spec.get("volumes", []))
-            if name not in ("preview-api", "preview-tunnel"):
+            if name not in ("preview-api", "preview-tunnel", "preview-model-connect"):
                 assert spec["nodeSelector"]["kubernetes.io/hostname"] == "data-node"
     return result
 
@@ -81,6 +85,17 @@ def main():
         assert api["replicas"] == (2 if phase == 4 else 1)
         if phase == 4:
             assert ("PodDisruptionBudget", "preview-api") in objects
+            connector = objects["Deployment", "preview-model-connect"]["spec"]["template"]["spec"]
+            assert connector["nodeSelector"]["kubernetes.io/hostname"] == "edge-node"
+            assert connector["hostAliases"] == [
+                {"ip": "192.0.2.37", "hostnames": ["step-model-preview.codingdance.cn"]}
+            ]
+            policy = objects["NetworkPolicy", "preview-model-connect"]["spec"]
+            assert policy["egress"][0]["to"] == [{"ipBlock": {"cidr": "192.0.2.37/32"}}]
+            assert (
+                policy["ingress"][0]["from"][0]["podSelector"]["matchLabels"]["app.kubernetes.io/component"]
+                == "server"
+            )
             extra = objects["Deployment", "preview-tunnel-secondary"]["spec"]["template"]["spec"]
             assert extra["dnsPolicy"] == "Default" and len(extra["hostAliases"]) == 3
             assert (
