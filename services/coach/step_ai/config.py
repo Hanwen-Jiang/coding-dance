@@ -22,6 +22,9 @@ class Settings:
     model_base: str = ""
     model: str = ""
     model_key: str = field(default="", repr=False)
+    preview_metered: bool = False
+    model_access_id: str = field(default="", repr=False)
+    model_access_secret: str = field(default="", repr=False)
     model_timeout: float = 5.5
     model_concurrency: int = 8
     brokers: str = ""
@@ -52,6 +55,15 @@ class Settings:
             raise ValueError("STEP_RETENTION_DAYS must be in 1..365")
         if bool(self.model_base) != bool(self.model):
             raise ValueError("Set both STEP_MODEL_BASE_URL and STEP_MODEL, or neither")
+        if self.preview_metered:
+            if (
+                self.model_base != "https://step-model-preview.codingdance.cn/v1"
+                or self.model != "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+                or not (self.model_access_id and self.model_access_secret and self.model_key)
+            ):
+                raise ValueError("Metered preview requires its dedicated provider and service identity")
+        elif self.model_access_id or self.model_access_secret:
+            raise ValueError("Preview credentials cannot be used with a different provider")
         if self.model_base:
             url = urlsplit(self.model_base)
             if not url.hostname or url.username or url.password or url.query or url.fragment:
@@ -81,6 +93,9 @@ class Settings:
             model_base=get("STEP_MODEL_BASE_URL", "").rstrip("/"),
             model=get("STEP_MODEL", ""),
             model_key=get("STEP_MODEL_KEY", ""),
+            preview_metered=get("STEP_PREVIEW_METERED") == "1",
+            model_access_id=get("STEP_MODEL_ACCESS_ID", ""),
+            model_access_secret=get("STEP_MODEL_ACCESS_SECRET", ""),
             model_timeout=float(get("STEP_MODEL_TIMEOUT", "5.5")),
             model_concurrency=int(get("STEP_MODEL_CONCURRENCY", "8")),
             brokers=get("STEP_KAFKA_BROKERS", ""),

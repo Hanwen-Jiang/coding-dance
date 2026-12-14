@@ -186,7 +186,8 @@ class Tutor:
                     "recent_categories": [r["latest_category"] for r in recent[:3]],
                 }
         completion = None
-        if not first and not evaluate and self.provider.settings.model_base:
+        use_model = not self.provider.settings.preview_metered or req.preview_inference
+        if not first and not evaluate and use_model and self.provider.settings.model_base:
             context = messages(req, lesson, self.catalog.names[req.locale], links, memory)
             completion = await self.provider.complete(context, req)
         if completion and completion.answer:
@@ -210,6 +211,7 @@ class Tutor:
             hint_level=req.hint_level,
             request_id=req.request_id,
             fallback_reason=reason,
+            model_remaining=completion.remaining if completion else None,
             references=refs,
             memory_used=bool(
                 memory
@@ -234,7 +236,9 @@ class Tutor:
                         recall,
                         category(req),
                         round(elapsed * 1000),
-                        self.provider.settings.model if completion else "",
+                        self.provider.settings.model
+                        if completion and completion.reason != "budget_exhausted"
+                        else "",
                         completion.tokens if completion else 0,
                     )
             except DB_ERRORS:

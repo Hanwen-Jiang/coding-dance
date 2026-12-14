@@ -37,6 +37,13 @@ func (s *fakeStep) Coach(ctx context.Context, in *pb.CoachRequest) (*pb.CoachRep
 	if len(md.Get("authorization")) != 1 || md.Get("authorization")[0] != "Bearer local-token" {
 		return nil, status.Error(codes.Unauthenticated, "missing service identity")
 	}
+	if in.ProblemId == 3 {
+		if !in.PreviewInference {
+			return nil, status.Error(codes.PermissionDenied, "missing preview request flag")
+		}
+		left := uint32(0)
+		return &pb.CoachReply{RequestId: in.RequestId, Title: "Review", Hint: "Try the first input.", Engine: "context_coach", Source: "step_rules", HintLevel: in.HintLevel, ModelRemaining: &left, FallbackReason: "budget_exhausted"}, nil
+	}
 	if in.ProblemId == 62 {
 		return nil, status.Error(codes.Unavailable, "unavailable")
 	}
@@ -85,11 +92,12 @@ func TestStepMapping(t *testing.T) {
 	if err := json.Unmarshal([]byte(stepFixture), &body); err != nil {
 		t.Fatal(err)
 	}
+	body["preview_inference"] = true
 	req, err := stepRequest(body, "request-a", "server-subject", "chat")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if req.Subject != "server-subject" || req.ProblemId != 1 || req.Run.Trace[0].Changes[0].Name != "seen" || req.PracticeMode != "leetcode" {
+	if req.PreviewInference || req.Subject != "server-subject" || req.ProblemId != 1 || req.Run.Trace[0].Changes[0].Name != "seen" || req.PracticeMode != "leetcode" {
 		t.Fatalf("unexpected normalized payload: %+v", req)
 	}
 	req, err = stepRequest(map[string]any{"problem_id": "1", "failed_case": map[string]any{"actual": "stale"}}, "request-a", "", "chat")
@@ -338,5 +346,28 @@ func TestPagesOwnsLoginDuringCompanionRollout(t *testing.T) {
 	}
 	if exchanges.Load() != 0 {
 		t.Fatal("a read-only companion requested a token refresh")
+	}
+}
+
+func TestPreviewBudgetAtGateway(t *testing.T) {
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	server := grpc.NewServer()
+	pb.RegisterTutorServer(server, &fakeStep{})
+	go func() { _ = server.Serve(listener) }()
+	defer server.Stop()
+	api := NewServer(Config{StepAddress: listener.Addr().String(), StepToken: "local-token"}, nil, nil, nil)
+	defer api.Close()
+	r := httptest.NewRequest("POST", "https://preview.example/api/companion/chat", strings.NewReader(strings.Replace(stepFixture, `"0001"`, `"3"`, 1)))
+	r.Header.Set("Origin", "https://preview.example")
+	r.Header.Set("X-Forwarded-Proto", "https")
+	r.Header.Set("X-Step-Preview-Inference", "owner-grant-v1")
+	rec := httptest.NewRecorder()
+	api.ServeHTTP(rec, r)
+	var reply map[string]any
+	if rec.Code != 200 || json.Unmarshal(rec.Body.Bytes(), &reply) != nil || reply["model_remaining"] != float64(0) || reply["fallback_reason"] != "budget_exhausted" {
+		t.Fatal("exhaustion must preserve a zero balance and rule fallback", rec.Code, reply)
 	}
 }

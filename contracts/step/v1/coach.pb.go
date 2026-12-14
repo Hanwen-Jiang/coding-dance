@@ -539,8 +539,10 @@ type CoachRequest struct {
 	Subject       string                 `protobuf:"bytes,13,opt,name=subject,proto3" json:"subject,omitempty"`
 	UserConsented bool                   `protobuf:"varint,14,opt,name=user_consented,json=userConsented,proto3" json:"user_consented,omitempty"`
 	CodeTruncated bool                   `protobuf:"varint,15,opt,name=code_truncated,json=codeTruncated,proto3" json:"code_truncated,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// Set by the private preview gateway. Browser JSON cannot set this directly.
+	PreviewInference bool `protobuf:"varint,16,opt,name=preview_inference,json=previewInference,proto3" json:"preview_inference,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *CoachRequest) Reset() {
@@ -678,6 +680,13 @@ func (x *CoachRequest) GetCodeTruncated() bool {
 	return false
 }
 
+func (x *CoachRequest) GetPreviewInference() bool {
+	if x != nil {
+		return x.PreviewInference
+	}
+	return false
+}
+
 type Reference struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Label         string                 `protobuf:"bytes,1,opt,name=label,proto3" json:"label,omitempty"`
@@ -743,6 +752,8 @@ type CoachReply struct {
 	References     []*Reference           `protobuf:"bytes,9,rep,name=references,proto3" json:"references,omitempty"`
 	FallbackReason string                 `protobuf:"bytes,10,opt,name=fallback_reason,json=fallbackReason,proto3" json:"fallback_reason,omitempty"`
 	MemoryUsed     bool                   `protobuf:"varint,11,opt,name=memory_used,json=memoryUsed,proto3" json:"memory_used,omitempty"`
+	// Absent when there is no metered grant or its balance cannot be verified.
+	ModelRemaining *uint32 `protobuf:"varint,12,opt,name=model_remaining,json=modelRemaining,proto3,oneof" json:"model_remaining,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -852,6 +863,13 @@ func (x *CoachReply) GetMemoryUsed() bool {
 		return x.MemoryUsed
 	}
 	return false
+}
+
+func (x *CoachReply) GetModelRemaining() uint32 {
+	if x != nil && x.ModelRemaining != nil {
+		return *x.ModelRemaining
+	}
+	return 0
 }
 
 type Submission struct {
@@ -1343,7 +1361,7 @@ const file_step_ai_v1_coach_proto_rawDesc = "" +
 	"\x05input\x18\x02 \x01(\tR\x05input\x12\x1a\n" +
 	"\bexpected\x18\x03 \x01(\tR\bexpected\x12\x16\n" +
 	"\x06actual\x18\x04 \x01(\tR\x06actual\x12\x14\n" +
-	"\x05error\x18\x05 \x01(\tR\x05error\"\x97\x04\n" +
+	"\x05error\x18\x05 \x01(\tR\x05error\"\xc4\x04\n" +
 	"\fCoachRequest\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x12\x1d\n" +
@@ -1364,10 +1382,11 @@ const file_step_ai_v1_coach_proto_rawDesc = "" +
 	"failedCase\x12\x18\n" +
 	"\asubject\x18\r \x01(\tR\asubject\x12%\n" +
 	"\x0euser_consented\x18\x0e \x01(\bR\ruserConsented\x12%\n" +
-	"\x0ecode_truncated\x18\x0f \x01(\bR\rcodeTruncated\"5\n" +
+	"\x0ecode_truncated\x18\x0f \x01(\bR\rcodeTruncated\x12+\n" +
+	"\x11preview_inference\x18\x10 \x01(\bR\x10previewInference\"5\n" +
 	"\tReference\x12\x14\n" +
 	"\x05label\x18\x01 \x01(\tR\x05label\x12\x12\n" +
-	"\x04path\x18\x02 \x01(\tR\x04path\"\xf2\x02\n" +
+	"\x04path\x18\x02 \x01(\tR\x04path\"\xb4\x03\n" +
 	"\n" +
 	"CoachReply\x12\x1d\n" +
 	"\n" +
@@ -1387,7 +1406,9 @@ const file_step_ai_v1_coach_proto_rawDesc = "" +
 	"\x0ffallback_reason\x18\n" +
 	" \x01(\tR\x0efallbackReason\x12\x1f\n" +
 	"\vmemory_used\x18\v \x01(\bR\n" +
-	"memoryUsed\"\x81\x01\n" +
+	"memoryUsed\x12,\n" +
+	"\x0fmodel_remaining\x18\f \x01(\rH\x00R\x0emodelRemaining\x88\x01\x01B\x12\n" +
+	"\x10_model_remaining\"\x81\x01\n" +
 	"\n" +
 	"Submission\x12\x1d\n" +
 	"\n" +
@@ -1508,6 +1529,7 @@ func file_step_ai_v1_coach_proto_init() {
 	if File_step_ai_v1_coach_proto != nil {
 		return
 	}
+	file_step_ai_v1_coach_proto_msgTypes[9].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

@@ -34,7 +34,7 @@ class TutorRPC(rpc.TutorServicer):
             ready = False
         return pb.StatusReply(
             ready=ready,
-            model_configured=bool(self.tutor.provider.settings.model_base),
+            model_configured=ready and await self.tutor.provider.available(),
             catalog_version=self.tutor.catalog.version,
         )
 
@@ -46,7 +46,7 @@ class TutorRPC(rpc.TutorServicer):
             raw = MessageToDict(request, preserving_proto_field_name=True)
             data = Request.model_validate(raw)
             out = await self.tutor.answer(data)
-            return pb.CoachReply(**out.model_dump())
+            return pb.CoachReply(**out.model_dump(exclude_none=True))
         except ValidationError:
             await context.abort(grpc.StatusCode.INVALID_ARGUMENT, "Invalid tutoring input")
         except LookupError:

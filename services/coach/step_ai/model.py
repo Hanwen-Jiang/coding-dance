@@ -18,6 +18,7 @@ class Completion:
     answer: Answer | None
     reason: str = ""
     tokens: int = 0
+    remaining: int | None = None
 
 
 def issue(out: Answer, req: Request) -> str:
@@ -122,6 +123,7 @@ class Provider:
         self.client = httpx.AsyncClient(
             follow_redirects=False,
             trust_env=False,
+            proxy="http://preview-model-connect:8443" if settings.preview_metered else None,
             timeout=settings.model_timeout,
             limits=httpx.Limits(max_connections=settings.model_concurrency),
         )
@@ -130,12 +132,42 @@ class Provider:
     async def close(self):
         await self.client.aclose()
 
+    def headers(self) -> dict[str, str]:
+        result = {}
+        if self.settings.model_key:
+            result["Authorization"] = "Bearer " + self.settings.model_key
+        if self.settings.preview_metered:
+            result.update(
+                {
+                    "CF-Access-Client-Id": self.settings.model_access_id,
+                    "CF-Access-Client-Secret": self.settings.model_access_secret,
+                }
+            )
+        return result
+
+    async def available(self) -> bool:
+        if not self.settings.preview_metered:
+            return bool(self.settings.model_base)
+        try:
+            async with asyncio.timeout(2.0):
+                res = await self.client.get(self.settings.model_base + "/budget", headers=self.headers())
+                info = res.json()
+                remaining = info.get("remaining")
+                return (
+                    res.is_success
+                    and info.get("limit") == 20
+                    and type(remaining) is int
+                    and 0 < remaining <= 20
+                )
+        except (httpx.HTTPError, TimeoutError, TypeError, ValueError, AttributeError):
+            return False
+
     async def complete(self, prompt: list[dict], req: Request) -> Completion:
         if not self.settings.model_base:
             return Completion(None, "not_configured")
-        headers = {"X-Request-ID": req.request_id}
-        if self.settings.model_key:
-            headers["Authorization"] = "Bearer " + self.settings.model_key
+        if self.settings.preview_metered and not req.preview_inference:
+            return Completion(None, "not_configured")
+        headers = {**self.headers(), "X-Request-ID": req.request_id}
         body = {
             "model": self.settings.model,
             "messages": prompt,
@@ -146,21 +178,32 @@ class Provider:
         if self.slots.locked():
             return Completion(None, "rate_limited")
         tokens = 0
+        remaining = None
         try:
             async with asyncio.timeout(self.settings.model_timeout), self.slots:
                 async with self.client.stream(
                     "POST", self.settings.model_base + "/chat/completions", headers=headers, json=body
                 ) as res:
+                    if self.settings.preview_metered:
+                        balance = res.headers.get("X-Step-Remaining", "")
+                        if res.headers.get("X-Step-Limit") == "20" and re.fullmatch(
+                            r"(?:[0-9]|1[0-9]|20)", balance
+                        ):
+                            remaining = int(balance)
                     if res.status_code == 429:
-                        return Completion(None, "rate_limited")
+                        return Completion(
+                            None,
+                            "budget_exhausted" if remaining == 0 else "rate_limited",
+                            remaining=remaining,
+                        )
                     if res.status_code in (408, 504):
-                        return Completion(None, "timeout")
+                        return Completion(None, "timeout", remaining=remaining)
                     if not res.is_success:
-                        return Completion(None, "unavailable")
+                        return Completion(None, "unavailable", remaining=remaining)
                     raw = bytearray()
                     async for chunk in res.aiter_bytes():
                         if len(raw) + len(chunk) > 65536:
-                            return Completion(None, "invalid_response")
+                            return Completion(None, "invalid_response", remaining=remaining)
                         raw.extend(chunk)
                 payload = json.loads(raw)
                 if isinstance(payload.get("usage"), dict):
@@ -169,10 +212,10 @@ class Provider:
                         tokens = n
                 answer = Answer.model_validate_json(payload["choices"][0]["message"]["content"])
                 reason = issue(answer, req)
-                return Completion(None if reason else answer, reason, tokens)
+                return Completion(None if reason else answer, reason, tokens, remaining)
         except (TimeoutError, httpx.TimeoutException):
-            return Completion(None, "timeout")
+            return Completion(None, "timeout", remaining=remaining)
         except httpx.HTTPError:
-            return Completion(None, "network")
+            return Completion(None, "network", remaining=remaining)
         except (ValidationError, ValueError, TypeError, KeyError, IndexError, AttributeError, RecursionError):
-            return Completion(None, "invalid_response", tokens)
+            return Completion(None, "invalid_response", tokens, remaining)

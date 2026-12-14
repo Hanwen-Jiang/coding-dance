@@ -42,7 +42,7 @@ func TestEventContract(t *testing.T) {
 			t.Fatal(obj)
 		}
 	}
-	for _, reason := range []string{"upstream_template", "timeout", "invalid_response", "network", "not_configured", "rate_limited", "level_mismatch", "unavailable"} {
+	for _, reason := range []string{"upstream_template", "timeout", "invalid_response", "network", "not_configured", "rate_limited", "budget_exhausted", "level_mismatch", "unavailable"} {
 		event := Reply("synthetic-request", "chat", "none", reason, 12)
 		if !event.Valid() || event.Outcome != reason {
 			t.Fatal(event)

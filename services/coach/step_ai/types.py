@@ -78,6 +78,7 @@ class Request(Strict):
     subject: str = Field(default="", pattern=r"^(?:[a-f0-9]{64})?$", repr=False)
     user_consented: Literal[True]
     code_truncated: bool = False
+    preview_inference: bool = False
 
     @model_validator(mode="after")
     def only_fresh_evidence(self):
@@ -123,6 +124,7 @@ class Reply(Answer):
     fallback_reason: str = ""
     references: list[Reference] = Field(default_factory=list)
     memory_used: bool = False
+    model_remaining: int | None = Field(default=None, ge=0, le=20)
 
 
 class Search(Strict):

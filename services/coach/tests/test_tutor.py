@@ -480,3 +480,76 @@ def test_quick_replies_cannot_replace_the_answer(catalog):
     assert issue(Answer(title="输出格式调整", hint="检查输出格式"), io) == "invalid_response"
     assert "第一行" in rule(io, catalog.lesson(1, "zh")).hint
     assert not issue(Answer(title="输出", hint="第一行应先输出元素个数。"), io)
+
+
+@pytest.mark.asyncio
+async def test_metered_preview_never_spends_for_rehearsals_or_exhausted_budget(db):
+    relay = {
+        "dsn": "postgres://unused",
+        "model_base": "https://step-model-preview.codingdance.cn/v1",
+        "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+        "model_key": "synthetic-relay-client",
+        "model_access_id": "fixture-client",
+        "model_access_secret": "fixture-access-secret",
+        "preview_metered": True,
+    }
+    with pytest.raises(ValueError):
+        Settings(**{**relay, "model_base": "https://different.invalid/v1"})
+    with pytest.raises(ValueError):
+        Settings(**{**relay, "preview_metered": False})
+    provider = Provider(Settings(**relay))
+    await provider.client.aclose()
+    posts = []
+    balance = 1
+
+    async def proxy(request):
+        nonlocal balance
+        assert request.headers["CF-Access-Client-Id"] == "fixture-client"
+        assert request.headers["CF-Access-Client-Secret"] == "fixture-access-secret"
+        assert request.headers["Authorization"] == "Bearer synthetic-relay-client"
+        if request.url.path == "/v1/budget":
+            return httpx.Response(200, json={"limit": 20, "remaining": balance})
+        assert request.url.path == "/v1/chat/completions"
+        header = {"X-Step-Limit": "20", "X-Step-Remaining": "0"}
+        if balance == 0:
+            return httpx.Response(429, headers=header, json={"error": "budget_exhausted"})
+        posts.append(request.headers["X-Request-ID"])
+        balance -= 1
+        return httpx.Response(
+            200,
+            headers=header,
+            json={
+                "choices": [
+                    {
+                        "message": {
+                            "content": json.dumps(
+                                {"title": "Check indices", "hint": "Can a pair use the same index twice?"}
+                            )
+                        }
+                    }
+                ],
+                "usage": {"total_tokens": 200},
+            },
+        )
+
+    provider.client = httpx.AsyncClient(transport=httpx.MockTransport(proxy))
+    tutor = Tutor(db, provider)
+    try:
+        assert await provider.available()
+        assert (await tutor.answer(sample())).engine == "context_coach"
+        assert (
+            await tutor.answer(sample(preview_inference=True, intent="hint", hint_level="L1"))
+        ).engine == "curriculum"
+        assert (await tutor.answer(sample(preview_inference=True), evaluate=True)).engine == "context_coach"
+        assert not posts
+        req = sample(preview_inference=True)
+        answer = await tutor.answer(req)
+        assert answer.engine == "llm" and answer.model_remaining == 0
+        assert not await provider.available()
+        blocked = await tutor.answer(sample(preview_inference=True))
+        assert blocked.engine == "context_coach" and blocked.fallback_reason == "budget_exhausted"
+        assert blocked.model_remaining == 0 and len(posts) == 1
+        assert pb.CoachReply(**blocked.model_dump(exclude_none=True)).HasField("model_remaining")
+        assert not pb.CoachReply().HasField("model_remaining")
+    finally:
+        await provider.close()

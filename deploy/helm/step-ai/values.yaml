@@ -11,6 +11,7 @@ migrationSecret: step-ai-migration
 tlsSecret: step-ai-tls
 model:
   enabled: false
+  meteredPreview: false
   secret: step-ai-provider
   concurrency: 8
   timeout: "5.5"

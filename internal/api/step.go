@@ -338,7 +338,7 @@ func stepRequest(body map[string]any, id, subject, ep string) (*pb.CoachRequest,
 	return req, nil
 }
 
-func (s *stepClient) generate(ctx context.Context, ep, id string, body map[string]any, sess *Session) (map[string]any, error) {
+func (s *stepClient) generate(ctx context.Context, ep, id string, body map[string]any, sess *Session, privatePreview bool) (map[string]any, error) {
 	if s.client == nil {
 		return nil, status.Error(codes.Unavailable, "step unavailable")
 	}
@@ -381,6 +381,7 @@ func (s *stepClient) generate(ctx context.Context, ep, id string, body map[strin
 	if err != nil {
 		return nil, status.Error(codes.InvalidArgument, "invalid coach request")
 	}
+	req.PreviewInference = privatePreview
 	out, err := s.client.Coach(s.auth(ctx), req)
 	if err != nil {
 		return nil, err
@@ -396,9 +397,12 @@ func (s *stepClient) generate(ctx context.Context, ep, id string, body map[strin
 	result := map[string]any{"hint": out.Hint, "title": out.Title, "hint_level": out.HintLevel, "source": out.Source, "engine": out.Engine,
 		"response_id": id, "next_steps": out.NextSteps, "quick_replies": out.QuickReplies, "references": out.References,
 		"available_levels": []string{"L1", "L2", "L3", "L4"}, "memory_used": out.MemoryUsed, "server_catalog": !s.fallback}
+	if out.ModelRemaining != nil && out.GetModelRemaining() <= 20 {
+		result["model_remaining"] = out.GetModelRemaining()
+	}
 	switch out.FallbackReason {
 	case "":
-	case "not_configured", "rate_limited", "timeout", "network", "invalid_response", "level_mismatch", "locale_mismatch", "unsupported_claim", "unavailable":
+	case "not_configured", "budget_exhausted", "rate_limited", "timeout", "network", "invalid_response", "level_mismatch", "locale_mismatch", "unsupported_claim", "unavailable":
 		result["fallback_reason"] = out.FallbackReason
 	default:
 		return nil, status.Error(codes.DataLoss, "invalid tutor fallback reason")

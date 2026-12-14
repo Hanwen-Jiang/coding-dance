@@ -54,7 +54,7 @@ func (e Event) Valid() bool {
 	case "practice.run":
 		return e.Problem > 0 && e.Problem <= 9999 && slices.Contains([]string{"full", "quick", "sample", "custom"}, e.Scope) && slices.Contains([]string{"passed", "wrong", "runtime", "timeout"}, e.Outcome)
 	case "coach.reply":
-		return e.Problem == 0 && (e.Scope == "chat" || e.Scope == "hint-reveal") && slices.Contains([]string{"llm", "context_coach", "curriculum", "upstream", "timeout", "not_configured", "network", "rate_limited", "unavailable", "invalid_response", "upstream_template", "level_mismatch", "locale_mismatch", "unsupported_claim", "invalid_request", "service_auth"}, e.Outcome)
+		return e.Problem == 0 && (e.Scope == "chat" || e.Scope == "hint-reveal") && slices.Contains([]string{"llm", "context_coach", "curriculum", "upstream", "timeout", "not_configured", "network", "rate_limited", "budget_exhausted", "unavailable", "invalid_response", "upstream_template", "level_mismatch", "locale_mismatch", "unsupported_claim", "invalid_request", "service_auth"}, e.Outcome)
 	}
 	return false
 }

@@ -64,6 +64,15 @@ spec:
               valueFrom:
                 secretKeyRef: {name: {{ $.Values.model.secret | quote }}, key: {{ $key }}}
             {{- end }}
+            {{- if .Values.model.meteredPreview }}
+            {{- if ne .Release.Namespace "coding-dance-preview" }}{{ fail "meteredPreview is limited to coding-dance-preview" }}{{ end }}
+            - {name: STEP_PREVIEW_METERED, value: "1"}
+            {{- range $key := list "STEP_MODEL_ACCESS_ID" "STEP_MODEL_ACCESS_SECRET" }}
+            - name: {{ $key }}
+              valueFrom:
+                secretKeyRef: {name: {{ $.Values.model.secret | quote }}, key: {{ $key }}}
+            {{- end }}
+            {{- end }}
             - {name: STEP_MODEL_TIMEOUT, value: {{ .Values.model.timeout | quote }}}
             - {name: STEP_MODEL_CONCURRENCY, value: {{ .Values.model.concurrency | quote }}}
             {{- end }}

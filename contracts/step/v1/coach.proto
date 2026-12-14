@@ -60,6 +60,8 @@ message CoachRequest {
   string subject = 13;
   bool user_consented = 14;
   bool code_truncated = 15;
+  // Set by the private preview gateway. Browser JSON cannot set this directly.
+  bool preview_inference = 16;
 }
 message Reference {
   string label = 1;
@@ -77,6 +79,8 @@ message CoachReply {
   repeated Reference references = 9;
   string fallback_reason = 10;
   bool memory_used = 11;
+  // Absent when there is no metered grant or its balance cannot be verified.
+  optional uint32 model_remaining = 12;
 }
 message Submission {
   uint32 problem_id = 1;

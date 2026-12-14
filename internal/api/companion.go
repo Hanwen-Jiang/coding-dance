@@ -378,7 +378,7 @@ func (cg *CompanionGateway) Forward(w http.ResponseWriter, r *http.Request, endp
 		return
 	}
 	if cg.step != nil && !(cg.legacyConfigured() && cg.step.allowsLegacy(ctx)) {
-		payload, err := cg.step.generate(ctx, endpoint, id, body, sess)
+		payload, err := cg.step.generate(ctx, endpoint, id, body, sess, r.Header.Get("X-Step-Preview-Inference") == "owner-grant-v1")
 		if err == nil {
 			if generated {
 				reason, _ := payload["fallback_reason"].(string)

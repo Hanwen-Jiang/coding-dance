@@ -145,7 +145,13 @@ def data():
     add(
         "NetworkPolicy",
         "namespace-only",
-        {"podSelector": {}, "policyTypes": ["Ingress"], "ingress": [{"from": [{"podSelector": {}}]}]},
+        {
+            "podSelector": {
+                "matchExpressions": [{"key": "app", "operator": "NotIn", "values": ["preview-model-connect"]}]
+            },
+            "policyTypes": ["Ingress"],
+            "ingress": [{"from": [{"podSelector": {}}]}],
+        },
     )
     # All backend traffic stays inside this namespace, except cluster DNS and the dedicated tunnel connector.
     add(
@@ -346,6 +352,65 @@ def edge(secondary=False):
     c["securityContext"]["readOnlyRootFilesystem"] = True
 
 
+def model_connector():
+    if not options.edge_node or not options.model_ip:
+        raise ValueError("Specify the connected node and the resolved private model relay address")
+    ip = ipaddress.ip_address(options.model_ip)
+    if (
+        not isinstance(ip, ipaddress.IPv4Address)
+        or ip.is_loopback
+        or ip.is_link_local
+        or ip.is_unspecified
+        or ip.is_multicast
+    ):
+        raise ValueError("Expected the model relay IPv4 address")
+    name = "preview-model-connect"
+    add(
+        "NetworkPolicy",
+        name,
+        {
+            "podSelector": {"matchLabels": {"app": name}},
+            "policyTypes": ["Ingress", "Egress"],
+            "ingress": [
+                {
+                    "from": [
+                        {
+                            "podSelector": {
+                                "matchLabels": {
+                                    "app.kubernetes.io/name": "step-ai",
+                                    "app.kubernetes.io/instance": "preview",
+                                    "app.kubernetes.io/component": "server",
+                                }
+                            }
+                        }
+                    ],
+                    "ports": [{"port": 8443, "protocol": "TCP"}],
+                }
+            ],
+            "egress": [
+                {"to": [{"ipBlock": {"cidr": f"{ip}/32"}}], "ports": [{"protocol": "TCP", "port": 443}]}
+            ],
+        },
+    )
+    add("ConfigMap", name, data={"connect.py": (HERE / "model/connect.py").read_text()})
+    svc(name, 8443)
+    c, p = deploy(
+        name,
+        options.api_image,
+        resources("20m", "32Mi", "300m", "96Mi"),
+        command=["python", "-B", "/bridge/connect.py"],
+        run_as=10001,
+        probe={"tcpSocket": {"port": 8443}},
+    )
+    p["nodeSelector"] = {"kubernetes.io/hostname": options.edge_node}
+    p["hostAliases"] = [{"ip": str(ip), "hostnames": ["step-model-preview.codingdance.cn"]}]
+    c["env"].append(
+        {"name": "PREVIEW_NAMESPACE", "valueFrom": {"fieldRef": {"fieldPath": "metadata.namespace"}}}
+    )
+    c["securityContext"]["readOnlyRootFilesystem"] = True
+    mount(c, p, name, "/bridge")
+
+
 def wait_for_db(pod):
     # A new pod can start before its network policy has converged.
     pod["initContainers"] = [
@@ -431,11 +496,23 @@ def main():
     parser.add_argument("--phase", type=int, choices=(1, 2, 3, 4), required=True)
     parser.add_argument(
         "--section",
-        choices=("data", "api", "edge", "secondary", "fixture", "broker", "events", "monitor", "all"),
+        choices=(
+            "data",
+            "api",
+            "edge",
+            "secondary",
+            "model-connector",
+            "fixture",
+            "broker",
+            "events",
+            "monitor",
+            "all",
+        ),
         default="all",
     )
     parser.add_argument("--data-node", required=True)
     parser.add_argument("--edge-node")
+    parser.add_argument("--model-ip")
     parser.add_argument("--connector-origins", nargs=3, metavar=("API_IP", "FIXTURE_IP", "GRAFANA_IP"))
     parser.add_argument("--api-image", required=True)
     parser.add_argument("--origin", required=True)
@@ -447,6 +524,8 @@ def main():
         api()
     if options.section in ("all", "edge"):
         edge()
+    if options.section == "model-connector" or (options.section == "all" and options.model_ip):
+        model_connector()
     if options.section == "secondary" or (options.section == "all" and options.connector_origins):
         edge(secondary=True)
     if options.phase >= 2 and options.section in ("all", "fixture"):
