@@ -1,6 +1,7 @@
 """Render isolated, synthetic-only Preview resources as a Kubernetes List."""
 
 import argparse
+import ipaddress
 import json
 from pathlib import Path
 
@@ -152,7 +153,13 @@ def data():
         "private-egress",
         {
             "podSelector": {
-                "matchExpressions": [{"key": "app", "operator": "NotIn", "values": ["preview-tunnel"]}]
+                "matchExpressions": [
+                    {
+                        "key": "app",
+                        "operator": "NotIn",
+                        "values": ["preview-tunnel", "preview-tunnel-secondary"],
+                    }
+                ]
             },
             "policyTypes": ["Egress"],
             "egress": [
@@ -297,9 +304,9 @@ def fixture():
     c["securityContext"]["readOnlyRootFilesystem"] = True
 
 
-def edge():
+def edge(secondary=False):
     c, p = deploy(
-        "preview-tunnel",
+        "preview-tunnel-secondary" if secondary else "preview-tunnel",
         "cloudflare/cloudflared:latest",
         resources("25m", "48Mi", "500m", "192Mi"),
         run_as=65532,
@@ -316,7 +323,25 @@ def edge():
             "/connector/token",
         ],
     )
-    p["nodeSelector"] = {"kubernetes.io/hostname": options.edge_node or options.data_node}
+    if secondary:
+        if options.phase != 4 or not options.edge_node or options.data_node == options.edge_node:
+            raise ValueError("A second connector requires separate edge and data nodes in stage 4")
+        if not options.connector_origins:
+            raise ValueError("Pass ClusterIPs for the current isolated API, Git fixture and Grafana services")
+        services = ["preview-api", "preview-git", "preview-grafana"]
+        ips = [ipaddress.ip_address(value) for value in options.connector_origins]
+        if len(set(ips)) != 3 or any(not ip.is_private or ip.is_loopback or ip.is_link_local for ip in ips):
+            raise ValueError("Expected three distinct private service addresses")
+        # The cluster DNS points at the ingress node's network. The second
+        # connector uses its own node's resolver for the external edge, and
+        # resolves only these three internal origins from their stable Services.
+        p["dnsPolicy"] = "Default"
+        p["hostAliases"] = [
+            {"ip": str(ip), "hostnames": [f"{svc}.{NS}.svc.cluster.local"]}
+            for svc, ip in zip(services, ips, strict=True)
+        ]
+    else:
+        p["nodeSelector"] = {"kubernetes.io/hostname": options.edge_node or options.data_node}
     mount(c, p, "preview-connector", "/connector", "secret")
     c["securityContext"]["readOnlyRootFilesystem"] = True
 
@@ -406,11 +431,12 @@ def main():
     parser.add_argument("--phase", type=int, choices=(1, 2, 3, 4), required=True)
     parser.add_argument(
         "--section",
-        choices=("data", "api", "edge", "fixture", "broker", "events", "monitor", "all"),
+        choices=("data", "api", "edge", "secondary", "fixture", "broker", "events", "monitor", "all"),
         default="all",
     )
     parser.add_argument("--data-node", required=True)
     parser.add_argument("--edge-node")
+    parser.add_argument("--connector-origins", nargs=3, metavar=("API_IP", "FIXTURE_IP", "GRAFANA_IP"))
     parser.add_argument("--api-image", required=True)
     parser.add_argument("--origin", required=True)
     parser.add_argument("--replicas", type=int, choices=(1, 2), default=1)
@@ -421,6 +447,8 @@ def main():
         api()
     if options.section in ("all", "edge"):
         edge()
+    if options.section == "secondary" or (options.section == "all" and options.connector_origins):
+        edge(secondary=True)
     if options.phase >= 2 and options.section in ("all", "fixture"):
         fixture()
     if options.phase >= 3 and options.section in ("broker", "all"):
@@ -430,7 +458,7 @@ def main():
     if options.phase >= 4 and options.section in ("all", "monitor"):
         from monitor import build
 
-        build(add, svc, deploy, mount, resources, env, pvc, http)
+        build(add, svc, deploy, mount, resources, env, pvc, http, dual_edge=bool(options.connector_origins))
     print(json.dumps({"apiVersion": "v1", "kind": "List", "items": items}, indent=2))
 
 

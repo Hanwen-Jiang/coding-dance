@@ -32,7 +32,7 @@ groups:
 """
 
 
-def build(add, svc, deploy, mount, resources, env, pvc, http):
+def build(add, svc, deploy, mount, resources, env, pvc, http, *, dual_edge=False):
     # Headless names allow a single Prometheus replica to collect each pod separately.
     for name, selector, port in [
         ("metrics-api", {"app": "preview-api"}, 8788),
@@ -82,7 +82,41 @@ def build(add, svc, deploy, mount, resources, env, pvc, http):
             },
         ],
     }
-    add("ConfigMap", "preview-prom-config", data={"prometheus.yml": json.dumps(config), "alerts.yml": RULES})
+    edge_apps = ["preview-tunnel"]
+    if dual_edge:
+        edge_apps.append("preview-tunnel-secondary")
+    edge_targets = []
+    for app in edge_apps:
+        name = "metrics-" + app
+        add(
+            "Service",
+            name,
+            {
+                "clusterIP": "None",
+                "selector": {"app": app},
+                "ports": [{"name": "metrics", "port": 2000, "targetPort": 2000}],
+            },
+        )
+        edge_targets.append(
+            {"targets": [f"{name}.{NS}.svc.cluster.local:2000"], "labels": {"connector": app}}
+        )
+    config["scrape_configs"].append({"job_name": "tunnel", "static_configs": edge_targets})
+    alerts = (
+        RULES
+        + """
+      - alert: StepEdgeDegraded
+        expr: (count(cloudflared_tunnel_ha_connections{job="tunnel"} > 0) or vector(0)) < EXPECTED
+        for: 90s
+        labels: {severity: warning}
+        annotations: {summary: "One or more preview connectors have no active edge connection"}
+      - alert: StepEdgeUnavailable
+        expr: (sum(cloudflared_tunnel_ha_connections{job="tunnel"}) or vector(0)) < 1
+        for: 30s
+        labels: {severity: critical}
+        annotations: {summary: "No connected preview edge remains"}
+""".replace("EXPECTED", str(len(edge_apps)))
+    )
+    add("ConfigMap", "preview-prom-config", data={"prometheus.yml": json.dumps(config), "alerts.yml": alerts})
     svc("preview-prom", 9090)
     pvc("preview-prom-data", "3Gi")
     c, p = deploy(
@@ -165,6 +199,21 @@ def build(add, svc, deploy, mount, resources, env, pvc, http):
                     },
                     "overrides": [],
                 },
+            }
+        )
+    for idx, title, expr in [
+        (11, "入口连接数", 'cloudflared_tunnel_ha_connections{job="tunnel"}'),
+        (12, "入口请求失败 · 5 分钟", 'increase(cloudflared_tunnel_request_errors{job="tunnel"}[5m])'),
+    ]:
+        dashboard["panels"].append(
+            {
+                "id": idx,
+                "title": title,
+                "type": "timeseries",
+                "gridPos": {"x": 12 * ((idx - 1) % 2), "y": 36, "w": 12, "h": 8},
+                "datasource": {"uid": "cd-preview", "type": "prometheus"},
+                "targets": [{"refId": "A", "expr": expr, "legendFormat": "{{connector}}"}],
+                "fieldConfig": {"defaults": {"min": 0, "unit": "short"}, "overrides": []},
             }
         )
     add("ConfigMap", "preview-datasource", data={"preview.yaml": json.dumps(source)})

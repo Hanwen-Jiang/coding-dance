@@ -17,9 +17,9 @@
 | 2. 小步 | 合成账号授权、二次求助引用记忆、删除及读回为空均通过。另有 3 次限额 Workers AI 合成请求，均返回 HTTP 200。模型适配器在本机执行，只接收经本地公开教材和题目核对过的提示。回放时两种笼统回答改由规则处理，未额外请求模型 |
 | 3. 迁移和事件 | 通过内网 Git 协议替身导入旧进度、偏好和题解，保存草稿和错误尝试并写回。1 个错误尝试被两个消费组各统计一次，按失败活动选题通过 8/8，全库合成回归 800/800 |
 | 4. 可用性 | Go 与 Step 各 2 副本，按版本分散到两个节点。真实 Kafka 暂停时积压 1 个练习事件，重启后两组汇总均从 1 增至 2，待发归零。两个数据库分别恢复到临时库并核对记录数。第一次滚动演练 23/24，修正调度和退出处理后连续两轮 24/24。限流跨副本各接受 15 条，第 31 条返回 429 |
-| 可观测性 | Grafana 读取 Prometheus 中 2 个 Go 和 2 个 Step 目标。10 个面板、4 条本地告警规则。演练结束后检查所有目标在线，告警未触发 |
+| 可观测性 | Grafana 读取 Prometheus 中 2 个 Go、2 个 Step 和 2 个 Tunnel 目标。12 个面板、6 条本地告警规则。演练结束后检查所有目标在线，告警未触发 |
 
-13 个常驻 Pod 的资源请求合计 1,375m CPU 和 2,080 MiB 内存。预览 PostgreSQL、Kafka、演示仓和 Prometheus 分别使用 4、4、1、3 GiB 的 local-path 卷。资源请求用于调度，不代表实际使用量。单实例 Postgres、Kafka、Redis、Tunnel、监控与本地卷仍有单点。两个应用副本不能实现整套系统的跨节点容灾。
+14 个常驻 Pod 的资源请求合计 1,400m CPU 和 2,128 MiB 内存。预览 PostgreSQL、Kafka、演示仓和 Prometheus 分别使用 4、4、1、3 GiB 的 local-path 卷。资源请求用于调度，不代表实际使用量。单实例 Postgres、Kafka、Redis、监控与本地卷仍有单点。两个应用副本不能实现整套系统的跨节点容灾。
 
 ## 首次安装与再次发布
 
@@ -104,11 +104,22 @@ commit="$(git rev-parse HEAD)"
   --branch step --commit-hash "$commit" --commit-message "Protected Preview")
 ```
 
+## 第二个隧道连接器
+
+首次上线后复查发现单连接器断开约 13 秒。预览已经在两个节点分别运行 Cloudflare Tunnel 连接器。第二个使用节点的 DNS 解析外部边缘地址，三个集群内的服务名通过 Kubernetes HostAliases 映射到本命名空间的 ClusterIP。这样无需修改集群级 DNS。主连接器重启演练期间，对服务身份保护的状态接口发出 28 次请求，全部为 200。这个结果只覆盖该次演练。
+
+初次部署主入口、应用和 Grafana 后，执行下列命令。重新创建了 API、模拟 Git 或 Grafana Service 时也需执行，以重新获取地址。命令只更新专用预览网络策略、第二个连接器和监控配置，保留主入口。上线前检查两台主机各自具备运行 cloudflared 镜像及访问边缘网络的条件。参见 [Tunnel 副本](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/configure-tunnels/tunnel-availability/) 和 [HostAliases](https://kubernetes.io/docs/tasks/network/customize-hosts-file-for-pods/)。
+
+```bash
+bash deploy/preview/secondary.sh --check
+bash deploy/preview/secondary.sh --apply
+```
+
 ## 日常验证
 
 - `python3 deploy/preview/validate.py` 可在无集群的环境验证四阶段清单。
 - `kubectl -n coding-dance-preview exec -i deploy/preview-api -c preview-api -- python - recover < deploy/preview/verify.py` 读取已有演示进度，检查登录和退出。
-- `kubectl -n coding-dance-preview exec -i deploy/preview-api -c preview-api -- python - < deploy/preview/smoke-metrics.py` 核对抓取目标、面板与告警。滚动发布后给 DNS 发现和指标采集留出刷新时间。
+- `kubectl -n coding-dance-preview exec -i deploy/preview-api -c preview-api -- python - 2 < deploy/preview/smoke-metrics.py` 核对抓取目标、面板与告警。滚动发布后给 DNS 发现和指标采集留出刷新时间。
 - `kubectl -n coding-dance-preview exec -i deploy/preview-git -- python - < deploy/preview/check-capacity.py` 验证两个 Go 副本共享 30 请求窗口。此命令与滚动演练使用同一个来源，间隔至少一分钟。
 - `bash deploy/preview/rehearse.sh restore` 只创建、验证、移除演练临时库。`broker` 会短暂停止预览 Kafka、写入一条合成练习并恢复。`rollout` 会轮换两个应用的工作负载并持续发出 24 个合成 L2 请求。仅在专用预览没有其他测试人员操作时执行。
 

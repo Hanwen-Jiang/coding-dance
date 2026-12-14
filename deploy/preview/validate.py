@@ -27,6 +27,7 @@ def render(phase):
             "https://step.codingdance-step-preview.pages.dev",
             "--replicas",
             "2" if phase == 4 else "1",
+            *(["--connector-origins", "10.10.0.1", "10.10.0.2", "10.10.0.3"] if phase == 4 else []),
         ],
         text=True,
     )
@@ -80,16 +81,23 @@ def main():
         assert api["replicas"] == (2 if phase == 4 else 1)
         if phase == 4:
             assert ("PodDisruptionBudget", "preview-api") in objects
+            extra = objects["Deployment", "preview-tunnel-secondary"]["spec"]["template"]["spec"]
+            assert extra["dnsPolicy"] == "Default" and len(extra["hostAliases"]) == 3
+            assert (
+                objects["Deployment", "preview-tunnel"]["spec"]["template"]["spec"]["nodeSelector"]
+                != extra["nodeSelector"]
+            )
             dash = json.loads(objects["ConfigMap", "preview-dashboard"]["data"]["step.json"])
-            assert len(dash["panels"]) >= 10 and not dash["editable"]
+            assert len(dash["panels"]) == 12 and not dash["editable"]
             assert (
                 len(
                     json.loads(objects["ConfigMap", "preview-prom-config"]["data"]["prometheus.yml"])[
                         "scrape_configs"
                     ]
                 )
-                == 2
+                == 3
             )
+            assert ("Service", "metrics-preview-tunnel-secondary") in objects
         print("Stage", phase, "validated", len(objects), "namespace-scoped resources")
 
 
